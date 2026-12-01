@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TutorPoint :: Payments — bKash · Nagad · SSL Commerz · Cash</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css?v=2.0">
+<link rel="stylesheet" href="assets/glass.css?v=1.0">
+<link rel="stylesheet" href="assets/theme.css?v=2.0">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='13' font-size='13' fill='%233ddc84'>৳</text></svg>">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('tpb_theme')||'sci-fi';document.documentElement.dataset.lang=localStorage.getItem('tpb_lang')||'en';var __r=null;try{__r=sessionStorage.getItem('tpb_role');}catch(e){}document.documentElement.dataset.userrole=__r||'guardian';}catch(e){}</script>
+</head>
+<body>
+<div class="scanlines"></div>
+
+<!-- ================= HEADER ================= -->
+<header class="topbar">
+  <a class="brand" href="index.html">
+    <span class="brand-mark"><i data-icon="cap"></i></span>
+    <span class="brand-name">TUTOR<b>POINT</b><small data-i18n="brand.sub">SMART TUTOR NETWORK</small></span>
+  </a>
+
+  <nav class="topnav">
+    <a href="tutors.html" data-guardian-only><i data-icon="users"></i><span data-i18n="nav.findTutors">FIND TUTORS</span></a>
+    <a href="tuitions.html" data-tutor-only><i data-icon="briefcase"></i><span data-i18n="nav.findTuitions">FIND TUITIONS</span></a>
+    <a href="post-tuition.html" data-guardian-only><i data-icon="plus"></i><span data-i18n="nav.post">POST TUITION</span></a>
+    <a href="approvals.html" data-guardian-only><i data-icon="badge"></i><span data-i18n="nav.approvals">APPROVALS</span><span class="navbadge" data-apprbadge></span></a>
+    <a class="on" href="payments.html"><i data-icon="wallet"></i><span data-i18n="nav.pay">PAYMENTS</span><span class="navbadge" data-paybadge></span></a>
+    <a href="chat.html"><i data-icon="chat"></i><span data-i18n="nav.messages">MESSAGES</span><span class="navbadge" data-msgbadge></span></a>
+    <a href="dashboard.html"><i data-icon="grid"></i><span data-i18n="nav.dashboard">DASHBOARD</span></a>
+    <a href="#"><i data-icon="power"></i><span data-i18n="nav.signOut">SIGN OUT</span></a>
+  </nav>
+
+
+  <button class="menu-btn" data-menu aria-label="Menu"><i data-icon="menu"></i></button>
+</header>
+
+<!-- ================= MOBILE TAB BAR ================= -->
+<nav class="tabbar">
+  <a href="dashboard.html"><i data-icon="grid"></i><span data-i18n="tab.home">HOME</span></a>
+  <a href="tutors.html" data-guardian-only><i data-icon="users"></i><span data-i18n="tab.tutors">TUTORS</span></a>
+  <a href="tuitions.html" data-tutor-only><i data-icon="briefcase"></i><span data-i18n="tab.board">BOARD</span></a>
+  <a class="on" href="payments.html"><i data-icon="wallet"></i><span data-i18n="tab.pay">PAY</span></a>
+  <a href="chat.html"><i data-icon="chat"></i><span data-i18n="tab.chat">CHAT</span><span class="navbadge" data-msgbadge></span></a>
+  <a href="profile.html"><i data-icon="user"></i><span data-i18n="tab.me">ME</span></a>
+</nav>
+
+<!-- ================= MAIN GRID ================= -->
+<main class="grid">
+
+  <!-- LEFT : hire desk + workflow -->
+  <section class="col">
+    <div class="panel">
+      <div class="panel-head"><h2 data-i18n="pay.deskH2">◤ PAYMENT DESK</h2>
+        <span class="badge b-amber" id="payBadge" style="display:none"><span data-i18n="pay.unpaidBadge">UNPAID HIRES</span> <b id="cUnpaid">0</b></span></div>
+      <div id="hireList"><div class="empty" data-i18n="pay.loading">loading…</div></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2 data-i18n="pay.howH2">◤ HOW PAYMENT WORKS</h2></div>
+      <ul class="ranked">
+        <li><span class="rk">#1</span><span class="nm" data-i18n="pay.hw1">You approve a teacher — the hire appears here</span></li>
+        <li><span class="rk">#2</span><span class="nm" data-i18n="pay.hw2">Pay the first month via bKash / Nagad / SSL Commerz / cash</span></li>
+        <li><span class="rk">#3</span><span class="nm" data-i18n="pay.hw3">A transaction slip is issued instantly to BOTH sides</span></li>
+        <li><span class="rk">#4</span><span class="nm" data-i18n="pay.hw4">Download the invoice as PDF from the slip — anytime</span></li>
+      </ul>
+      <p class="auth-note" style="text-align:left" data-i18n="pay.demoNote">Demo build: money is not transferred — the gateway is simulated on this device and a real-style TrxID invoice is generated for both parties.</p>
+    </div>
+  </section>
+
+  <!-- RIGHT : transaction slips -->
+  <section class="col">
+    <div class="panel">
+      <div class="panel-head"><h2 data-i18n="pay.slipsH2">◤ TRANSACTION SLIPS</h2>
+        <span class="p-note" data-i18n="pay.slipsNote">both guardian &amp; teacher see identical copies</span></div>
+      <div id="slipList"><div class="empty" data-i18n="pay.loading">loading…</div></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2 data-i18n="pay.ledgerH2">◤ LEDGER SUMMARY</h2></div>
+      <ul class="ranked">
+        <li><span class="rk">৳</span><span class="nm" data-i18n="pay.ledTotal">TOTAL PAID</span><span class="sc" id="ledTotal">--</span></li>
+        <li><span class="rk">#</span><span class="nm" data-i18n="pay.ledCount">TRANSACTIONS</span><span class="sc" id="ledCount">--</span></li>
+        <li><span class="rk">⏳</span><span class="nm" data-i18n="pay.ledUnpaid">AWAITING PAYMENT</span><span class="sc" id="ledUnpaid">--</span></li>
+      </ul>
+      <div class="sev-chips" style="margin-top:10px">
+        <span class="chip-x" style="border-color:#e2136e55"><b style="color:#ff5c9d">bKASH</b> <span id="mBkash">0</span></span>
+        <span class="chip-x" style="border-color:#f6921e55"><b style="color:#ffb066">NAGAD</b> <span id="mNagad">0</span></span>
+        <span class="chip-x c"><b>SSL COMMERZ</b> <span id="mSsl">0</span></span>
+        <span class="chip-x a"><b style="color:#3ddc84">CASH</b> <span id="mCash">0</span></span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ================= PAY MODAL ================= -->
+<div class="modal-overlay" id="payModal">
+  <div class="modal" style="max-width:520px">
+    <div class="modal-head">
+      <h3 data-i18n="pay.modalH3">PAY TUITION FEE</h3>
+      <button id="payClose" class="icon-btn"><i data-icon="x"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="detail-grid" style="margin-bottom:14px">
+        <div class="d"><div class="dk" data-i18n="pay.fTeacher">TEACHER</div><div class="dv" id="pmTutor">--</div></div>
+        <div class="d"><div class="dk" data-i18n="pay.fTuition">TUITION</div><div class="dv" id="pmPost">--</div></div>
+      </div>
+
+      <div class="fld" style="margin-bottom:12px"><label data-i18n="pay.fMethod">PAYMENT METHOD</label>
+        <div class="method-grid" id="methodGrid"></div>
+      </div>
+
+      <div class="row2">
+        <div class="fld"><label data-i18n="pay.fAmount">AMOUNT (BDT)</label>
+          <input type="number" id="pmAmount" min="1" step="10" placeholder="5000"></div>
+        <div class="fld"><label data-i18n="pay.fMonths">MONTH(S) PAID</label>
+          <select id="pmMonths">
+            <option value="1">1</option><option value="2">2</option><option value="3">3</option>
+          </select></div>
+      </div>
+      <div class="fld"><label id="pmSenderLabel" data-i18n="pay.fSender">SENDER / ACCOUNT NUMBER</label>
+        <input type="tel" id="pmSender" data-i18n-ph="pay.senderPh" placeholder="+8801XXXXXXXXX"></div>
+      <div class="fld"><label data-i18n="pay.fNote">NOTE (OPTIONAL)</label>
+        <input type="text" id="pmNote" maxlength="60" data-i18n-ph="pay.notePh" placeholder="e.g. first month fee · SSC Physics"></div>
+
+      <div class="btnrow" style="margin-top:14px">
+        <button class="btn primary" id="payGo"><i data-icon="check"></i><span data-i18n="pay.confirmBtn">CONFIRM PAYMENT</span></button>
+        <button class="btn ghost" id="payCancel" data-i18n="ui.close">CLOSE</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= SLIP MODAL ================= -->
+<div class="modal-overlay" id="slipModal">
+  <div class="modal" style="max-width:560px">
+    <div class="modal-head">
+      <h3 data-i18n="pay.slipH3">TRANSACTION SLIP</h3>
+      <button id="slipClose" class="icon-btn"><i data-icon="x"></i></button>
+    </div>
+    <div class="modal-body" id="slipBody"></div>
+  </div>
+</div>
+
+<footer class="statusbar">
+  <span><span data-i18n="pay.sbPaid">PAID:</span> <span id="sbPaid">--</span></span>
+  <span><span data-i18n="pay.sbTrx">TRANSACTIONS:</span> <span id="sbTrx">0</span></span>
+  <span data-i18n="pay.sbMethods">bKASH · NAGAD · SSL COMMERZ · CASH</span>
+  <span class="grow"></span>
+  <span class="conn" data-i18n="ui.live">● LIVE</span>
+</footer>
+
+<script src="assets/common.js?v=2.0"></script>
+<script src="assets/auth.js?v=1.2"></script>
+<script src="assets/store.js?v=1.5"></script>
+<script src="assets/locations.js?v=1.0"></script>
+<script src="assets/i18n.js?v=1.5"></script>
+<script src="assets/invoice-pdf.js?v=1.1"></script>
+<script src="assets/payments.js?v=2.1"></script>
+<script src="assets/nav.js?v=1.3"></script>
+<script>
+  if (TPB_AUTH.requireAuth()) {   /* new users are sent to the login screen */
+    TPB_AUTH.decorate();
+  }
+</script>
+</body>
+</html>

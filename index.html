@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TutorPoint Bangladesh — Smart Tutor Network</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css?v=2.0">
+<link rel="stylesheet" href="assets/glass.css?v=1.0">
+<link rel="stylesheet" href="assets/theme.css?v=2.0">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='13' font-size='13' fill='%233ddc84'>◆</text></svg>">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('tpb_theme')||'sci-fi';document.documentElement.dataset.lang=localStorage.getItem('tpb_lang')||'en';var __r=null;try{__r=sessionStorage.getItem('tpb_role');}catch(e){}document.documentElement.dataset.userrole=__r||'guardian';}catch(e){}</script>
+</head>
+<body>
+
+<!-- ================= SPLASH (responsive logo on entry) ================= -->
+<div class="splash" id="splash">
+  <div class="splash-inner">
+    <div class="splash-mark"><i data-icon="cap"></i></div>
+    <div class="splash-title">TUTOR<span>POINT</span></div>
+    <div class="splash-sub">SMART TUTOR NETWORK · BANGLADESH</div>
+    <div class="splash-bar"><div class="splash-fill"></div></div>
+  </div>
+</div>
+
+<div class="scanlines"></div>
+
+<main class="land">
+  <h1>TUTORPOINT</h1>
+  <div class="tagline" data-i18n="idx.tagline">SMART TUTOR NETWORK · BANGLADESH · টিউটরপয়েন্ট বাংলাদেশ</div>
+
+  <div class="land-cards">
+    <a class="lcard cyan" href="tutors.html" data-gs-only>
+      <div class="icon"><i data-icon="users"></i></div>
+      <h2 data-i18n="idx.lc1t">FIND TUTORS</h2>
+      <p data-i18n="idx.lc1p">Find verified tutors near you — filter by subject, class (SSC · HSC ·
+         admission · IELTS), city and medium (Bangla / English Version / Cambridge),
+         then book a free demo class in seconds. 12,800+ tutors across 64 districts.</p>
+      <span class="enter" data-i18n="idx.lc1e">BROWSE TUTORS →</span>
+    </a>
+
+    <a class="lcard amber" href="tuitions.html" data-tutor-only>
+      <div class="icon"><i data-icon="briefcase"></i></div>
+      <h2 data-i18n="idx.lc2t">FIND TUITIONS</h2>
+      <p data-i18n="idx.lc2p">Teachers — browse open tuition posts from guardians across 64 districts,
+         filter by subject, class, area, medium and monthly pay, check your match
+         score, then apply in one tap. New posts appear here in realtime as
+         guardians publish them.</p>
+      <span class="enter" data-i18n="idx.lc2e">BROWSE TUITIONS →</span>
+    </a>
+
+    <a class="lcard amber" href="payments.html" data-gs-only>
+      <div class="icon"><i data-icon="wallet"></i></div>
+      <h2 data-i18n="idx.lcPayT">PAYMENTS</h2>
+      <p data-i18n="idx.lcPayP">Pay your hired teacher safely — bKash, Nagad, SSL Commerz or cash.
+         Both you and the teacher instantly receive the transaction slip, and either side
+         can download the invoice as a PDF any time.</p>
+      <span class="enter" data-i18n="idx.lcPayE">OPEN PAYMENTS →</span>
+    </a>
+
+    <a class="lcard cyan" href="onlineclass.html">
+      <div class="icon"><i data-icon="video"></i></div>
+      <h2 data-i18n="idx.lcOcT">MEET ONLINE</h2>
+      <p data-i18n="idx.lcOcP">Enter the Meet Online room — a live shared whiteboard, class chat and session timer. Teachers, guardians and students can schedule and join classes, online or offline, from anywhere in Bangladesh.</p>
+      <span class="enter" data-i18n="idx.lcOcE">ENTER THE ROOM →</span>
+    </a>
+
+    <a class="lcard green" href="post-tuition.html" data-guardian-only>
+      <div class="icon"><i data-icon="plus"></i></div>
+      <h2 data-i18n="idx.lc3t">POST TUITION</h2>
+      <p data-i18n="idx.lc3p">Guardians — post your tuition need in one minute: class, subjects, area,
+         days and monthly pay. Verified tutors apply, you approve the one you like,
+         then chat and hire. Posting is free, forever.</p>
+      <span class="enter" data-i18n="idx.lc3e">POST A TUITION →</span>
+    </a>
+
+    <a class="lcard cyan" href="dashboard.html">
+      <div class="icon"><i data-icon="grid"></i></div>
+      <h2 data-i18n="idx.lc4t">MY DASHBOARD</h2>
+      <p data-i18n="idx.lc4p">Student &amp; guardian dashboard — weekly session progress,
+         subject-hour breakdown, monthly fee tracking, learning-goal meter,
+         next-session alerts, tutor leaderboard and payment reminders.</p>
+      <span class="enter" data-i18n="idx.lc4e">OPEN MY DASHBOARD →</span>
+    </a>
+  </div>
+
+  <div class="land-stats">
+    <div class="lstat"><b id="sTutors">0</b><span data-i18n="idx.lsTutors">VERIFIED TUTORS</span></div>
+    <div class="lstat"><b id="sSubjects">0</b><span data-i18n="idx.lsSubjects">SUBJECTS</span></div>
+    <div class="lstat"><b id="sDistricts">0</b><span data-i18n="idx.lsDistricts">DISTRICTS</span></div>
+    <div class="lstat"><b id="sTuitions">0</b><span data-i18n="idx.lsTuitions">OPEN TUITIONS</span></div>
+    <div class="lstat"><b id="sDemos">0</b><span data-i18n="idx.lsDemos">DEMOS TODAY</span></div>
+  </div>
+
+  <div class="flow-wrap">
+    <div class="flow-cap" data-i18n="idx.flowCap">// MISSION FLOW · HOW TUTORPOINT WORKS</div>
+    <div class="flow-strip">
+      <div class="flow-step"><b>01</b><span><span data-i18n="idx.fs1">GUARDIAN POSTS TUITION</span><br><span data-i18n="idx.fs1s">class · subjects · area · pay</span></span></div>
+      <div class="flow-arrow"><i data-icon="arrow"></i></div>
+      <div class="flow-step"><b>02</b><span><span data-i18n="idx.fs2">TEACHER APPLIES</span><br><span data-i18n="idx.fs2s">one-tap application with note</span></span></div>
+      <div class="flow-arrow"><i data-icon="arrow"></i></div>
+      <div class="flow-step"><b>03</b><span><span data-i18n="idx.fs3">GUARDIAN APPROVES</span><br><span data-i18n="idx.fs3s">reviews &amp; commits the match</span></span></div>
+      <div class="flow-arrow"><i data-icon="arrow"></i></div>
+      <div class="flow-step"><b>04</b><span><span data-i18n="idx.fs4">CHAT UNLOCKS · REALTIME</span><br><span data-i18n="idx.fs4s">schedule the free demo class</span></span></div>
+    </div>
+  </div>
+
+  <div class="subjects">
+    <span class="chip-x">MATHEMATICS</span><span class="chip-x">PHYSICS</span>
+    <span class="chip-x">CHEMISTRY</span><span class="chip-x">BIOLOGY</span>
+    <span class="chip-x c">ENGLISH</span><span class="chip-x c">ICT</span>
+    <span class="chip-x c">BANGLA</span><span class="chip-x a">ACCOUNTING</span>
+    <span class="chip-x a">IELTS</span><span class="chip-x a">ADMISSION</span>
+    <span class="chip-x">HIGHER MATH</span><span class="chip-x">SOCIAL SCIENCE</span>
+  </div>
+
+  <footer>
+    <span data-i18n="idx.footer">tutorpoint.com.bd · made for the students &amp; guardians of Bangladesh</span><br>
+    <span data-i18n="idx.footer2">online + home tuition · bKash / Nagad / Rocket payments</span> · <code>© <span data-year>2026</span></code>
+  </footer>
+</main>
+
+<script src="assets/common.js?v=2.0"></script>
+<script src="assets/auth.js?v=1.2"></script>
+<script src="assets/store.js?v=1.5"></script>
+<script src="assets/locations.js?v=1.0"></script>
+<script src="assets/i18n.js?v=1.5"></script>
+<script src="assets/nav.js?v=1.3"></script>
+<script>
+  /* entry flow: splash for a few seconds → logged-in users see the site,
+     new users are taken to the login screen */
+  TPB_AUTH.entryWithSplash(2200);
+  if (TPB_AUTH.isAuthed()) TPB_AUTH.decorate(); /* role-aware portal cards */
+  animateCount(document.getElementById('sTutors'), 12842, '+');
+  animateCount(document.getElementById('sSubjects'), 58);
+  animateCount(document.getElementById('sDistricts'), 64);
+  /* live counter: OPEN TUITIONS always reflects the real shared board */
+  animateCount(document.getElementById('sTuitions'), (typeof TPB_STORE !== 'undefined' ? TPB_STORE.posts().length : 0));
+  animateCount(document.getElementById('sDemos'), 327);
+</script>
+</body>
+</html>

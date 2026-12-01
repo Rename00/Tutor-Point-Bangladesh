@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TutorPoint :: My Profile — Photo, Bio & Verification</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css?v=2.0">
+<link rel="stylesheet" href="assets/glass.css?v=1.0">
+<link rel="stylesheet" href="assets/theme.css?v=2.0">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='13' font-size='13' fill='%2322d3ee'>✦</text></svg>">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('tpb_theme')||'sci-fi';document.documentElement.dataset.lang=localStorage.getItem('tpb_lang')||'en';var __r=null;try{__r=sessionStorage.getItem('tpb_role');}catch(e){}document.documentElement.dataset.userrole=__r||'guardian';}catch(e){}</script>
+</head>
+<body>
+<div class="scanlines"></div>
+
+<!-- ================= HEADER ================= -->
+<header class="topbar">
+  <a class="brand" href="index.html">
+    <span class="brand-mark"><i data-icon="cap"></i></span>
+    <span class="brand-name">TUTOR<b>POINT</b><small data-i18n="brand.sub">SMART TUTOR NETWORK</small></span>
+  </a>
+
+  <nav class="topnav">
+    <a href="tutors.html" data-guardian-only><i data-icon="users"></i><span data-i18n="nav.findTutors">FIND TUTORS</span></a>
+    <a href="tuitions.html" data-tutor-only><i data-icon="briefcase"></i><span data-i18n="nav.findTuitions">FIND TUITIONS</span></a>
+    <a href="post-tuition.html" data-guardian-only><i data-icon="plus"></i><span data-i18n="nav.post">POST TUITION</span></a>
+    <a href="approvals.html" data-guardian-only><i data-icon="badge"></i><span data-i18n="nav.approvals">APPROVALS</span><span class="navbadge" data-apprbadge></span></a>
+    <a href="payments.html"><i data-icon="wallet"></i><span data-i18n="nav.pay">PAYMENTS</span><span class="navbadge" data-paybadge></span></a>
+    <a href="chat.html"><i data-icon="chat"></i><span data-i18n="nav.messages">MESSAGES</span><span class="navbadge" data-msgbadge></span></a>
+    <a href="dashboard.html"><i data-icon="grid"></i><span data-i18n="nav.dashboard">DASHBOARD</span></a>
+    <a href="#"><i data-icon="power"></i><span data-i18n="nav.signOut">SIGN OUT</span></a>
+  </nav>
+
+
+  <button class="menu-btn" data-menu aria-label="Menu"><i data-icon="menu"></i></button>
+</header>
+
+<!-- ================= MOBILE TAB BAR ================= -->
+<nav class="tabbar">
+  <a href="dashboard.html"><i data-icon="grid"></i><span data-i18n="tab.home">HOME</span></a>
+  <a href="tutors.html" data-guardian-only><i data-icon="users"></i><span data-i18n="tab.tutors">TUTORS</span></a>
+  <a href="tuitions.html" data-tutor-only><i data-icon="briefcase"></i><span data-i18n="tab.board">BOARD</span></a>
+  <a href="payments.html"><i data-icon="wallet"></i><span data-i18n="tab.pay">PAY</span></a>
+  <a href="chat.html"><i data-icon="chat"></i><span data-i18n="tab.chat">CHAT</span><span class="navbadge" data-msgbadge></span></a>
+  <a class="on" href="profile.html"><i data-icon="user"></i><span data-i18n="tab.me">ME</span></a>
+</nav>
+
+<main class="grid" style="grid-template-columns:1fr">
+  <section class="col">
+
+    <div class="pf-grid">
+      <!-- LEFT : identity card -->
+      <div class="panel" id="idCard">
+        <div class="panel-head"><h2>◤ IDENTITY</h2>
+          <span id="pfBadge" class="vbadge gray" style="margin-left:auto">UNVERIFIED</span>
+        </div>
+        <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+          <div class="avatar-xl" id="avBtn" title="Upload / change photo">
+            <span id="avInitial">?</span>
+            <span class="cam"><i data-icon="camera"></i></span>
+          </div>
+          <div style="min-width:0">
+            <div id="pfName" style="font-family:var(--disp);font-size:16px;letter-spacing:1px;color:#eafff3">--</div>
+            <div class="doc-sub" id="pfUser" style="color:var(--cyan)"></div>
+            <div class="doc-sub" id="pfMeta">--</div>
+            <div class="doc-sub" id="pfSince"></div>
+          </div>
+        </div>
+        <input type="file" id="avFile" accept="image/*" hidden>
+        <div id="avPend"></div>
+        <div class="pf-bio" id="pfBioShow" style="margin-top:12px"></div>
+        <div class="pf-desc" id="pfDescShow"></div>
+
+        <div class="checklist" id="pfCheck"></div>
+      </div>
+
+      <!-- RIGHT : editable details -->
+      <div class="panel">
+        <div class="panel-head"><h2>◤ PROFILE DETAILS</h2><span class="p-note" data-i18n="pf.note">changes save to this device instantly</span></div>
+
+        <div class="row2">
+          <div class="fld"><label data-i18n="pf.displayName">DISPLAY NAME</label>
+            <input type="text" id="inDisp" maxlength="40"></div>
+          <div class="fld"><label data-i18n="pf.phone">PHONE (+880)</label>
+            <input type="tel" id="inPhone" placeholder="+8801XXXXXXXXX"></div>
+        </div>
+        <div class="row2">
+          <div class="fld"><label data-i18n="pf.district">MY DISTRICT (MAP ORIGIN)</label>
+            <select id="pfDistrict"></select></div>
+          <div class="fld"><label data-i18n="pf.upazila">MY UPAZILA</label>
+            <select id="pfUp"><option value="">—</option></select></div>
+        </div>
+        <div class="fld"><label data-i18n="pf.username">USERNAME</label>
+          <input type="text" id="inUser" maxlength="24" data-i18n-ph="pf.usernamePh" placeholder="e.g. rafid_ahmed"></div>
+        <div class="fld"><label data-i18n="pf.bio">BIO (ONE LINE)</label>
+          <input type="text" id="inBio" maxlength="90" data-i18n-ph="pf.bioPh" placeholder="e.g. BUET student · loves making math friendly"></div>
+        <div class="fld"><label data-i18n="pf.about">ABOUT / DESCRIPTION</label>
+          <textarea id="inDesc" rows="5" maxlength="600" style="width:100%;resize:vertical;font-family:var(--ui);font-size:14px;line-height:1.7;background:rgba(3,9,20,.78);color:#eafff3;border:1px solid rgba(103,232,249,.22);border-radius:8px;padding:10px 12px;outline:none"
+            data-i18n-ph="pf.aboutPh" placeholder="Tell guardians / students about your teaching style, results, experience…"></textarea></div>
+
+        <div class="btnrow">
+          <button class="btn primary" id="pfSave" data-i18n="pf.save">💾 SAVE PROFILE</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="pf-grid" id="docGrid" style="margin-top:2px">
+      <!-- identity documents (both roles) -->
+      <div class="panel">
+        <div class="panel-head"><h2>◤ <span data-i18n="pf.idTitle">IDENTITY VERIFICATION</span></h2>
+          <span class="p-note" data-i18n="pf.idNote">NID or birth certificate — either one</span></div>
+        <p class="doc-sub" style="margin-bottom:10px" data-i18n="pf.idHelp">Upload your government ID (front + back) or birth certificate to earn the ✓ VERIFIED badge. JPG / PNG / PDF up to 2 MB.</p>
+        <div id="docNidF"></div>
+        <div id="docNidB" style="margin-top:9px"></div>
+        <div id="docBirth" style="margin-top:9px"></div>
+        <input type="file" id="fileNidF" accept="image/*,application/pdf" hidden>
+        <input type="file" id="fileNidB" accept="image/*,application/pdf" hidden>
+        <input type="file" id="fileBirth" accept="image/*,application/pdf" hidden>
+      </div>
+
+      <!-- tutor documents -->
+      <div class="panel" data-tutor-only>
+        <div class="panel-head"><h2>◤ <span data-i18n="pf.teachTitle">TEACHING DOCUMENTS</span></h2>
+          <span class="p-note" data-i18n="pf.teachNote">required to apply on tuitions</span></div>
+        <p class="doc-sub" style="margin-bottom:10px" data-i18n="pf.teachHelp">Guardians see your CV & Student ID with the application — upload all three to unlock APPLY.</p>
+        <div id="docCv"></div>
+        <div id="docStudentF" style="margin-top:9px"></div>
+        <div id="docStudentB" style="margin-top:9px"></div>
+        <input type="file" id="fileCv" accept=".pdf,.doc,.docx,image/*" hidden>
+        <input type="file" id="fileStudentF" accept="image/*,application/pdf" hidden>
+        <input type="file" id="fileStudentB" accept="image/*,application/pdf" hidden>
+      </div>
+
+      <div class="panel" data-guardian-only>
+        <div class="panel-head"><h2>◤ <span data-i18n="pf.gTitle">GUARDIAN TIPS</span></h2></div>
+        <p class="pf-bio" data-i18n="pf.gHelp">• Verified guardians get faster tutor responses.<br>• Teachers cannot post or contact you directly — you approve first.<br>• Your phone number is shared only after you approve an application.</p>
+      </div>
+
+      <!-- SAVED TUTORS (guardian bookmarks from FIND TUTORS) -->
+      <div class="panel" data-guardian-only id="savedPanel">
+        <div class="panel-head"><h2>◤ <span data-i18n="pf.stTutorsTitle">SAVED TUTORS</span></h2>
+          <span class="p-note" data-i18n="pf.stTutorsNote">tap the ☆ on any teacher card to save</span></div>
+        <ul class="ranked" id="savedList"></ul>
+      </div>
+
+      <!-- PUBLIC TUTOR CARD (teachers appear in Find Tutors only after publishing) -->
+      <div class="panel" data-tutor-only id="cardPanel">
+        <div class="panel-head"><h2>◤ <span data-i18n="pf.cardTitle">PUBLIC TEACHER CARD</span></h2>
+          <span class="p-note" data-i18n="pf.cardNote">you appear in Find Tutors after publishing</span></div>
+        <p class="doc-sub" style="margin-bottom:10px" data-i18n="pf.cardHelp">Guardians book free demos and students request classes with this card. Publish once — update any time.</p>
+        <div class="fld"><label><span data-i18n="pf.cardSubjects">SUBJECTS *</span> <b id="tcSubCount">0</b></label>
+          <div class="subj-grid" id="tcSubjects"></div></div>
+        <div class="fld"><label><span data-i18n="pf.cardClasses">CLASS LEVELS</span></label>
+          <div class="subj-grid" id="tcClasses"></div></div>
+        <div class="row2">
+          <div class="fld"><label data-i18n="pf.cardMedium">MEDIUM</label>
+            <select id="tcMedium">
+              <option value="Bangla">Bangla</option><option value="English Version">English Version</option><option value="English (Cambridge)">English (Cambridge)</option>
+            </select></div>
+          <div class="fld"><label data-i18n="pf.cardGender">PREFERENCE</label>
+            <select id="tcGender">
+              <option value="Any" data-i18n-opt="Any">Any</option><option value="Male" data-i18n-opt="Male">Male</option><option value="Female" data-i18n-opt="Female">Female</option>
+            </select></div>
+        </div>
+        <div class="row2">
+          <div class="fld"><label data-i18n="pf.cardDistrict">TEACHING DISTRICT</label>
+            <select id="tcDistrict"></select></div>
+          <div class="fld"><label data-i18n="pf.cardUpazila">UPOZILA</label>
+            <select id="tcUp"><option value="">—</option></select></div>
+        </div>
+        <div class="row2">
+          <div class="fld"><label data-i18n="pf.cardRate">MONTHLY RATE (৳)</label>
+            <input type="number" id="tcRate" min="100" max="20000" step="100" value="3000"></div>
+          <div class="fld"><label data-i18n="pf.cardModes">CLASS MODE</label>
+            <div class="chips" style="margin-top:2px">
+              <label class="checkline"><input type="checkbox" id="tcOnline" checked> <span data-i18n="oc.online">ONLINE</span></label>
+              <label class="checkline"><input type="checkbox" id="tcOffline" checked> <span data-i18n="oc.offline">OFFLINE</span></label>
+            </div></div>
+        </div>
+        <div class="fld"><label data-i18n="pf.cardSlots">DEMO SLOTS (COMMA SEPARATED)</label>
+          <input type="text" id="tcSlots" placeholder="Sat 4:00 PM, Sun 5:00 PM, Mon 6:00 PM"></div>
+        <div class="btnrow">
+          <button class="btn primary" id="tcPublish"><i data-icon="upload"></i><span data-i18n="pf.cardPublish">PUBLISH TO DIRECTORY</span></button>
+          <a class="btn" href="tutors.html"><i data-icon="users"></i><span data-i18n="pf.cardView">VIEW DIRECTORY</span></a>
+        </div>
+        <div class="doc-sub" id="tcStatus" style="margin-top:8px"></div>
+      </div>
+    </div>
+
+  </section>
+      <div class="panel" id="historyPanel" data-gt-only>
+        <div class="panel-head"><h2>◤ <span data-i18n="pf.thTitle">TUITION HISTORY</span></h2>
+          <span class="p-note" data-i18n="pf.thSub">applications, hires &amp; payments</span></div>
+        <ul class="ranked" id="historyList"></ul>
+      </div>
+
+      <div class="panel" id="reviewsPanel" data-gt-only>
+        <div class="panel-head"><h2>◤ <span data-i18n="pf.rvTitle">REVIEWS</span></h2>
+          <span class="p-note" data-i18n="pf.rvSub">guardians rate hired teachers</span></div>
+        <div id="rvSummary" class="doc-sub" style="margin-bottom:8px"></div>
+        <ul class="ranked" id="rvList"></ul>
+        <div id="rvWrite" style="margin-top:12px"></div>
+      </div>
+
+      <div class="panel" id="helpPanel">
+        <div class="panel-head"><h2>◤ <span data-i18n="pf.hsTitle">HELP &amp; SUPPORT</span></h2>
+          <span class="p-note" data-i18n="pf.hsSub">faq · contact · feedback</span></div>
+        <ul class="ranked">
+          <li><span class="rk">?</span><span class="nm"><span data-i18n="pf.hsQ1">How do I get the ✓ VERIFIED badge?</span><br><span class="doc-sub" data-i18n="pf.hsA1">Upload your NID (front + back) or birth certificate under IDENTITY VERIFICATION — the badge appears instantly.</span></span></li>
+          <li><span class="rk">?</span><span class="nm"><span data-i18n="pf.hsQ2">When can I contact the other side?</span><br><span class="doc-sub" data-i18n="pf.hsA2">Chat unlocks the moment a guardian approves an application — before that, teachers cannot contact guardians directly.</span></span></li>
+          <li><span class="rk">?</span><span class="nm"><span data-i18n="pf.hsQ3">Is my payment safe?</span><br><span class="doc-sub" data-i18n="pf.hsA3">Payments run through bKash / Nagad / SSL Commerz or cash, and both sides receive an identical transaction slip with a PDF invoice.</span></span></li>
+          <li><span class="rk">?</span><span class="nm"><span data-i18n="pf.hsQ4">How do reviews work?</span><br><span class="doc-sub" data-i18n="pf.hsA4">After hiring, guardians rate the teacher from the REVIEWS panel — the average stars show on the teacher's profile.</span></span></li>
+        </ul>
+        <p class="doc-sub" style="margin-top:10px" data-i18n="pf.hsContact">Support: support@tutorpoint.com.bd · Hotline +880 1700-000000 (Sat–Thu, 9:00–18:00 BST)</p>
+        <div class="btnrow"><button class="btn" id="hsBtn"><i data-icon="chat"></i><span data-i18n="pf.hsBtn">REPORT AN ISSUE</span></button></div>
+      </div>
+
+      <div class="panel" id="prefsPanel">
+        <div class="panel-head"><h2>◤ <span data-i18n="pf.prefsTitle">PREFERENCES</span></h2>
+          <span class="p-note" data-i18n="pf.prefsSub">display mode &amp; language — saved on this device</span></div>
+        <div class="fld"><label data-i18n="pf.prefTheme">DISPLAY MODE</label>
+          <div class="pref-row" id="prefThemes"></div></div>
+        <div class="fld"><label data-i18n="pf.prefLang">LANGUAGE / ভাষা</label>
+          <div class="pref-row" id="prefLangs"></div></div>
+      </div>
+
+      <div class="panel" id="accountPanel">
+        <div class="panel-head"><h2>◤ <span data-i18n="pf.accountTitle">ACCOUNT SETTINGS</span></h2>
+          <span class="p-note" data-i18n="pf.accountSub">account details &amp; session controls — saved on this device</span></div>
+        <ul class="ranked">
+          <li><span class="rk">@</span><span class="nm" data-i18n="pf.accEmail">EMAIL</span><span class="sc" id="accEmail">--</span></li>
+          <li><span class="rk">◈</span><span class="nm" data-i18n="pf.accRole">ROLE</span><span class="sc" id="accRole">--</span></li>
+          <li><span class="rk">⏱</span><span class="nm" data-i18n="pf.accSince">MEMBER SINCE</span><span class="sc" id="accSince">--</span></li>
+        </ul>
+        <label class="checkline" style="margin-top:12px"><input type="checkbox" id="accNotif"> <span data-i18n="pf.accNotif">NOTIFICATIONS (BADGES &amp; ALERTS)</span></label>
+        <div class="btnrow" style="margin-top:14px">
+          <button class="btn btn-red" data-signout><i data-icon="power"></i><span data-i18n="pf.signOutCta">SIGN OUT</span></button>
+        </div>
+      </div>
+</main>
+
+<footer class="statusbar">
+  <span data-i18n="pf.sb1">PROFILE · DOCUMENTS · VERIFICATION</span>
+  <span class="grow"></span>
+  <span class="conn" data-i18n="ui.live">● LIVE</span>
+</footer>
+
+<script src="assets/common.js?v=2.0"></script>
+<script src="assets/auth.js?v=1.2"></script>
+<script src="assets/store.js?v=1.5"></script>
+<script src="assets/upload.js?v=1.0"></script>
+<script src="assets/locations.js?v=1.0"></script>
+<script src="assets/i18n.js?v=1.5"></script>
+<script src="assets/nav.js?v=1.3"></script>
+<script>
+  if (TPB_AUTH.requireAuth()) {
+    TPB_AUTH.decorate();
+
+    const me = () => TPB_AUTH.name();
+    const p0 = () => TPB_STORE.profile(me());
+    const esc = s => String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    /* ---------- image compression → dataURL ---------- */
+    function shrinkImage(file, max, quality = .85) {
+      return new Promise((res, rej) => {
+        const r = new FileReader();
+        r.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const sc = Math.min(1, max / Math.max(img.width, img.height));
+            const c = document.createElement('canvas');
+            c.width = Math.round(img.width * sc);
+            c.height = Math.round(img.height * sc);
+            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+            res(c.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = rej;
+          img.src = r.result;
+        };
+        r.onerror = rej;
+        r.readAsDataURL(file);
+      });
+    }
+    function readRaw(file) {
+      return new Promise((res, rej) => {
+        const r = new FileReader();
+        r.onload = () => res(r.result);
+        r.onerror = rej;
+        r.readAsDataURL(file);
+      });
+    }
+
+    /* ---------- render everything ---------- */
+    function docSlot(el, slot, icon, labelKey, doc) {
+      el.className = 'doc-slot' + (doc ? ' done' : '');
+      el.innerHTML = doc
+        ? `<span class="doc-ic"><i data-icon="${icon}"></i></span>
+           ${doc.kind && doc.kind.startsWith('image/') ? `<img class="doc-thumb" src="${doc.data}" alt="">` : ''}
+           <div class="doc-mid"><div class="doc-name">${doc.name}</div>
+             <div class="doc-sub">✓ ${T(labelKey)}${doc.size ? ' · ' + TPB_UPLOAD.size(doc.size) : ''} · ${new Date(doc.at).toLocaleDateString()}</div></div>
+           <div class="doc-acts">
+             <button class="mini-btn" data-view="${slot}"><i data-icon="eye"></i>${T('pf.view')}</button>
+             <button class="mini-btn" data-del="${slot}" style="margin-left:6px"><i data-icon="trash"></i></button>
+           </div>`
+        : `<span class="doc-ic"><i data-icon="${icon}"></i></span>
+           <div class="doc-mid"><div class="doc-name">${T(labelKey)}</div>
+             <div class="doc-sub">${T('pf.dropHint')}</div></div>
+           <div class="doc-acts"><button class="mini-btn" data-up="${slot}">${T('pf.upload')}</button></div>`;
+    }
+
+    function render() {
+      const p = p0();
+      const verified = TPB_STORE.isVerified(me());
+      const ready = TPB_STORE.tutorDocsReady(me());
+
+      /* identity card */
+      document.getElementById('pfName').textContent = p.displayName || me();
+      document.getElementById('pfUser').textContent = p.username ? '@' + p.username : '';
+      document.getElementById('pfMeta').textContent =
+        [TPB_AUTH.roleLabel(), p.email, p.phone].filter(Boolean).join(' · ') || '--';
+      document.getElementById('pfSince').textContent =
+        p.created ? '⏱ ' + new Date(p.created).toLocaleDateString() : '';
+      document.getElementById('pfBioShow').textContent = p.bio || '';
+      document.getElementById('pfDescShow').textContent = p.desc || '';
+      const av = document.getElementById('avBtn');
+      av.querySelectorAll('img').forEach(i => i.remove());
+      document.getElementById('avInitial').textContent = (me() || '?').charAt(0);
+      if (p.photo) {
+        const img = document.createElement('img');
+        img.src = p.photo; av.appendChild(img);
+      }
+      const badge = document.getElementById('pfBadge');
+      badge.className = 'vbadge' + (verified ? '' : ' gray');
+      badge.textContent = verified ? '✓ ' + T('pf.verified') : T('pf.unverified');
+
+      /* fields */
+      document.getElementById('inDisp').value = p.displayName || '';
+      document.getElementById('inUser').value = p.username || '';
+      document.getElementById('inPhone').value = p.phone || '';
+      document.getElementById('inBio').value = p.bio || '';
+      document.getElementById('inDesc').value = p.desc || '';
+
+      /* doc slots — legacy single-image slots (nid, studentId) shown as their front side */
+      const eff = { ...(p.docs || {}) };
+      if (eff.nid && !eff.nidF) eff.nidF = eff.nid;
+      if (eff.studentId && !eff.studentIdF) eff.studentIdF = eff.studentId;
+      docSlot(document.getElementById('docNidF'), 'nidF', 'id', 'pf.docNidF', eff.nidF);
+      docSlot(document.getElementById('docNidB'), 'nidB', 'id', 'pf.docNidB', eff.nidB);
+      docSlot(document.getElementById('docBirth'), 'birth', 'file', 'pf.docBirth', eff.birth);
+      docSlot(document.getElementById('docCv'), 'cv', 'book', 'pf.docCv', eff.cv);
+      docSlot(document.getElementById('docStudentF'), 'studentIdF', 'id', 'pf.docStudentF', eff.studentIdF);
+      docSlot(document.getElementById('docStudentB'), 'studentIdB', 'id', 'pf.docStudentB', eff.studentIdB);
+
+      /* checklist */
+      const d = p.docs || {};
+      const items = [
+        [TPB_STORE.hasDoc(d, 'nidF', 'nid') || !!d.nidB || !!d.birth, T('pf.ckId')],
+        TPB_AUTH.isTutor() ? [TPB_STORE.hasDoc(d, 'studentIdF', 'studentId') || !!d.studentIdB, T('pf.ckStudent')] : null,
+        TPB_AUTH.isTutor() ? [!!d.cv, T('pf.ckCv')] : null,
+        TPB_AUTH.isTutor() ? [ready, T('pf.ckReady')] : null,
+      ].filter(Boolean);
+      document.getElementById('pfCheck').innerHTML = items.map(([ok, label]) =>
+        `<div class="ck ${ok ? 'ok' : ''}"><i data-icon="${ok ? 'check' : 'clock'}"></i>${label}</div>`).join('');
+    }
+
+    /* ---------- save profile fields ---------- */
+    document.getElementById('pfSave').addEventListener('click', () => {
+      const existed = !!p0().created;
+      TPB_STORE.upsertProfile(me(), {
+        displayName: document.getElementById('inDisp').value.trim(),
+        username: document.getElementById('inUser').value.trim().replace(/\s+/g, '_'),
+        phone: document.getElementById('inPhone').value.trim(),
+        bio: document.getElementById('inBio').value.trim(),
+        desc: document.getElementById('inDesc').value.trim(),
+        created: existed ? p0().created : Date.now(),
+        role: TPB_AUTH.role(),
+      });
+      toast(T('pf.saved'), 'ok');
+      render();
+    });
+
+    /* ---------- avatar: click / drag & drop / instant preview / remove ---------- */
+    const avPend = document.getElementById('avPend');
+    let avURL = '';
+    function showAvPend(file) {
+      if (avURL) URL.revokeObjectURL(avURL);
+      avURL = TPB_UPLOAD.previewURL(file);
+      avPend.innerHTML = `<div class="up-pend">
+        ${avURL ? `<img src="${avURL}" alt="">` : '<span class="doc-ic"><i data-icon="camera"></i></span>'}
+        <div class="up-mid"><div class="up-name">${esc(file.name)}</div>
+          <div class="up-meta">${T('pf.selected')} · ${TPB_UPLOAD.size(file.size)} · ${T('pf.uploading')}</div></div>
+        <button class="mini-btn" id="avClear"><i data-icon="x"></i>${T('pf.remove')}</button></div>`;
+    }
+    function clearAvPend() {
+      if (avURL) { URL.revokeObjectURL(avURL); avURL = ''; }
+      avPend.innerHTML = '';
+    }
+    async function saveAvatar(file) {
+      try {
+        const data = await shrinkImage(file, 320, .85);
+        TPB_STORE.upsertProfile(me(), { photo: data, role: TPB_AUTH.role() });
+        toast(T('pf.photoSaved'), 'ok');
+        clearAvPend();
+        render();
+      } catch (err) { toast(T('pf.photoFail'), 'warn'); }
+    }
+    TPB_UPLOAD.attach(document.getElementById('avBtn'), document.getElementById('avFile'), (f) => {
+      showAvPend(f);
+      saveAvatar(f);
+    });
+    avPend.addEventListener('click', (e) => { if (e.target.closest('#avClear')) clearAvPend(); });
+
+    /* ---------- document uploads ---------- */
+    const SLOTS = {
+      nidF: ['fileNidF', 'NID CARD — FRONT', 1100],
+      nidB: ['fileNidB', 'NID CARD — BACK', 1100],
+      birth: ['fileBirth', 'BIRTH CERTIFICATE', 1100],
+      cv: ['fileCv', 'CV / RESUME', 1400],
+      studentIdF: ['fileStudentF', 'STUDENT ID — FRONT', 1100],
+      studentIdB: ['fileStudentB', 'STUDENT ID — BACK', 1100],
+    };
+    async function uploadDoc(slot, file) {
+      if (!file) return;
+      if (file.size > 2.2 * 1024 * 1024) { toast(T('pf.tooBig'), 'warn'); return; }
+      try {
+        let data, kind = file.type || 'application/octet-stream';
+        if (kind.startsWith('image/')) data = await shrinkImage(file, SLOTS[slot][2], .82);
+        else data = await readRaw(file);
+        if (cancelFlag[slot]) { delete cancelFlag[slot]; return; }   /* removed while uploading */
+        const wasVerified = TPB_STORE.isVerified(me());
+        const docs = { ...(p0().docs || {}) };
+        docs[slot] = { label: SLOTS[slot][1], name: file.name, size: file.size, kind, data, at: Date.now() };
+        if (slot === 'nidF') delete docs.nid;          /* migrate legacy single slots */
+        if (slot === 'studentIdF') delete docs.studentId;
+        TPB_STORE.upsertProfile(me(), { docs, role: TPB_AUTH.role() });
+        if (!wasVerified && TPB_STORE.isVerified(me())) toast(T('pf.nowVerified'), 'ok', 5000);
+        else toast(T('pf.docSaved'), 'ok');
+        render();
+      } catch (err) { toast(T('pf.docFail'), 'warn'); render(); }
+    }
+    /* ---------- doc slots: click / drag & drop / instant pending preview / remove ---------- */
+    const docElId = { nidF: 'docNidF', nidB: 'docNidB', birth: 'docBirth', cv: 'docCv', studentIdF: 'docStudentF', studentIdB: 'docStudentB' };
+    const pendURL = {};
+    function showDocPend(slot, file) {
+      if (pendURL[slot]) URL.revokeObjectURL(pendURL[slot]);
+      const url = TPB_UPLOAD.previewURL(file);
+      pendURL[slot] = url || null;
+      const el = document.getElementById(docElId[slot]);
+      el.className = 'doc-slot pending';
+      el.innerHTML = `
+        ${url ? `<img class="doc-thumb" src="${url}" alt="">` : `<span class="doc-ic"><i data-icon="file"></i></span>`}
+        <div class="doc-mid"><div class="doc-name">${esc(file.name)}</div>
+          <div class="doc-sub">${T('pf.selected')} · ${TPB_UPLOAD.size(file.size)} · ${T('pf.uploading')}</div></div>
+        <div class="doc-acts"><button class="mini-btn" data-upclear="${slot}"><i data-icon="x"></i>${T('pf.remove')}</button></div>`;
+    }
+    const cancelFlag = {};
+    function clearDocPend(slot) {
+      if (pendURL[slot]) { URL.revokeObjectURL(pendURL[slot]); pendURL[slot] = null; }
+      cancelFlag[slot] = true;                 /* abort an in-flight upload */
+      render();
+    }
+    Object.keys(SLOTS).forEach(slot => {
+      TPB_UPLOAD.attach(document.getElementById(docElId[slot]), document.getElementById(SLOTS[slot][0]), (f) => {
+        cancelFlag[slot] = false;
+        showDocPend(slot, f);
+        uploadDoc(slot, f);
+      });
+    });
+
+    document.getElementById('docGrid').addEventListener('click', (e) => {
+      const up = e.target.closest('[data-up]');
+      const view = e.target.closest('[data-view]');
+      const del = e.target.closest('[data-del]');
+      const clr = e.target.closest('[data-upclear]');
+      if (up) document.getElementById(SLOTS[up.dataset.up][0]).click();
+      if (view) {
+        const p2 = p0();
+        const eff2 = { ...(p2.docs || {}) };
+        if (eff2.nid && !eff2.nidF) eff2.nidF = eff2.nid;
+        if (eff2.studentId && !eff2.studentIdF) eff2.studentIdF = eff2.studentId;
+        const doc = eff2[view.dataset.view];
+        if (!doc) return;
+        const bin = atob(String(doc.data).split(',')[1] || '');
+        const buf = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+        const url = URL.createObjectURL(new Blob([buf], { type: doc.kind || 'application/octet-stream' }));
+        window.open(url, '_blank');
+        setTimeout(() => URL.revokeObjectURL(url), 30000);
+      }
+      if (del) {
+        const p = p0();
+        const docs = { ...(p.docs || {}) };
+        delete docs[del.dataset.del];
+        TPB_STORE.upsertProfile(me(), { docs, role: TPB_AUTH.role() });
+        toast(T('pf.docRemoved'), 'info');
+        render();
+      }
+      if (clr) {
+        document.getElementById(SLOTS[clr.dataset.upclear][0]).value = '';
+        clearDocPend(clr.dataset.upclear);
+        toast(T('pf.cancelled'), 'info');
+      }
+    });
+
+    render();
+  }
+</script>
+<script>
+/* ============================================================
+   v3 · teacher card publisher + student info + map location
+   ============================================================ */
+document.addEventListener('DOMContentLoaded', () => {
+  const me = () => TPB_AUTH.name();
+  const prof = () => TPB_STORE.profile(me());
+  const SUBJECTS = ['Mathematics', 'Higher Math', 'Physics', 'Chemistry', 'Biology', 'ICT', 'English', 'Bangla', 'Accounting', 'Business Studies', 'Social Science', 'IELTS'];
+  const CLASSES = ['Class 1-5', 'Class 6-8', 'SSC', 'HSC', 'Admission', 'IELTS', 'University'];
+
+  function districtOptions(sel) {
+    sel.innerHTML = TPB_LOC.list().sort().map(d => `<option value="${d}">${d}</option>`).join('');
+  }
+  function fillUps(selD, selU) {
+    selU.innerHTML = '<option value="">—</option>' + TPB_LOC.upazilasOf(selD.value).map(u => `<option ${u === (selU.dataset.cur || '') ? 'selected' : ''}>${u}</option>`).join('');
+  }
+
+  /* --- my location (map origin) --- */
+  const pfD = document.getElementById('pfDistrict'), pfU = document.getElementById('pfUp');
+  if (pfD) {
+    districtOptions(pfD);
+    pfD.value = prof().district || 'Dhaka';
+    pfU.dataset.cur = prof().upazila || '';
+    fillUps(pfD, pfU);
+    pfD.addEventListener('change', () => fillUps(pfD, pfU));
+    document.getElementById('pfSave').addEventListener('click', () => {
+      TPB_STORE.upsertProfile(me(), { district: pfD.value, upazila: pfU.value });
+      toast(T('pf.locSaved'), 'ok');
+    });
+  }
+
+  /* --- student info section removed --- */
+
+  /* --- teacher card --- */
+  const cardPanel = document.getElementById('cardPanel');
+  if (!cardPanel) return;
+  const SUBJ = document.getElementById('tcSubjects'), CLS = document.getElementById('tcClasses');
+  SUBJ.innerHTML = SUBJECTS.map(s => `<label class="checkline"><input type="checkbox" value="${s}"> <span>${s}</span></label>`).join('');
+  CLS.innerHTML = CLASSES.map(c => `<label class="checkline"><input type="checkbox" value="${c}"> <span>${c}</span></label>`).join('');
+  const tcD = document.getElementById('tcDistrict'), tcU = document.getElementById('tcUp');
+  districtOptions(tcD);
+  tcD.addEventListener('change', () => fillUps(tcD, tcU));
+
+  const card = TPB_STORE.dirFor(me());
+  function loadCard() {
+    const c = card || {};
+    (c.subjects || []).forEach(s => { const el = SUBJ.querySelector(`input[value="${s}"]`); if (el) el.checked = true; });
+    (c.classes || []).forEach(x => { const el = CLS.querySelector(`input[value="${x}"]`); if (el) el.checked = true; });
+    document.getElementById('tcMedium').value = c.medium || 'Bangla';
+    document.getElementById('tcGender').value = c.gender || 'Any';
+    tcD.value = c.district || prof().district || 'Dhaka';
+    tcU.dataset.cur = c.upazila || '';
+    fillUps(tcD, tcU);
+    document.getElementById('tcRate').value = c.rate || 3000;
+    document.getElementById('tcOnline').checked = c.online !== false;
+    document.getElementById('tcOffline').checked = c.offline !== false;
+    document.getElementById('tcSlots').value = (c.demoSlots || []).join(', ');
+    document.getElementById('tcSubCount').textContent =
+      T('pt.selected', { a: SUBJ.querySelectorAll('input:checked').length });
+  }
+  loadCard();
+  SUBJ.addEventListener('change', () => document.getElementById('tcSubCount').textContent = T('pt.selected', { a: SUBJ.querySelectorAll('input:checked').length }));
+
+  document.getElementById('tcPublish').addEventListener('click', () => {
+    const subjects = [...SUBJ.querySelectorAll('input:checked')].map(x => x.value);
+    if (!subjects.length) { toast(T('pf.needSubjectCard'), 'warn'); return; }
+    TPB_STORE.upsertDir(me(), {
+      subjects,
+      classes: [...CLS.querySelectorAll('input:checked')].map(x => x.value),
+      medium: document.getElementById('tcMedium').value,
+      gender: document.getElementById('tcGender').value,
+      division: TPB_LOC.divisionOf(tcD.value),
+      district: tcD.value,
+      upazila: tcU.value,
+      rate: +document.getElementById('tcRate').value || 3000,
+      online: document.getElementById('tcOnline').checked,
+      offline: document.getElementById('tcOffline').checked,
+      demoSlots: document.getElementById('tcSlots').value.split(',').map(s => s.trim()).filter(Boolean),
+      about: prof().desc || prof().bio || '',
+      tone: '',
+    });
+    const stat = document.getElementById('tcStatus');
+    stat.innerHTML = `<i data-icon="check"></i> ${T('pf.cardPublished')} · ${new Date().toLocaleString()}`;
+    stat.style.color = 'var(--ok)';
+    TPB_UI.refreshIcons(cardPanel);
+    toast(T('pf.cardPublishedToast'), 'ok', 5200);
+  });
+
+  const stat0 = TPB_STORE.dirFor(me());
+  const st0 = document.getElementById('tcStatus');
+  if (stat0) {
+    st0.innerHTML = `<i data-icon="check"></i> ${T('pf.cardLive', { a: (stat0.subjects || []).length })}`;
+    st0.style.color = 'var(--ok)';
+    TPB_UI.refreshIcons(cardPanel);
+  } else {
+    st0.textContent = T('pf.cardNotLive');
+    st0.style.color = 'var(--dim)';
+  }
+});
+</script>
+<script>
+/* ============================================================
+   v4 · saved tutors · tuition history · reviews · help · account
+   ============================================================ */
+document.addEventListener('DOMContentLoaded', () => {
+  const me = () => TPB_AUTH.name();
+  const esc = s => String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const stars = n => '★'.repeat(Math.max(0, Math.min(5, +n || 0))) + '☆'.repeat(5 - Math.max(0, Math.min(5, +n || 0)));
+
+  /* ---------- saved tutors (guardian) ---------- */
+  function renderSaved() {
+    const el = document.getElementById('savedList');
+    if (!el) return;
+    const list = TPB_STORE.savedTutors();
+    el.innerHTML = list.length ? list.map(s => {
+      const c = TPB_STORE.dirFor(s.tutor);
+      const verified = TPB_STORE.isVerified(s.tutor);
+      const meta = c ? tk(c.rate || 0) + '/mo · ' + esc(c.district || '') + ' · ' + (c.subjects || []).slice(0, 3).join(', ') : T('pf.stTutorsGone');
+      return `<li><span class="rk">${esc((s.tutor || '?').charAt(0))}</span>
+        <span class="nm">${esc(s.tutor)}${verified ? ' <span class="lvl lvl-confirmed">✓</span>' : ''}
+          <br><span class="doc-sub">${meta}</span></span>
+        <span class="sc"><a class="mini-btn" href="tutors.html"><i data-icon="users"></i>${T('pf.stTutorsView')}</a>
+          <button class="mini-btn" data-unstutor="${esc(s.tutor)}" style="margin-left:6px"><i data-icon="trash"></i></button></span></li>`;
+    }).join('') : `<li><span class="rk">☆</span><span class="nm" style="color:var(--dim)">${T('pf.stTutorsEmpty')}</span></li>`;
+    if (typeof TPB_UI !== 'undefined') TPB_UI.refreshIcons(el);
+  }
+
+  /* ---------- tuition history ---------- */
+  function renderHistory() {
+    const el = document.getElementById('historyList');
+    if (!el) return;
+    const g = TPB_AUTH.isGuardian();
+    const apps = (g ? TPB_STORE.apps().filter(a => TPB_STORE.isMe(a.guardian)) : TPB_STORE.myApps());
+    const rows = [];
+    apps.forEach(a => rows.push({ t: a.postTitle, d: a.created, s: a.status, extra: a.exp ? tk(a.exp) + '/mo' : '' }));
+    TPB_STORE.myPayments().forEach(p => rows.push({ t: p.postTitle, d: p.at, s: 'PAID', extra: tk(p.amount) + ' · ' + p.trxId }));
+    rows.sort((a, b) => (b.d || 0) - (a.d || 0));
+    el.innerHTML = rows.length ? rows.map(r => {
+      const cls = (r.s === 'APPROVED' || r.s === 'PAID') ? 'lvl-confirmed' : r.s === 'REJECTED' ? 'lvl-rejected' : 'lvl-pending';
+      return `<li><span class="rk">◈</span>
+        <span class="nm">${esc(r.t || '—')}<br><span class="doc-sub">${new Date(r.d).toLocaleDateString()}${r.extra ? ' · ' + esc(r.extra) : ''}</span></span>
+        <span class="sc"><span class="lvl ${cls}">${esc(r.s)}</span></span></li>`;
+    }).join('') : `<li><span class="rk">·</span><span class="nm" style="color:var(--dim)">${T('pf.thEmpty')}</span></li>`;
+  }
+
+  /* ---------- reviews ---------- */
+  function renderReviews() {
+    const el = document.getElementById('rvList');
+    if (!el) return;
+    const g = TPB_AUTH.isGuardian();
+    const list = g ? TPB_STORE.reviewsBy() : TPB_STORE.reviewsFor();
+    const sum = document.getElementById('rvSummary');
+    if (g) {
+      sum.textContent = list.length ? T('pf.rvSentCount', { a: list.length }) : T('pf.rvWriteHint');
+    } else {
+      const avg = TPB_STORE.avgStars();
+      sum.textContent = list.length ? stars(Math.round(avg)) + '  ' + T('pf.rvAvg', { a: avg, b: list.length }) : T('pf.rvEmpty');
+    }
+    el.innerHTML = list.length ? list.map(r =>
+      `<li><span class="rk" style="color:#ffd166">★</span>
+        <span class="nm">${esc(r.text || '—')}<br><span class="doc-sub"><span style="color:#ffd166">${stars(r.stars)}</span> · ${T('pf.rvBy', { a: r.by })} · ${new Date(r.at).toLocaleDateString()}</span></span>
+        <span class="sc"><span class="lvl lvl-confirmed">${r.stars}/5</span></span></li>`).join('')
+      : `<li><span class="rk">☆</span><span class="nm" style="color:var(--dim)">${g ? T('pf.rvNoneYet') : T('pf.rvEmpty')}</span></li>`;
+    /* write form — guardians review their hired teachers */
+    const w = document.getElementById('rvWrite');
+    if (!w) return;
+    const hires = g ? TPB_STORE.hiredMatches().filter(a => TPB_STORE.isMe(a.guardian)) : [];
+    if (!hires.length) {
+      w.style.display = 'none';
+      return;
+    }
+    w.style.display = '';
+    w.innerHTML = `
+      <div class="row2">
+        <div class="fld"><label data-i18n="pf.rvPick">TEACHER</label>
+          <select id="rvTutor">${hires.map(a => `<option value="${esc(a.tutor)}">${esc(a.tutor)} — ${esc(a.postTitle)}</option>`).join('')}</select></div>
+        <div class="fld"><label data-i18n="pf.rvStarsL">RATING</label>
+          <select id="rvStars">${[5, 4, 3, 2, 1].map(n => `<option value="${n}">${stars(n)} (${n}/5)</option>`).join('')}</select></div>
+      </div>
+      <div class="fld"><label data-i18n="pf.rvTextLabel">YOUR REVIEW</label>
+        <input type="text" id="rvText" maxlength="240" data-i18n-ph="pf.rvPh" placeholder="e.g. very patient with SSC maths — highly recommended"></div>
+      <div class="btnrow"><button class="btn primary" id="rvSend"><i data-icon="check"></i><span data-i18n="pf.rvSend">SUBMIT REVIEW</span></button></div>`;
+  }
+
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('#rvSend')) {
+      const text = document.getElementById('rvText').value.trim();
+      if (!text) { toast(T('pf.rvNeedText'), 'warn'); return; }
+      TPB_STORE.addReview({
+        by: me(), for: document.getElementById('rvTutor').value,
+        stars: +document.getElementById('rvStars').value, text,
+      });
+      toast(T('pf.rvSaved'), 'ok');
+      renderReviews();
+    }
+    const un = e.target.closest('[data-unstutor]');
+    if (un) {
+      const on = TPB_STORE.toggleSavedTutor(un.dataset.unstutor);
+      toast(T(on ? 'tt.stutorSaved' : 'tt.stutorRemoved'), 'info');
+      renderSaved();
+    }
+  });
+
+  /* ---------- help & support ---------- */
+  const hsBtn = document.getElementById('hsBtn');
+  if (hsBtn) hsBtn.addEventListener('click', () => toast(T('pf.hsToast'), 'info', 4500));
+
+  /* ---------- account settings ---------- */
+  function renderAccount() {
+    const em = document.getElementById('accEmail');
+    if (!em) return;
+    const p = TPB_STORE.profile(me());
+    em.textContent = p.email || '—';
+    document.getElementById('accRole').textContent = TPB_AUTH.roleLabel();
+    document.getElementById('accSince').textContent = p.created ? new Date(p.created).toLocaleDateString() : '—';
+    document.getElementById('accNotif').checked = TPB_STORE.read('tpb_notif_on', true);
+  }
+  document.getElementById('accNotif').addEventListener('change', (e) => {
+    TPB_STORE.write('tpb_notif_on', e.target.checked);
+    toast(T(e.target.checked ? 'pf.notifOn' : 'pf.notifOff'), 'info');
+  });
+
+  renderSaved();
+  renderHistory();
+  renderReviews();
+  renderAccount();
+  TPB_STORE.onChange(() => { renderSaved(); renderHistory(); renderReviews(); });
+});
+</script>
+</body>
+</html>

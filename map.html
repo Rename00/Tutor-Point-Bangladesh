@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TutorPoint :: 2D Map — Directions to Tuitions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css?v=2.0">
+<link rel="stylesheet" href="assets/glass.css?v=1.0">
+<link rel="stylesheet" href="assets/theme.css?v=2.0">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='13' font-size='13' fill='%2322d3ee'>◆</text></svg>">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('tpb_theme')||'sci-fi';document.documentElement.dataset.lang=localStorage.getItem('tpb_lang')||'en';var __r=null;try{__r=sessionStorage.getItem('tpb_role');}catch(e){}document.documentElement.dataset.userrole=__r||'guardian';}catch(e){}</script>
+</head>
+<body>
+<div class="scanlines"></div>
+
+<!-- ================= HEADER ================= -->
+<header class="topbar">
+  <a class="brand" href="index.html">
+    <span class="brand-mark"><i data-icon="cap"></i></span>
+    <span class="brand-name">TUTOR<b>POINT</b><small data-i18n="brand.sub">SMART TUTOR NETWORK</small></span>
+  </a>
+
+  <nav class="topnav" id="mainNav"></nav>
+
+
+  <button class="menu-btn" data-menu aria-label="Menu"><i data-icon="menu"></i></button>
+</header>
+
+<!-- ================= MAIN ================= -->
+<main class="grid mapgrid">
+
+  <!-- LEFT : route controls + directions -->
+  <section class="col">
+    <div class="panel">
+      <div class="panel-head"><h2 data-i18n="map.routeH2">2D ROUTE · DIRECTIONS</h2></div>
+
+      <div class="fld"><label data-i18n="map.from">FROM (MY LOCATION)</label>
+        <select id="mFrom"></select></div>
+      <div class="fld"><label data-i18n="map.fromUp">FROM UPAZILA</label>
+        <select id="mFromUp"></select></div>
+
+      <div class="map-target">
+        <div class="dk" data-i18n="map.to">DESTINATION</div>
+        <div class="dv" id="dirTo">--</div>
+        <div class="map-total mono" id="dirTotal">--</div>
+      </div>
+
+      <div id="dirList" class="dir-list"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2 data-i18n="map.legendH2">LEGEND</h2></div>
+      <ul class="legend">
+        <li><span class="lg lg-a"></span><span data-i18n="map.lgA">Your location (from profile district / upazila)</span></li>
+        <li><span class="lg lg-b"></span><span data-i18n="map.lgB">Tuition / teacher / class destination</span></li>
+        <li><span class="lg lg-r"></span><span data-i18n="map.lgR">Suggested route (straight-line, approximate)</span></li>
+        <li><span class="lg lg-d"></span><span data-i18n="map.lgD">District centre · division hub</span></li>
+      </ul>
+      <p class="auth-note" style="text-align:left" data-i18n="map.note">Distances are straight-line estimates between upazila / district points. Pan with drag, zoom with wheel or buttons.</p>
+    </div>
+  </section>
+
+  <!-- RIGHT : the map -->
+  <section class="col">
+    <div class="panel map-panel">
+      <div class="panel-head"><h2 data-i18n="map.h2">BANGLADESH · TUTION MAP</h2>
+        <span class="p-note" data-i18n="map.dragNote">drag to pan · wheel to zoom</span></div>
+      <div class="map-view">
+        <svg id="mapSvg" role="img" aria-label="2D map of Bangladesh with route"></svg>
+        <div class="map-zoom">
+          <button class="icon-btn" id="zIn" aria-label="Zoom in"><i data-icon="plus"></i></button>
+          <button class="icon-btn" id="zOut" aria-label="Zoom out"><i data-icon="x"></i></button>
+          <button class="icon-btn" id="zFit" aria-label="Fit map"><i data-icon="home"></i></button>
+        </div>
+        <div class="map-scale mono">0 — 50 km</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="statusbar">
+  <span data-i18n="map.sb">2D MAP · 8 DIVISIONS · 64 DISTRICTS · UPAZILA LEVEL DIRECTIONS</span>
+  <span class="grow"></span>
+  <span class="conn" data-i18n="ui.live">LIVE</span>
+</footer>
+
+<script src="assets/common.js?v=2.0"></script>
+<script src="assets/auth.js?v=1.2"></script>
+<script src="assets/store.js?v=1.5"></script>
+<script src="assets/locations.js?v=1.0"></script>
+<script src="assets/i18n.js?v=1.5"></script>
+<script src="assets/map.js"></script>
+<script src="assets/nav.js?v=1.3"></script>
+<script>
+  TPB_AUTH.decorate();
+</script>
+</body>
+</html>

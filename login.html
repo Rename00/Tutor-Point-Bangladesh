@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TutorPoint :: Login — Sign in to continue</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css?v=2.0">
+<link rel="stylesheet" href="assets/glass.css?v=1.0">
+<link rel="stylesheet" href="assets/theme.css?v=2.0">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='13' font-size='13' fill='%233ddc84'>◆</text></svg>">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('tpb_theme')||'sci-fi';document.documentElement.dataset.lang=localStorage.getItem('tpb_lang')||'en';var __r=null;try{__r=sessionStorage.getItem('tpb_role');}catch(e){}document.documentElement.dataset.userrole=__r||'guardian';}catch(e){}</script>
+</head>
+<body>
+<div class="scanlines"></div>
+
+<main class="auth-wrap">
+  <div class="auth-panel">
+
+    <!-- brand -->
+    <div class="auth-brand">
+      <div class="brand-mark"><i data-icon="cap"></i></div>
+      <div>
+        <h1>TUTOR<span>POINT</span></h1>
+        <p class="sub">SMART TUTOR NETWORK · BANGLADESH</p>
+      </div>
+    </div>
+
+    <p class="auth-welcome"><b>TutorPoint Bangladesh</b> — <span data-i18n="lg.welcome">Welcome to TutorPoint Bangladesh — guardians post tuition needs and approve teachers; tutors find tuitions and apply. Chat unlocks after approval.</span></p>
+
+    <!-- role -->
+    <div class="fld" style="margin-top:12px"><label data-i18n="lg.continueAs">CONTINUE AS</label>
+      <div class="auth-tabs" id="roleTabs">
+        <button type="button" data-role="guardian" class="on"><i data-icon="users"></i><span data-i18n="lg.roleGuardian">GUARDIAN · POSTS</span></button>
+        <button type="button" data-role="tutor"><i data-icon="briefcase"></i><span data-i18n="lg.roleTutor">TEACHER · APPLIES</span></button>
+        <button type="button" data-role="student"><i data-icon="book"></i><span data-i18n="lg.roleStudent">STUDENT · LEARNS</span></button>
+      </div>
+    </div>
+
+    <!-- tabs -->
+    <div class="auth-tabs tabs" id="authTabs">
+      <button data-tab="signin" class="on" data-i18n="lg.signin">SIGN IN</button>
+      <button data-tab="signup" data-i18n="lg.signup">CREATE ACCOUNT</button>
+    </div>
+
+    <!-- sign in -->
+    <form class="auth-form on" id="formSignin" autocomplete="on">
+      <div class="fld"><label data-i18n="lg.email">EMAIL (GMAIL)</label>
+        <input type="email" id="inEmail" data-i18n-ph="lg.emailPh" placeholder="you@gmail.com" required></div>
+      <div class="fld"><label data-i18n="lg.password">PASSWORD</label>
+        <div class="pw-wrap">
+          <input type="password" id="inPass" data-i18n-ph="lg.passPh" placeholder="••••••••" required>
+          <button type="button" class="pw-eye" aria-label="Show or hide password" title="Show / hide password"
+            onclick="const p=document.getElementById('inPass');const show=p.type==='password';p.type=show?'text':'password';this.innerHTML='<i data-icon=&quot;'+(show?'eye-off':'eye')+'&quot;></i>';TPB_UI.refreshIcons();"><i data-icon="eye"></i></button>
+        </div></div>
+      <label class="checkline"><input type="checkbox" id="inRemember" checked> <span data-i18n="lg.keep">KEEP ME SIGNED IN</span></label>
+      <p class="forgot" style="margin-top:8px"><a href="#" id="forgotLink" data-i18n="lg.forgot">Forgot password?</a></p>
+      <div class="btnrow" style="margin-top:14px">
+        <button class="btn primary wide" type="submit" id="signinBtn" data-i18n="lg.signinBtn">SIGN IN →</button>
+      </div>
+    </form>
+
+    <!-- create account -->
+    <form class="auth-form" id="formSignup">
+      <div class="fld"><label data-i18n="lg.name">FULL NAME</label>
+        <input type="text" id="upName" data-i18n-ph="lg.namePh" placeholder="e.g. Rafid Ahmed"></div>
+      <div class="fld"><label data-i18n="lg.email">EMAIL (GMAIL)</label>
+        <input type="email" id="upEmail" data-i18n-ph="lg.emailPh" placeholder="you@gmail.com"></div>
+      <div class="fld"><label data-i18n="lg.phone">PHONE (+880)</label>
+        <input type="tel" id="upPhone" data-i18n-ph="lg.phonePh" placeholder="+8801XXXXXXXXX"></div>
+      <div class="row2">
+        <div class="fld"><label data-i18n="lg.password">PASSWORD</label>
+          <input type="password" id="upPass" data-i18n-ph="lg.passPh2" placeholder="min 8 characters"></div>
+        <div class="fld"><label data-i18n="lg.pass2">CONFIRM</label>
+          <input type="password" id="upPass2" data-i18n-ph="lg.pass2Ph" placeholder="repeat password"></div>
+      </div>
+      <div class="btnrow" style="margin-top:14px">
+        <button class="btn primary wide" type="submit" id="signupBtn" data-i18n="lg.signupBtn">CREATE ACCOUNT →</button>
+      </div>
+    </form>
+
+    <div class="divider" data-i18n="lg.or">OR CONTINUE WITH</div>
+
+    <div class="social-row">
+      <button class="btn social google" id="googleBtn">
+        <svg viewBox="0 0 48 48" aria-hidden="true">
+          <path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.5 6.1 29.5 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.7-.4-3.9z"/>
+          <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.5 6.1 29.5 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>
+          <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/>
+          <path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.7l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.7-.4-3.9z"/>
+        </svg>
+        Google</button>
+      <button class="btn social facebook" id="facebookBtn">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#1877F2" d="M24 12c0-6.6-5.4-12-12-12S0 5.4 0 12c0 6 4.4 11 10.1 11.9v-8.4H7.1V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.9v8.4C19.6 23 24 18 24 12z"/>
+          <path fill="#fff" d="M16.7 15.5l.5-3.5h-3.4V9.8c0-1 .5-1.9 2-1.9h1.5v-3s-1.4-.2-2.7-.2c-2.7 0-4.5 1.7-4.5 4.7V12h-3v3.5h3v8.4c.6.1 1.3.2 2 .2s1.4-.1 2-.2v-8.4h2.6z"/>
+        </svg>
+        Facebook</button>
+    </div>
+
+    <p class="auth-note"><span data-i18n="lg.authNote">Authentication UI demo — connect your real OAuth / password backend later. By continuing you agree to our Terms &amp; Privacy Policy.</span><br>© <span data-year>2026</span> tutorpoint.com.bd</p>
+
+  </div>
+</main>
+
+<script src="assets/common.js?v=2.0"></script>
+<script src="assets/auth.js?v=1.2"></script>
+<script src="assets/store.js?v=1.5"></script>
+<script src="assets/locations.js?v=1.0"></script>
+<script src="assets/i18n.js?v=1.5"></script>
+<script src="assets/nav.js?v=1.3"></script>
+<script>
+  /* already logged in? go straight in */
+  if (TPB_AUTH.isAuthed()) location.href = 'index.html';
+
+  const next = new URLSearchParams(location.search).get('next') || 'index.html';
+  let selRole = 'guardian';
+
+  /* role picker */
+  document.getElementById('roleTabs').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    document.querySelectorAll('#roleTabs button').forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+    selRole = b.dataset.role;
+  });
+
+  /* tab switching */
+  document.getElementById('authTabs').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    document.querySelectorAll('#authTabs button').forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+    document.querySelectorAll('.auth-form').forEach(f => f.classList.remove('on'));
+    document.getElementById(b.dataset.tab === 'signin' ? 'formSignin' : 'formSignup').classList.add('on');
+  });
+
+  /* shared fake-auth: validate, brief "checking" state, then enter */
+  function enter(btn, name, email, phone) {
+    const old = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = T('lg.authenticating');
+    setTimeout(() => {
+      TPB_AUTH.signIn(name, selRole);
+      try { TPB_STORE.upsertProfile(name, { email, phone: phone || '', role: selRole, created: TPB_STORE.profile(name).created || Date.now() }); } catch (e) {}
+      toast(T('lg.welcomeToast', { a: name, b: selRole.toUpperCase() }), 'ok', 4000);
+      location.href = next;
+    }, 700);
+  }
+
+  document.getElementById('formSignin').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const email = document.getElementById('inEmail').value.trim();
+    const pass = document.getElementById('inPass').value;
+    if (!email || !pass) { toast(T('lg.needEmailPass'), 'warn'); return; }
+    enter(document.getElementById('signinBtn'), email.split('@')[0].toUpperCase(), email);
+  });
+
+  document.getElementById('formSignup').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = document.getElementById('upName').value.trim();
+    const phone = document.getElementById('upPhone').value.trim();
+    const email = document.getElementById('upEmail').value.trim();
+    const p1 = document.getElementById('upPass').value;
+    const p2 = document.getElementById('upPass2').value;
+    if (!name || !email) { toast(T('lg.needNameEmail'), 'warn'); return; }
+    if (p1.length < 8) { toast(T('lg.passShort'), 'warn'); return; }
+    if (p1 !== p2) { toast(T('lg.passMismatch'), 'warn'); return; }
+    enter(document.getElementById('signupBtn'), name.toUpperCase(), email, phone);
+  });
+
+  /* social buttons — UI only for now */
+  document.getElementById('googleBtn').addEventListener('click', () => {
+    toast(T('lg.googleToast'), 'info', 4500);
+    enter(document.getElementById('googleBtn'), 'GOOGLE USER', 'user@gmail.com');
+  });
+  document.getElementById('facebookBtn').addEventListener('click', () => {
+    toast(T('lg.fbToast'), 'info', 4500);
+    enter(document.getElementById('facebookBtn'), 'FB USER', 'user@facebook.com');
+  });
+
+  document.getElementById('forgotLink').addEventListener('click', (e) => {
+    e.preventDefault();
+    toast(T('lg.forgotToast'), 'info', 4500);
+  });
+</script>
+</body>
+</html>

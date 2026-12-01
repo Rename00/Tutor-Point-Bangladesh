@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TutorPoint :: My Dashboard — Student Progress &amp; Sessions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css?v=2.0">
+<link rel="stylesheet" href="assets/glass.css?v=1.0">
+<link rel="stylesheet" href="assets/theme.css?v=2.0">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='13' font-size='13' fill='%233ddc84'>◆</text></svg>">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('tpb_theme')||'sci-fi';document.documentElement.dataset.lang=localStorage.getItem('tpb_lang')||'en';var __r=null;try{__r=sessionStorage.getItem('tpb_role');}catch(e){}document.documentElement.dataset.userrole=__r||'guardian';}catch(e){}</script>
+</head>
+<body>
+<div class="scanlines"></div>
+
+<!-- ================= HEADER ================= -->
+<header class="topbar">
+  <a class="brand" href="index.html">
+    <span class="brand-mark"><i data-icon="cap"></i></span>
+    <span class="brand-name">TUTOR<b>POINT</b><small data-i18n="brand.sub">SMART TUTOR NETWORK</small></span>
+  </a>
+
+  <nav class="topnav">
+    <a href="tutors.html" data-guardian-only><i data-icon="users"></i><span data-i18n="nav.findTutors">FIND TUTORS</span></a>
+    <a href="tuitions.html" data-tutor-only><i data-icon="briefcase"></i><span data-i18n="nav.findTuitions">FIND TUITIONS</span></a>
+    <a href="post-tuition.html" data-guardian-only><i data-icon="plus"></i><span data-i18n="nav.post">POST TUITION</span></a>
+    <a href="approvals.html" data-guardian-only><i data-icon="badge"></i><span data-i18n="nav.approvals">APPROVALS</span><span class="navbadge" data-apprbadge></span></a>
+    <a href="payments.html"><i data-icon="wallet"></i><span data-i18n="nav.pay">PAYMENTS</span><span class="navbadge" data-paybadge></span></a>
+    <a href="chat.html"><i data-icon="chat"></i><span data-i18n="nav.messages">MESSAGES</span><span class="navbadge" data-msgbadge></span></a>
+    <a class="on" href="dashboard.html"><i data-icon="grid"></i><span data-i18n="nav.dashboard">DASHBOARD</span></a>
+    <a href="#"><i data-icon="power"></i><span data-i18n="nav.signOut">SIGN OUT</span></a>
+  </nav>
+
+
+  <button class="menu-btn" data-menu aria-label="Menu"><i data-icon="menu"></i></button>
+</header>
+
+<!-- ================= MOBILE TAB BAR ================= -->
+<nav class="tabbar">
+  <a class="on" href="dashboard.html"><i data-icon="grid"></i><span data-i18n="tab.home">HOME</span></a>
+  <a href="tutors.html" data-guardian-only><i data-icon="users"></i><span data-i18n="tab.tutors">TUTORS</span></a>
+  <a href="tuitions.html" data-tutor-only><i data-icon="briefcase"></i><span data-i18n="tab.board">BOARD</span></a>
+  <a href="payments.html"><i data-icon="wallet"></i><span data-i18n="tab.pay">PAY</span></a>
+  <a href="chat.html"><i data-icon="chat"></i><span data-i18n="tab.chat">CHAT</span><span class="navbadge" data-msgbadge></span></a>
+  <a href="profile.html"><i data-icon="user"></i><span data-i18n="tab.me">ME</span></a>
+</nav>
+
+<!-- ================= LIVE STATS STRIP (moved from the navbar) ================= -->
+<div class="panel stats-strip">
+  <div class="tstat"><label data-i18n="ts.loggedIn">LOGGED IN</label><b data-user class="g">--</b></div>
+  <div class="tstat"><label data-i18n="ts.role">ROLE</label><b data-role class="a">--</b></div>
+  <div class="tstat"><label data-i18n="nav.notifs">NOTIFICATIONS</label><b data-notifcount class="c">0</b></div>
+  <div class="tstat"><label data-i18n="ts.hours">LEARNED HOURS</label><b id="stHours" class="g">--</b></div>
+  <div class="tstat"><label data-i18n="ts.streak">STUDY STREAK</label><b id="stStreak" class="a">--</b></div>
+  <div class="tstat"><label data-i18n="ts.spend">DEC SPEND</label><b id="stSpend" class="c">--</b></div>
+  <div class="tstat"><label data-i18n="ts.clock">CLOCK</label><b id="clock">--:--:--</b></div>
+</div>
+
+<!-- ================= ALERT STRIP ================= -->
+<div class="alertstrip" id="alertStrip">
+  <span class="as-icon"><i data-icon="bell"></i></span>
+  <span id="alertStripText" data-i18n="db.loadingNext">LOADING NEXT SESSION…</span>
+  <span class="as-sub" id="alertStripSub"></span>
+</div>
+
+<!-- ================= MAIN GRID ================= -->
+<main class="grid cols3">
+
+  <!-- LEFT : activity feed -->
+  <section class="col">
+    <div class="panel">
+      <div class="panel-head">
+        <h2 data-i18n="db.feedH2">◈ ACTIVITY FEED</h2>
+        <div class="tabs" id="feedTabs">
+          <button data-f="all" class="on" data-i18n="db.tabAll">ALL</button>
+          <button data-f="sessions" data-i18n="db.tabSessions">SESSIONS</button>
+          <button data-f="notices" data-i18n="db.tabNotices">NOTICES</button>
+        </div>
+      </div>
+      <div class="feed" id="feed"></div>
+    </div>
+  </section>
+
+  <!-- CENTER : charts + schedule -->
+  <section class="col col-center">
+    <div class="panel">
+      <div class="panel-head">
+        <h2 data-i18n="db.weekH2">◈ SESSIONS THIS WEEK</h2>
+        <div class="live-badges">
+          <span class="badge b-green"><span data-i18n="db.completed">COMPLETED</span> <b id="bCompleted">0</b></span>
+          <span class="badge b-amber"><span data-i18n="db.upcoming">UPCOMING</span> <b id="bUpcoming">0</b></span>
+          <span class="badge"><span id="bStreakTxt">0 DAYS</span></span>
+        </div>
+      </div>
+      <div class="chart-box tall"><canvas id="weekChart"></canvas></div>
+    </div>
+
+    <div class="duo">
+      <div class="panel">
+        <div class="panel-head"><h2 data-i18n="db.subjHours">◈ SUBJECT HOURS</h2><span class="p-note" data-i18n="db.thisMonth">this month</span></div>
+        <div class="chart-box"><canvas id="subjChart"></canvas></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2 data-i18n="db.feeH2">◈ TUITION FEE (৳)</h2><span class="p-note" data-i18n="db.last6">last 6 months</span></div>
+        <div class="chart-box"><canvas id="spendChart"></canvas></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2 data-i18n="db.upcomingH2">◈ UPCOMING SESSIONS</h2>
+        <span class="p-note" data-i18n="db.clickRow">click a row for details</span></div>
+      <div class="table-wrap">
+        <table class="tbl">
+          <thead><tr>
+            <th data-i18n="db.thTime">TIME</th><th data-i18n="db.thSubject">SUBJECT</th><th data-i18n="db.thTutor">TUTOR</th><th data-i18n="db.thMode">MODE</th><th data-i18n="db.thFee">FEE</th><th data-i18n="db.thStatus">STATUS</th>
+          </tr></thead>
+          <tbody id="sessBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- RIGHT : goal gauge + top tutors + actions -->
+  <section class="col col-right">
+    <div class="panel">
+      <div class="panel-head"><h2 data-i18n="db.goalH2">◈ DECEMBER GOAL</h2><span class="p-note" data-i18n="db.goalNote">32 sessions</span></div>
+      <div class="gauge">
+        <svg viewBox="0 0 200 120" class="gauge-svg">
+          <path d="M20 110 A80 80 0 0 1 180 110" fill="none" stroke="#0c231a" stroke-width="14"/>
+          <path d="M20 110 A80 80 0 0 1 180 110" fill="none" stroke="url(#gaugeGrad)" stroke-width="14"
+                stroke-dasharray="251" stroke-dashoffset="251" id="gaugeArc"/>
+          <defs><linearGradient id="gaugeGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#ff2e4c"/><stop offset="55%" stop-color="#ffd21f"/>
+            <stop offset="100%" stop-color="#3ddc84"/></linearGradient></defs>
+          <line x1="100" y1="110" x2="100" y2="42" stroke="#eafff3" stroke-width="3" id="gaugeNeedle"/>
+          <circle cx="100" cy="110" r="6" fill="#eafff3"/>
+        </svg>
+        <div class="gauge-read"><b id="gaugeScore">0</b><span>/100</span></div>
+        <div class="gauge-lvl" id="gaugeLevel">--</div>
+        <div class="gauge-sub" data-i18n="db.gaugeSub">24 DONE · 8 REMAINING · 18 DAYS LEFT</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2 data-i18n="db.syllabusH2">◈ APPLICATION STATUS</h2><span class="p-note" id="appStatusNote">0 total</span></div>
+      <div class="pbar-row"><span class="lb" data-i18n="db.stPending">PENDING</span><div class="pbar"><div class="pfill" id="fPending" style="width:0%;background:rgba(251,191,36,.75)"></div></div><span class="vl" id="vPending">0</span></div>
+      <div class="pbar-row"><span class="lb" data-i18n="db.stApproved">APPROVED</span><div class="pbar"><div class="pfill" id="fApproved" style="width:0%;background:rgba(52,211,153,.8)"></div></div><span class="vl" id="vApproved">0</span></div>
+      <div class="pbar-row"><span class="lb" data-i18n="db.stRejected">REJECTED</span><div class="pbar"><div class="pfill" id="fRejected" style="width:0%;background:rgba(244,63,94,.7)"></div></div><span class="vl" id="vRejected">0</span></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2 data-i18n="db.topTutorsH2">◈ TOP TUTORS</h2><span class="p-note" data-i18n="db.networkWide">network-wide</span></div>
+      <ul class="ranked" id="topTutors"></ul>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2 data-i18n="db.quickActions">◈ QUICK ACTIONS</h2></div>
+      <div class="btnrow">
+        <button class="btn primary" id="bookBtn"><i data-icon="calendar"></i><span data-i18n="db.bookDemo">BOOK DEMO</span></button>
+        <button class="btn" id="reportBtn"><i data-icon="download"></i><span data-i18n="db.progressReport">PROGRESS REPORT</span></button>
+      </div>
+      <div class="btnrow">
+        <button class="btn ghost" id="modeBtn" data-i18n="db.switchTutor">⟳ SWITCH TO TUTOR MODE</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ================= SESSION MODAL ================= -->
+<div class="modal-overlay" id="sessModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="mTitle">SESSION DETAIL</h3>
+      <button id="mClose" class="icon-btn"><i data-icon="x"></i></button>
+    </div>
+    <div class="modal-body" id="mBody"></div>
+  </div>
+</div>
+
+<footer class="statusbar">
+  <span id="fSess">SESSIONS: --</span>
+  <span id="fHours">HOURS: --</span>
+  <span id="fDue">DUE: --</span>
+  <span data-i18n="db.payment">PAYMENT: bKash · NAGAD · ROCKET</span>
+  <span class="grow"></span>
+  <span class="conn" data-i18n="ui.live">● LIVE</span>
+</footer>
+
+<script src="assets/common.js?v=2.0"></script>
+<script src="assets/auth.js?v=1.2"></script>
+<script src="assets/store.js?v=1.5"></script>
+<script src="assets/locations.js?v=1.0"></script>
+<script src="assets/i18n.js?v=1.5"></script>
+<script src="vendor/chart.umd.min.js"></script>
+<script src="assets/dashboard.js"></script>
+<script src="assets/nav.js?v=1.3"></script>
+<script>
+  if (TPB_AUTH.requireAuth()) {   /* new users are sent to the login screen */
+    TPB_AUTH.decorate();
+  }
+</script>
+</body>
+</html>

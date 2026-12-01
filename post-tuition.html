@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TutorPoint :: Post Tuition — Find a Teacher for Your Child</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css?v=2.0">
+<link rel="stylesheet" href="assets/glass.css?v=1.0">
+<link rel="stylesheet" href="assets/theme.css?v=2.0">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='13' font-size='13' fill='%233ddc84'>✚</text></svg>">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('tpb_theme')||'sci-fi';document.documentElement.dataset.lang=localStorage.getItem('tpb_lang')||'en';var __r=null;try{__r=sessionStorage.getItem('tpb_role');}catch(e){}document.documentElement.dataset.userrole=__r||'guardian';}catch(e){}</script>
+</head>
+<body>
+<div class="scanlines"></div>
+
+<!-- ================= HEADER ================= -->
+<header class="topbar">
+  <a class="brand" href="index.html">
+    <span class="brand-mark"><i data-icon="cap"></i></span>
+    <span class="brand-name">TUTOR<b>POINT</b><small data-i18n="brand.sub">SMART TUTOR NETWORK</small></span>
+  </a>
+
+  <nav class="topnav">
+    <a href="tutors.html" data-guardian-only><i data-icon="users"></i><span data-i18n="nav.findTutors">FIND TUTORS</span></a>
+    <a href="tuitions.html" data-tutor-only><i data-icon="briefcase"></i><span data-i18n="nav.findTuitions">FIND TUITIONS</span></a>
+    <a class="on" href="post-tuition.html" data-guardian-only><i data-icon="plus"></i><span data-i18n="nav.post">POST TUITION</span></a>
+    <a href="approvals.html" data-guardian-only><i data-icon="badge"></i><span data-i18n="nav.approvals">APPROVALS</span><span class="navbadge" data-apprbadge></span></a>
+    <a href="payments.html"><i data-icon="wallet"></i><span data-i18n="nav.pay">PAYMENTS</span><span class="navbadge" data-paybadge></span></a>
+    <a href="chat.html"><i data-icon="chat"></i><span data-i18n="nav.messages">MESSAGES</span><span class="navbadge" data-msgbadge></span></a>
+    <a href="dashboard.html"><i data-icon="grid"></i><span data-i18n="nav.dashboard">DASHBOARD</span></a>
+    <a href="#"><i data-icon="power"></i><span data-i18n="nav.signOut">SIGN OUT</span></a>
+  </nav>
+
+
+  <button class="menu-btn" data-menu aria-label="Menu"><i data-icon="menu"></i></button>
+</header>
+
+<!-- ================= MOBILE TAB BAR ================= -->
+<nav class="tabbar">
+  <a href="dashboard.html"><i data-icon="grid"></i><span data-i18n="tab.home">HOME</span></a>
+  <a href="tutors.html" data-guardian-only><i data-icon="users"></i><span data-i18n="tab.tutors">TUTORS</span></a>
+  <a href="tuitions.html" data-tutor-only><i data-icon="briefcase"></i><span data-i18n="tab.board">BOARD</span></a>
+  <a href="payments.html"><i data-icon="wallet"></i><span data-i18n="tab.pay">PAY</span></a>
+  <a href="chat.html"><i data-icon="chat"></i><span data-i18n="tab.chat">CHAT</span><span class="navbadge" data-msgbadge></span></a>
+  <a href="profile.html"><i data-icon="user"></i><span data-i18n="tab.me">ME</span></a>
+</nav>
+
+<!-- ================= MAIN GRID ================= -->
+<main class="grid">
+
+  <!-- LEFT : post a tuition form -->
+  <section class="col">
+    <div class="panel">
+      <div class="panel-head"><h2 data-i18n="pt.postTitle">◤ POST A TUITION</h2>
+        <button class="mini-btn" id="ptReset" data-i18n="ui.reset">RESET</button>
+      </div>
+
+      <div class="lockbanner" id="verifyCallout" style="margin-bottom:14px"><i data-icon="badge"></i><span data-i18n="pt.verifyCallout">Teachers only see posts from VERIFIED guardians — upload your NID or birth certificate in Profile.</span></div>
+      <div class="fld"><label data-i18n="pt.guardianName">GUARDIAN NAME *</label>
+        <input type="text" id="ptName" data-i18n-ph="pt.namePh" placeholder="e.g. Nasir Uddin"></div>
+
+      <div class="fld"><label data-i18n="pt.phone">PHONE (+880) *</label>
+        <input type="tel" id="ptPhone" placeholder="+8801XXXXXXXXX"></div>
+
+      <div class="row2">
+        <div class="fld"><label data-i18n="f.district">DISTRICT</label>
+          <select id="ptCity">
+            <option value="Dhaka" data-i18n-opt="Dhaka">Dhaka</option><option value="Chattogram" data-i18n-opt="Chattogram">Chattogram</option><option value="Sylhet" data-i18n-opt="Sylhet">Sylhet</option>
+            <option value="Khulna" data-i18n-opt="Khulna">Khulna</option><option value="Rajshahi" data-i18n-opt="Rajshahi">Rajshahi</option><option value="Online" data-i18n-opt="Online">Online</option>
+          </select></div>
+        <div class="fld"><label data-i18n="pt.upazila">UPAZILA</label>
+          <select id="ptUp"><option value="">—</option></select></div>
+      </div>
+      <div class="fld"><label data-i18n="pt.area">AREA</label>
+        <input type="text" id="ptArea" data-i18n-ph="pt.areaPh" placeholder="e.g. Dhanmondi 27"></div>
+
+      <div class="fld"><label data-i18n="f.classLevel">CLASS / LEVEL</label>
+        <select id="ptClass">
+          <option value="Class 1-5" data-i18n-opt="Class 1-5">Class 1-5</option><option value="Class 6-8" data-i18n-opt="Class 6-8">Class 6-8</option><option selected>SSC</option>
+          <option value="HSC" data-i18n-opt="HSC">HSC</option><option value="Admission" data-i18n-opt="Admission">Admission</option><option value="IELTS" data-i18n-opt="IELTS">IELTS</option><option value="University" data-i18n-opt="University">University</option>
+        </select></div>
+
+      <div class="fld"><label><span data-i18n="pt.subjects">SUBJECTS *</span> <b id="ptSubCount">0 selected</b></label>
+        <div class="subj-grid" id="ptSubjects">
+          <label class="checkline"><input type="checkbox" value="Mathematics"> <span data-i18n-sub="Mathematics">MATHEMATICS</span></label>
+          <label class="checkline"><input type="checkbox" value="Higher Math"> <span data-i18n-sub="Higher Math">HIGHER MATH</span></label>
+          <label class="checkline"><input type="checkbox" value="Physics"> <span data-i18n-sub="Physics">PHYSICS</span></label>
+          <label class="checkline"><input type="checkbox" value="Chemistry"> <span data-i18n-sub="Chemistry">CHEMISTRY</span></label>
+          <label class="checkline"><input type="checkbox" value="Biology"> <span data-i18n-sub="Biology">BIOLOGY</span></label>
+          <label class="checkline"><input type="checkbox" value="ICT"> <span data-i18n-sub="ICT">ICT</span></label>
+          <label class="checkline"><input type="checkbox" value="English"> <span data-i18n-sub="English">ENGLISH</span></label>
+          <label class="checkline"><input type="checkbox" value="Bangla"> <span data-i18n-sub="Bangla">BANGLA</span></label>
+          <label class="checkline"><input type="checkbox" value="General Science"> <span data-i18n-sub="General Science">GEN. SCIENCE</span></label>
+          <label class="checkline"><input type="checkbox" value="IELTS"> <span data-i18n-sub="IELTS">IELTS</span></label>
+        </div></div>
+
+      <div class="row2">
+        <div class="fld"><label data-i18n="f.medium">MEDIUM</label>
+          <select id="ptMedium">
+            <option value="Bangla" data-i18n-opt="Bangla">Bangla</option><option value="English Version" data-i18n-opt="English Version">English Version</option><option value="English (Cambridge)" data-i18n-opt="English (Cambridge)">English (Cambridge)</option>
+          </select></div>
+        <div class="fld"><label data-i18n="f.type">TUITION TYPE</label>
+          <select id="ptType">
+            <option value="Home" data-i18n-opt="Home">Home</option><option value="Online" data-i18n-opt="Online">Online</option>
+          </select></div>
+      </div>
+
+      <div class="row2">
+        <div class="fld"><label data-i18n="pt.daysWeek">DAYS / WEEK</label>
+          <select id="ptDays">
+            <option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option>
+          </select></div>
+        <div class="fld"><label data-i18n="pt.monthlyPay">MONTHLY PAY (৳) *</label>
+          <input type="number" id="ptPay" min="500" step="500" value="6000"></div>
+      </div>
+
+      <div class="fld"><label data-i18n="pt.pref">TUTOR PREFERENCE</label>
+        <select id="ptPref">
+          <option value="Any" data-i18n-opt="Any">Any</option><option value="Female" data-i18n-opt="Female">Female</option><option value="Male" data-i18n-opt="Male">Male</option>
+        </select></div>
+
+      <div class="btnrow" style="margin-top:14px">
+        <button class="btn primary wide" id="ptSubmit" data-i18n="pt.postBtn">✚ POST TUITION →</button>
+      </div>
+      <p class="auth-note" style="text-align:left"><span data-i18n="pt.freeNote">Posting is free. Verified tutors apply from the FIND TUITIONS board — you approve, then chat and hire.</span></p>
+    </div>
+  </section>
+
+  <!-- RIGHT : my posts + applications -->
+  <section class="col">
+    <div class="panel">
+      <div class="panel-head"><h2 data-i18n="pt.myPosts">◤ MY TUITION POSTS</h2>
+        <span class="badge b-amber"><span data-i18n="pt.applications">APPLICATIONS</span> <b id="appCount">--</b></span>
+        <span class="p-note" data-i18n="pt.approveNote">approve to unlock chat</span></div>
+      <div id="myPosts"><div class="empty" data-i18n="pt.noPosts">no posts yet — fill the form to hire a teacher</div></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2 data-i18n="pt.needTeachers">◤ NEED TEACHERS NOW?</h2></div>
+      <p class="auth-note" style="text-align:left"><span data-i18n="pt.browseText">Browse 12,842+ verified teachers by subject, class, district and medium — or contact one directly.</span></p>
+      <div class="btnrow">
+        <a class="btn wide" href="tutors.html" data-i18n="pt.browseBtn"><span data-i18n="pt.browseBtnText">BROWSE AVAILABLE TEACHERS</span></a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="statusbar">
+  <span id="ptSess">MY POSTS: 0</span>
+  <span><span data-i18n="pt.sbAppsReceived">APPLICATIONS RECEIVED:</span> <span id="ptApps">0</span></span>
+  <span data-i18n="pt.sbFree">POSTING IS FREE · FOREVER</span>
+  <span class="grow"></span>
+  <span class="conn" data-i18n="ui.live">● LIVE</span>
+</footer>
+
+<script src="assets/common.js?v=2.0"></script>
+<script src="assets/auth.js?v=1.2"></script>
+<script src="assets/store.js?v=1.5"></script>
+<script src="assets/locations.js?v=1.0"></script>
+<script src="assets/i18n.js?v=1.5"></script>
+<script src="assets/post-tuition.js?v=2.1"></script>
+<script src="assets/nav.js?v=1.3"></script>
+<script>
+  if (TPB_AUTH.requireAuth()) {   /* new users are sent to the login screen */
+    TPB_AUTH.decorate();
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TutorPoint :: Meet Online — Live Learning Room</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css?v=2.0">
+<link rel="stylesheet" href="assets/glass.css?v=1.0">
+<link rel="stylesheet" href="assets/theme.css?v=2.0">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='13' font-size='13' fill='%2322d3ee'>◆</text></svg>">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('tpb_theme')||'sci-fi';document.documentElement.dataset.lang=localStorage.getItem('tpb_lang')||'en';var __r=null;try{__r=sessionStorage.getItem('tpb_role');}catch(e){}document.documentElement.dataset.userrole=__r||'guardian';}catch(e){}</script>
+</head>
+<body>
+<div class="scanlines"></div>
+
+<!-- ================= HEADER ================= -->
+<header class="topbar">
+  <a class="brand" href="index.html">
+    <span class="brand-mark"><i data-icon="cap"></i></span>
+    <span class="brand-name">TUTOR<b>POINT</b><small data-i18n="brand.sub">SMART TUTOR NETWORK</small></span>
+  </a>
+  <nav class="topnav" id="mainNav"></nav>
+  <button class="menu-btn" data-menu aria-label="Menu"><i data-icon="menu"></i></button>
+</header>
+
+<!-- ================= MAIN ================= -->
+<main class="grid chatgrid">
+
+  <!-- LEFT : my classes -->
+  <section class="col">
+    <div class="panel">
+      <div class="panel-head">
+        <h2 data-i18n="oc.listH2">MY ONLINE CLASSES</h2>
+        <span class="p-note" id="clsCount"></span>
+        <button class="mini-btn" id="schedBtn"><i data-icon="plus"></i><span data-i18n="oc.schedule">SCHEDULE</span></button>
+      </div>
+      <div class="cls-list" id="clsList"><div class="empty" data-i18n="oc.noClasses">no classes yet — schedule one with a chat contact</div></div>
+      <p class="auth-note" style="text-align:left"><span data-i18n="oc.hint">Schedule a class with anyone from your open chats — teachers, guardians or students. Online classes open a shared whiteboard + chat; offline classes get 2D map directions.</span></p>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2 data-i18n="oc.participantsH2">PARTICIPANTS</h2></div>
+      <div class="sev-chips" id="clsPeople"><span class="chip-x" data-i18n="oc.pickClass">pick a class</span></div>
+    </div>
+  </section>
+
+  <!-- RIGHT : classroom -->
+  <section class="col">
+    <div class="panel chatpanel">
+      <div class="panel-head"><h2 data-i18n="oc.roomH2">ONLINECLASS ROOM</h2>
+        <span class="badge mono" id="clsTimer">--:--:--</span></div>
+
+      <div class="chat-head" id="roomHead">
+        <div class="avatar"><i data-icon="video"></i></div>
+        <div style="min-width:0">
+          <div class="ch-name" data-i18n="oc.pickClass">Pick a class from the left</div>
+          <div class="ch-sub" id="roomMeta" data-i18n="oc.roomSub">whiteboard + chat open when you select a class</div>
+        </div>
+      </div>
+
+      <div id="clsLock"></div>
+
+      <div id="boardWrap" class="board-wrap" style="display:none">
+        <canvas id="boardCv"></canvas>
+        <div class="board-tools">
+          <input type="color" id="penColor" value="#e9effc" title="pen color">
+          <select id="penW" title="pen width">
+            <option value="2">2</option><option value="3.5" selected>3.5</option><option value="6">6</option><option value="10">10</option>
+          </select>
+          <button class="mini-btn ghost-mb" id="clearBoard"><i data-icon="trash"></i><span data-i18n="oc.clear">CLEAR</span></button>
+        </div>
+      </div>
+
+      <div class="msgbox" id="clsMsgbox" style="min-height:150px;max-height:220px">
+        <div class="empty" data-i18n="oc.chatEmpty">class chat is empty</div>
+      </div>
+
+      <div class="chat-input" id="clsChatRow" style="display:none">
+        <input type="text" id="clsMsg" data-i18n-ph="oc.typePh" placeholder="message the class…" maxlength="400">
+        <button class="btn primary" id="clsSend"><i data-icon="send"></i><span data-i18n="ch.send">SEND</span></button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ================= SCHEDULE MODAL ================= -->
+<div class="modal-overlay" id="scModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 data-i18n="oc.schedTitle">SCHEDULE A CLASS</h3>
+      <button class="icon-btn" onclick="closeModal('scModal')"><i data-icon="x"></i></button>
+    </div>
+    <form class="modal-body" id="scForm">
+      <div class="fld"><label data-i18n="oc.with">WITH (FROM OPEN CHATS)</label>
+        <select id="scPartner"><option value="">—</option></select></div>
+      <div class="fld"><label data-i18n="oc.clsTitle">CLASS TITLE *</label>
+        <input type="text" id="scTitle" data-i18n-ph="oc.clsTitlePh" placeholder="e.g. Physics — Chapter 5 revision"></div>
+      <div class="row2">
+        <div class="fld"><label data-i18n="oc.subject">SUBJECT</label>
+          <input type="text" id="scSubject" data-i18n-ph="tj.subjectPh" placeholder="Physics"></div>
+        <div class="fld"><label data-i18n="oc.duration">DURATION (MIN)</label>
+          <select id="scDur"><option>30</option><option selected>60</option><option>90</option><option>120</option></select></div>
+      </div>
+      <div class="fld"><label data-i18n="oc.when">WHEN</label>
+        <input type="datetime-local" id="scWhen"></div>
+      <div class="fld"><label data-i18n="oc.mode">MODE</label>
+        <div class="chips">
+          <label class="checkline"><input type="radio" name="scMode" value="online" id="scModeOnline" checked> <span data-i18n="oc.online">ONLINE · WHITEBOARD ROOM</span></label>
+          <label class="checkline"><input type="radio" name="scMode" value="offline" id="scModeOffline"> <span data-i18n="oc.offline">OFFLINE · IN PERSON</span></label>
+        </div></div>
+      <div id="offlineFields" style="display:none">
+        <div class="row2">
+          <div class="fld"><label data-i18n="f.district">DISTRICT</label>
+            <select id="scDistrict"></select></div>
+          <div class="fld"><label data-i18n="pt.upazila">UPAZILA</label>
+            <select id="scUp"><option value="">—</option></select></div>
+        </div>
+        <div class="fld"><label data-i18n="pt.area">AREA</label>
+          <input type="text" id="scArea" data-i18n-ph="pt.areaPh" placeholder="e.g. Dhanmondi 27"></div>
+      </div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit" id="scGo"><i data-icon="calendar"></i><span data-i18n="oc.schedGo">SCHEDULE CLASS</span></button>
+        <button class="btn ghost" type="button" onclick="closeModal('scModal')" data-i18n="ui.cancel">CANCEL</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<footer class="statusbar">
+  <span id="cSess">CLASSES: 0</span>
+  <span data-i18n="oc.sbReal">REALTIME · WHITEBOARD + CHAT SYNC ACROSS TABS</span>
+  <span class="grow"></span>
+  <span class="conn" data-i18n="ui.live">LIVE</span>
+</footer>
+
+<script src="assets/common.js?v=2.0"></script>
+<script src="assets/auth.js?v=1.2"></script>
+<script src="assets/store.js?v=1.5"></script>
+<script src="assets/locations.js?v=1.0"></script>
+<script src="assets/i18n.js?v=1.5"></script>
+<script src="assets/onlineclass.js"></script>
+<script src="assets/nav.js?v=1.3"></script>
+</body>
+</html>

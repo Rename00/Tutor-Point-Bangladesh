@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TutorPoint :: Approvals — Guardian Approval Console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css?v=2.0">
+<link rel="stylesheet" href="assets/glass.css?v=1.0">
+<link rel="stylesheet" href="assets/theme.css?v=2.0">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='13' font-size='13' fill='%23ffd21f'>✓</text></svg>">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('tpb_theme')||'sci-fi';document.documentElement.dataset.lang=localStorage.getItem('tpb_lang')||'en';var __r=null;try{__r=sessionStorage.getItem('tpb_role');}catch(e){}document.documentElement.dataset.userrole=__r||'guardian';}catch(e){}</script>
+</head>
+<body>
+<div class="scanlines"></div>
+
+<!-- ================= HEADER ================= -->
+<header class="topbar">
+  <a class="brand" href="index.html">
+    <span class="brand-mark"><i data-icon="cap"></i></span>
+    <span class="brand-name">TUTOR<b>POINT</b><small data-i18n="brand.sub">SMART TUTOR NETWORK</small></span>
+  </a>
+
+  <nav class="topnav">
+    <a href="tutors.html" data-guardian-only><i data-icon="users"></i><span data-i18n="nav.findTutors">FIND TUTORS</span></a>
+    <a href="tuitions.html" data-tutor-only><i data-icon="briefcase"></i><span data-i18n="nav.findTuitions">FIND TUITIONS</span></a>
+    <a href="post-tuition.html" data-guardian-only><i data-icon="plus"></i><span data-i18n="nav.post">POST TUITION</span></a>
+    <a class="on" href="approvals.html" data-guardian-only><i data-icon="badge"></i><span data-i18n="nav.approvals">APPROVALS</span><span class="navbadge" data-apprbadge></span></a>
+    <a href="payments.html"><i data-icon="wallet"></i><span data-i18n="nav.pay">PAYMENTS</span><span class="navbadge" data-paybadge></span></a>
+    <a href="chat.html"><i data-icon="chat"></i><span data-i18n="nav.messages">MESSAGES</span><span class="navbadge" data-msgbadge></span></a>
+    <a href="dashboard.html"><i data-icon="grid"></i><span data-i18n="nav.dashboard">DASHBOARD</span></a>
+    <a href="#"><i data-icon="power"></i><span data-i18n="nav.signOut">SIGN OUT</span></a>
+  </nav>
+
+
+  <button class="menu-btn" data-menu aria-label="Menu"><i data-icon="menu"></i></button>
+</header>
+
+<!-- ================= MOBILE TAB BAR ================= -->
+<nav class="tabbar">
+  <a href="dashboard.html"><i data-icon="grid"></i><span data-i18n="tab.home">HOME</span></a>
+  <a href="tutors.html" data-guardian-only><i data-icon="users"></i><span data-i18n="tab.tutors">TUTORS</span></a>
+  <a href="tuitions.html" data-tutor-only><i data-icon="briefcase"></i><span data-i18n="tab.board">BOARD</span></a>
+  <a href="payments.html"><i data-icon="wallet"></i><span data-i18n="tab.pay">PAY</span></a>
+  <a href="chat.html"><i data-icon="chat"></i><span data-i18n="tab.chat">CHAT</span><span class="navbadge" data-msgbadge></span></a>
+  <a href="profile.html"><i data-icon="user"></i><span data-i18n="tab.me">ME</span></a>
+</nav>
+
+<!-- ================= MAIN GRID ================= -->
+<main class="grid">
+
+  <!-- LEFT : stats + workflow -->
+  <section class="col">
+    <div class="panel">
+      <div class="panel-head"><h2 data-i18n="ap.consoleH2">◤ APPROVAL CONSOLE</h2>
+        <span class="badge b-amber" id="apBadge"><span data-i18n="ap.pendingBadge">PENDING</span> <b>--</b></span></div>
+      <ul class="ranked">
+        <li><span class="rk">⏳</span><span class="nm" data-i18n="ap.pendingRequests">PENDING REQUESTS</span><span class="sc" id="cPend">0</span></li>
+        <li><span class="rk">✓</span><span class="nm" data-i18n="ap.approvedChat">APPROVED — CHAT UNLOCKED</span><span class="sc" id="cOk">0</span></li>
+        <li><span class="rk">✗</span><span class="nm" data-i18n="ap.rejected">REJECTED</span><span class="sc" id="cNo">0</span></li>
+      </ul>
+      <p class="auth-note" style="text-align:left"><span data-i18n="ap.commitNote">Approving a teacher commits the chat: the conversation with them unlocks in MESSAGES and they get notified. Rejected teachers cannot chat with you.</span></p>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2 data-i18n="ap.howItWorks">◤ HOW IT WORKS</h2></div>
+      <ul class="ranked">
+        <li><span class="rk">#1</span><span class="nm" data-i18n="ap.hw1">You post a tuition — it goes live on the teacher board</span></li>
+        <li><span class="rk">#2</span><span class="nm" data-i18n="ap.hw2">Teachers apply; requests land here for review</span></li>
+        <li><span class="rk">#3</span><span class="nm" data-i18n="ap.hw3">You approve — chat with that teacher unlocks</span></li>
+        <li><span class="rk">#4</span><span class="nm" data-i18n="ap.hw4">Chat, take a free demo class, hire</span></li>
+      </ul>
+      <div class="btnrow" style="margin-top:12px">
+        <a class="btn wide" href="post-tuition.html" data-i18n="ap.myPostsBtn"><span data-i18n="nav.post">✚ MY POSTS &amp; NEW POST</span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- RIGHT : requests -->
+  <section class="col">
+    <div class="panel">
+      <div class="panel-head"><h2 data-i18n="ap.pendingH2">◤ PENDING REQUESTS</h2><span class="p-note" data-i18n="ap.approveNote">approve to unlock chat</span></div>
+      <div id="pendingList"><div class="empty" data-i18n="ap.loading">loading…</div></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2 data-i18n="ap.decidedH2">◤ DECIDED</h2><span class="p-note" data-i18n="ap.decidedNote">approved / rejected</span></div>
+      <div id="decidedList"><div class="empty" data-i18n="ap.noDecisions">no decisions yet</div></div>
+    </div>
+  </section>
+</main>
+
+<footer class="statusbar">
+  <span><span data-i18n="ap.sbPending">PENDING:</span> <span id="sbPend">0</span></span>
+  <span><span data-i18n="ap.sbApproved">APPROVED:</span> <span id="sbOk">0</span></span>
+  <span><span data-i18n="ap.sbRejected">REJECTED:</span> <span id="sbNo">0</span></span>
+  <span data-i18n="ap.sbUnlock">APPROVAL UNLOCKS CHAT</span>
+  <span class="grow"></span>
+  <span class="conn" data-i18n="ui.live">● LIVE</span>
+</footer>
+
+<script src="assets/common.js?v=2.0"></script>
+<script src="assets/auth.js?v=1.2"></script>
+<script src="assets/store.js?v=1.5"></script>
+<script src="assets/locations.js?v=1.0"></script>
+<script src="assets/i18n.js?v=1.5"></script>
+<script src="assets/approvals.js"></script>
+<script src="assets/nav.js?v=1.3"></script>
+<script>
+  if (TPB_AUTH.requireAuth()) {   /* new users are sent to the login screen */
+    TPB_AUTH.decorate();
+  }
+</script>
+</body>
+</html>

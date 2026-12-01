@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TutorPoint :: Find Tutors — Search &amp; Book Verified Tutors</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css?v=2.0">
+<link rel="stylesheet" href="assets/glass.css?v=1.0">
+<link rel="stylesheet" href="assets/theme.css?v=2.0">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='13' font-size='13' fill='%2339c6ff'>◎</text></svg>">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('tpb_theme')||'sci-fi';document.documentElement.dataset.lang=localStorage.getItem('tpb_lang')||'en';var __r=null;try{__r=sessionStorage.getItem('tpb_role');}catch(e){}document.documentElement.dataset.userrole=__r||'guardian';}catch(e){}</script>
+</head>
+<body>
+<div class="scanlines"></div>
+
+<!-- ================= HEADER ================= -->
+<header class="topbar">
+  <a class="brand" href="index.html">
+    <span class="brand-mark"><i data-icon="cap"></i></span>
+    <span class="brand-name">TUTOR<b>POINT</b><small data-i18n="brand.sub">SMART TUTOR NETWORK</small></span>
+  </a>
+
+  <nav class="topnav">
+    <a class="on" href="tutors.html" data-gs-only><i data-icon="users"></i><span data-i18n="nav.findTutors">FIND TUTORS</span></a>
+    <a href="tuitions.html" data-tutor-only><i data-icon="briefcase"></i><span data-i18n="nav.findTuitions">FIND TUITIONS</span></a>
+    <a href="post-tuition.html" data-guardian-only><i data-icon="plus"></i><span data-i18n="nav.post">POST TUITION</span></a>
+    <a href="approvals.html" data-guardian-only><i data-icon="badge"></i><span data-i18n="nav.approvals">APPROVALS</span><span class="navbadge" data-apprbadge></span></a>
+    <a href="payments.html"><i data-icon="wallet"></i><span data-i18n="nav.pay">PAYMENTS</span><span class="navbadge" data-paybadge></span></a>
+    <a href="chat.html"><i data-icon="chat"></i><span data-i18n="nav.messages">MESSAGES</span><span class="navbadge" data-msgbadge></span></a>
+    <a href="dashboard.html"><i data-icon="grid"></i><span data-i18n="nav.dashboard">DASHBOARD</span></a>
+    <a href="#"><i data-icon="power"></i><span data-i18n="nav.signOut">SIGN OUT</span></a>
+  </nav>
+
+
+  <button class="menu-btn" data-menu aria-label="Menu"><i data-icon="menu"></i></button>
+</header>
+
+<!-- ================= MOBILE TAB BAR ================= -->
+<nav class="tabbar">
+  <a href="dashboard.html"><i data-icon="grid"></i><span data-i18n="tab.home">HOME</span></a>
+  <a class="on" href="tutors.html" data-gs-only><i data-icon="users"></i><span data-i18n="tab.tutors">TUTORS</span></a>
+  <a href="tuitions.html" data-tutor-only><i data-icon="briefcase"></i><span data-i18n="tab.board">BOARD</span></a>
+  <a href="payments.html"><i data-icon="wallet"></i><span data-i18n="tab.pay">PAY</span></a>
+  <a href="chat.html"><i data-icon="chat"></i><span data-i18n="tab.chat">CHAT</span><span class="navbadge" data-msgbadge></span></a>
+  <a href="profile.html"><i data-icon="user"></i><span data-i18n="tab.me">ME</span></a>
+</nav>
+
+<!-- ================= MAIN GRID ================= -->
+<main class="grid">
+
+  <!-- LEFT : filters -->
+  <section class="col">
+    <div class="panel">
+      <div class="panel-head"><h2 data-i18n="f.searchFilters">◤ SEARCH FILTERS</h2>
+        <button class="mini-btn" id="fReset" data-i18n="ui.reset">RESET</button>
+      </div>
+
+      <div class="fld"><label data-i18n="tt.searchName">SEARCH NAME / UNIVERSITY</label>
+        <input type="search" id="q" data-i18n-ph="tt.searchPh" placeholder="e.g. Nusrat · BUET · ICT"></div>
+
+      <div class="fld"><label data-i18n="f.subject">SUBJECT</label>
+        <select id="fSubject">
+          <option value="All" data-i18n-opt="All">All</option><option value="Mathematics" data-i18n-opt="Mathematics">Mathematics</option><option value="Higher Math" data-i18n-opt="Higher Math">Higher Math</option>
+          <option value="Physics" data-i18n-opt="Physics">Physics</option><option value="Chemistry" data-i18n-opt="Chemistry">Chemistry</option><option value="Biology" data-i18n-opt="Biology">Biology</option>
+          <option value="ICT" data-i18n-opt="ICT">ICT</option><option value="English" data-i18n-opt="English">English</option><option value="Bangla" data-i18n-opt="Bangla">Bangla</option>
+          <option value="Accounting" data-i18n-opt="Accounting">Accounting</option><option value="Business Studies" data-i18n-opt="Business Studies">Business Studies</option>
+          <option value="Social Science" data-i18n-opt="Social Science">Social Science</option><option value="IELTS" data-i18n-opt="IELTS">IELTS</option>
+        </select></div>
+
+      <div class="fld"><label data-i18n="f.classLevel">CLASS / LEVEL</label>
+        <select id="fClass">
+          <option value="All" data-i18n-opt="All">All</option><option value="Class 1-5" data-i18n-opt="Class 1-5">Class 1-5</option><option value="Class 6-8" data-i18n-opt="Class 6-8">Class 6-8</option>
+          <option value="SSC" data-i18n-opt="SSC">SSC</option><option value="HSC" data-i18n-opt="HSC">HSC</option><option value="Admission" data-i18n-opt="Admission">Admission</option><option value="IELTS" data-i18n-opt="IELTS">IELTS</option>
+        </select></div>
+
+      <div class="fld"><label data-i18n="f.district">DISTRICT</label>
+        <select id="fCity">
+          <option value="All" data-i18n-opt="All">All</option><option value="Dhaka" data-i18n-opt="Dhaka">Dhaka</option><option value="Chattogram" data-i18n-opt="Chattogram">Chattogram</option>
+          <option value="Sylhet" data-i18n-opt="Sylhet">Sylhet</option><option value="Khulna" data-i18n-opt="Khulna">Khulna</option><option value="Rajshahi" data-i18n-opt="Rajshahi">Rajshahi</option>
+        </select></div>
+
+      <div class="fld"><label data-i18n="f.medium">MEDIUM</label>
+        <select id="fMedium">
+          <option value="All" data-i18n-opt="All">All</option><option value="Bangla" data-i18n-opt="Bangla">Bangla</option>
+          <option value="English Version" data-i18n-opt="English Version">English Version</option><option value="English (Cambridge)" data-i18n-opt="English (Cambridge)">English (Cambridge)</option>
+        </select></div>
+
+      <div class="fld"><label data-i18n="tt.tutorLabel">TUTOR</label>
+        <select id="fGender">
+          <option value="Any" data-i18n-opt="Any">Any</option><option value="Male" data-i18n-opt="Male">Male</option><option value="Female" data-i18n-opt="Female">Female</option>
+        </select></div>
+
+      <div class="fld"><label><span data-i18n="tt.hourlyRate">MONTHLY RATE</span> <b id="fRateVal">≤ ৳20,000/mo</b></label>
+        <input type="range" id="fRate" min="300" max="20000" step="50" value="20000"></div>
+
+      <label class="checkline"><input type="checkbox" id="fOnlineOnly"> <span data-i18n="tt.onlineOnly">ONLINE CLASS AVAILABLE</span></label>
+
+      <div class="fld"><label data-i18n="f.sortBy">SORT BY</label>
+        <select id="fSort">
+          <option value="new" data-i18n="tt.sortNew">Newest teachers first</option>
+          <option value="rate-asc" data-i18n="tt.sortRateAsc">Rate (low → high)</option>
+          <option value="rate-desc" data-i18n="tt.sortRateDesc">Rate (high → low)</option>
+          <option value="name" data-i18n="tt.sortName">Name (A → Z)</option>
+        </select></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2 data-i18n="tt.topRated">NEWEST TEACHERS</h2><span class="p-note" data-i18n="tt.thisMonth">real directory</span></div>
+      <ul class="ranked" id="topRated"></ul>
+    </div>
+  </section>
+
+  <!-- RIGHT : results + console -->
+  <section class="col">
+    <div class="panel">
+      <div class="panel-head"><h2 data-i18n="tt.searchResults">◤ SEARCH RESULTS</h2>
+        <span class="badge b-green"><span data-i18n="tj.matched">MATCHED</span> <b id="resCount">--</b></span>
+        <span class="p-note" data-i18n="tt.verifiedNote">only ✓ verified teachers are listed</span>
+        <span class="badge b-cyan" data-i18n="tt.firstDemo">FIRST DEMO <b>FREE</b></span>
+        <span class="badge b-amber" data-i18n="tt.payBadge">PAY <b>bKASH / NAGAD / ROCKET</b></span>
+      </div>
+      <div class="tgrid" id="tgrid"><div class="empty" style="grid-column:1/-1" data-i18n="tt.scanning">scanning tutor network…</div></div>
+    </div>
+  </section>
+</main>
+
+<!-- ================= BOOKING MODAL ================= -->
+<div class="modal-overlay" id="bkModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 data-i18n="tt.bkTitle">BOOK DEMO CLASS</h3>
+      <button id="bkClose" class="icon-btn"><i data-icon="x"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="detail-grid">
+        <div class="d"><div class="dk" data-i18n="tt.bkTutor">TUTOR</div><div class="dv" id="bkTutor">--</div></div>
+        <div class="d"><div class="dk" data-i18n="tt.bkProfile">PROFILE</div><div class="dv" id="bkUni">--</div></div>
+        <div class="d" style="grid-column:1/-1"><div class="dk" data-i18n="tt.bkRate">RATE</div><div class="dv" id="bkRate">--</div></div>
+      </div>
+
+      <div class="fld"><label data-i18n="tt.studentName">STUDENT NAME *</label>
+        <input type="text" id="bkName" data-i18n-ph="tt.studentPh" placeholder="e.g. Rafid Ahmed"></div>
+      <div class="fld"><label data-i18n="tt.guardianPhone">GUARDIAN PHONE (+880) *</label>
+        <input type="tel" id="bkPhone" placeholder="+8801XXXXXXXXX"></div>
+
+      <div class="row2">
+        <div class="fld"><label data-i18n="tt.slot">PREFERRED SLOT</label>
+          <select id="bkSlot"></select></div>
+        <div class="fld"><label data-i18n="tt.payMethod">PAYMENT METHOD</label>
+          <select id="bkPay">
+            <option>bKash</option><option>Nagad</option>
+            <option>Rocket</option><option>Cash on session</option>
+          </select></div>
+      </div>
+
+      <div class="btnrow">
+        <button class="btn primary" id="bkConfirm"><i data-icon="check"></i><span data-i18n="tt.confirmDemo">CONFIRM DEMO</span></button>
+        <button class="btn ghost" id="bkCancel" data-i18n="ui.cancel">CANCEL</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= REQUEST CLASS MODAL (student) ================= -->
+<div class="modal-overlay" id="rqModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 data-i18n="rq.title">REQUEST A CLASS</h3>
+      <button id="rqClose" class="icon-btn"><i data-icon="x"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="detail-grid">
+        <div class="d"><div class="dk" data-i18n="rq.teacher">TEACHER</div><div class="dv" id="rqTutor">--</div></div>
+        <div class="d"><div class="dk" data-i18n="rq.meta">OFFERS</div><div class="dv" id="rqMeta">--</div></div>
+      </div>
+      <div class="fld"><label data-i18n="rq.subject">SUBJECT *</label>
+        <input type="text" id="rqSubject" placeholder="e.g. Higher Math"></div>
+      <div class="row2">
+        <div class="fld"><label data-i18n="f.classLevel">CLASS / LEVEL</label>
+          <select id="rqClass">
+            <option>Class 1-5</option><option>Class 6-8</option><option selected>SSC</option><option>HSC</option><option>Admission</option><option>IELTS</option>
+          </select></div>
+        <div class="fld"><label data-i18n="oc.mode">MODE</label>
+          <div class="chips" style="margin-top:2px">
+            <label class="checkline"><input type="radio" name="rqMode" value="online" checked> <span data-i18n="oc.online">ONLINE</span></label>
+            <label class="checkline"><input type="radio" name="rqMode" value="offline"> <span data-i18n="oc.offline">OFFLINE</span></label>
+          </div></div>
+      </div>
+      <div id="rqOfflineFields" style="display:none">
+        <div class="row2">
+          <div class="fld"><label data-i18n="f.district">DISTRICT</label>
+            <select id="rqDistrict"></select></div>
+          <div class="fld"><label data-i18n="pt.upazila">UPAZILA</label>
+            <select id="rqUp"><option value="">—</option></select></div>
+        </div>
+      </div>
+      <div class="fld"><label data-i18n="rq.note">NOTE FOR TEACHER</label>
+        <input type="text" id="rqNote" data-i18n-ph="tj.notePh" placeholder="e.g. needs weekend classes"></div>
+      <div class="btnrow">
+        <button class="btn primary" id="rqSend"><i data-icon="send"></i><span data-i18n="rq.send">SEND REQUEST</span></button>
+        <button class="btn ghost" id="rqCancel" data-i18n="ui.cancel">CANCEL</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer class="statusbar">
+  <span id="fSess">TEACHERS: 0</span>
+  <span><span data-i18n="tt.demoToday">DEMO REQUESTS TODAY:</span> <span id="fDemo">3</span></span>
+  <span data-i18n="tt.firstDemoFree">FIRST DEMO CLASS: FREE · FOREVER</span>
+  <span class="grow"></span>
+  <span class="conn" data-i18n="ui.live">● LIVE</span>
+</footer>
+
+<script src="assets/common.js?v=2.0"></script>
+<script src="assets/auth.js?v=1.2"></script>
+<script src="assets/store.js?v=1.5"></script>
+<script src="assets/locations.js?v=1.0"></script>
+<script src="assets/i18n.js?v=1.5"></script>
+<script src="assets/tutors.js?v=2.4"></script>
+<script src="assets/nav.js?v=1.3"></script>
+<script>
+  document.addEventListener('change', (e) => {
+    if (e.target.name === 'rqMode') {
+      document.getElementById('rqOfflineFields').style.display = e.target.value === 'offline' ? '' : 'none';
+    }
+  });
+</script>
+<script>
+  if (TPB_AUTH.requireAuth()) {   /* new users are sent to the login screen */
+    TPB_AUTH.decorate();
+  }
+</script>
+</body>
+</html>

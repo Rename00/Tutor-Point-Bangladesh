@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TutorPoint :: Find Tuitions — Open Tuition Posts for Tutors</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css?v=2.0">
+<link rel="stylesheet" href="assets/glass.css?v=1.0">
+<link rel="stylesheet" href="assets/theme.css?v=2.0">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='13' font-size='13' fill='%23ffd21f'>✦</text></svg>">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('tpb_theme')||'sci-fi';document.documentElement.dataset.lang=localStorage.getItem('tpb_lang')||'en';var __r=null;try{__r=sessionStorage.getItem('tpb_role');}catch(e){}document.documentElement.dataset.userrole=__r||'guardian';}catch(e){}</script>
+</head>
+<body>
+<div class="scanlines"></div>
+
+<!-- ================= HEADER ================= -->
+<header class="topbar">
+  <a class="brand" href="index.html">
+    <span class="brand-mark"><i data-icon="cap"></i></span>
+    <span class="brand-name">TUTOR<b>POINT</b><small data-i18n="brand.sub">SMART TUTOR NETWORK</small></span>
+  </a>
+
+  <nav class="topnav">
+    <a href="tutors.html" data-guardian-only><i data-icon="users"></i><span data-i18n="nav.findTutors">FIND TUTORS</span></a>
+    <a class="on" href="tuitions.html" data-tutor-only><i data-icon="briefcase"></i><span data-i18n="nav.findTuitions">FIND TUITIONS</span></a>
+    <a href="post-tuition.html" data-guardian-only><i data-icon="plus"></i><span data-i18n="nav.post">POST TUITION</span></a>
+    <a href="approvals.html" data-guardian-only><i data-icon="badge"></i><span data-i18n="nav.approvals">APPROVALS</span><span class="navbadge" data-apprbadge></span></a>
+    <a href="payments.html"><i data-icon="wallet"></i><span data-i18n="nav.pay">PAYMENTS</span><span class="navbadge" data-paybadge></span></a>
+    <a href="chat.html"><i data-icon="chat"></i><span data-i18n="nav.messages">MESSAGES</span><span class="navbadge" data-msgbadge></span></a>
+    <a href="dashboard.html"><i data-icon="grid"></i><span data-i18n="nav.dashboard">DASHBOARD</span></a>
+    <a href="#"><i data-icon="power"></i><span data-i18n="nav.signOut">SIGN OUT</span></a>
+  </nav>
+
+
+  <button class="menu-btn" data-menu aria-label="Menu"><i data-icon="menu"></i></button>
+</header>
+
+<!-- ================= MOBILE TAB BAR ================= -->
+<nav class="tabbar">
+  <a href="dashboard.html"><i data-icon="grid"></i><span data-i18n="tab.home">HOME</span></a>
+  <a href="tutors.html" data-guardian-only><i data-icon="users"></i><span data-i18n="tab.tutors">TUTORS</span></a>
+  <a class="on" href="tuitions.html" data-tutor-only><i data-icon="briefcase"></i><span data-i18n="tab.board">BOARD</span></a>
+  <a href="payments.html"><i data-icon="wallet"></i><span data-i18n="tab.pay">PAY</span></a>
+  <a href="chat.html"><i data-icon="chat"></i><span data-i18n="tab.chat">CHAT</span><span class="navbadge" data-msgbadge></span></a>
+  <a href="profile.html"><i data-icon="user"></i><span data-i18n="tab.me">ME</span></a>
+</nav>
+
+<!-- ================= MAIN GRID ================= -->
+<main class="grid">
+
+  <!-- LEFT : filters -->
+  <section class="col">
+    <div class="panel">
+      <div class="panel-head"><h2 data-i18n="f.searchFilters">◤ SEARCH FILTERS</h2>
+        <button class="mini-btn" id="fReset" data-i18n="ui.reset">RESET</button>
+      </div>
+
+      <div class="fld"><label data-i18n="tj.searchPosts">SEARCH POST / GUARDIAN / AREA</label>
+        <input type="search" id="q" data-i18n-ph="tj.searchPh" placeholder="e.g. Physics · Dhanmondi · SSC"></div>
+
+      <div class="fld"><label data-i18n="f.subject">SUBJECT</label>
+        <select id="fSubject">
+          <option value="All" data-i18n-opt="All">All</option><option value="Mathematics" data-i18n-opt="Mathematics">Mathematics</option><option value="Higher Math" data-i18n-opt="Higher Math">Higher Math</option>
+          <option value="Physics" data-i18n-opt="Physics">Physics</option><option value="Chemistry" data-i18n-opt="Chemistry">Chemistry</option><option value="Biology" data-i18n-opt="Biology">Biology</option>
+          <option value="ICT" data-i18n-opt="ICT">ICT</option><option value="English" data-i18n-opt="English">English</option><option value="Bangla" data-i18n-opt="Bangla">Bangla</option>
+          <option value="General Science" data-i18n-opt="General Science">General Science</option><option value="IELTS" data-i18n-opt="IELTS">IELTS</option>
+        </select></div>
+
+      <div class="fld"><label data-i18n="f.classLevel">CLASS / LEVEL</label>
+        <select id="fClass">
+          <option value="All" data-i18n-opt="All">All</option><option value="Class 1-5" data-i18n-opt="Class 1-5">Class 1-5</option><option value="Class 6-8" data-i18n-opt="Class 6-8">Class 6-8</option>
+          <option value="SSC" data-i18n-opt="SSC">SSC</option><option value="HSC" data-i18n-opt="HSC">HSC</option><option value="Admission" data-i18n-opt="Admission">Admission</option>
+          <option value="IELTS" data-i18n-opt="IELTS">IELTS</option><option value="University" data-i18n-opt="University">University</option>
+        </select></div>
+
+      <div class="fld"><label data-i18n="f.district">DISTRICT</label>
+        <select id="fCity">
+          <option value="All" data-i18n-opt="All">All</option><option value="Dhaka" data-i18n-opt="Dhaka">Dhaka</option><option value="Chattogram" data-i18n-opt="Chattogram">Chattogram</option>
+          <option value="Sylhet" data-i18n-opt="Sylhet">Sylhet</option><option value="Khulna" data-i18n-opt="Khulna">Khulna</option><option value="Rajshahi" data-i18n-opt="Rajshahi">Rajshahi</option>
+          <option value="Online" data-i18n-opt="Online">Online</option>
+        </select></div>
+
+      <div class="fld"><label data-i18n="f.medium">MEDIUM</label>
+        <select id="fMedium">
+          <option value="All" data-i18n-opt="All">All</option><option value="Bangla" data-i18n-opt="Bangla">Bangla</option>
+          <option value="English Version" data-i18n-opt="English Version">English Version</option><option value="English (Cambridge)" data-i18n-opt="English (Cambridge)">English (Cambridge)</option>
+        </select></div>
+
+      <div class="fld"><label data-i18n="f.type">TUITION TYPE</label>
+        <select id="fType">
+          <option value="All" data-i18n-opt="All">All</option><option value="Home" data-i18n-opt="Home">Home</option><option value="Online" data-i18n-opt="Online">Online</option>
+        </select></div>
+
+      <div class="fld"><label><span data-i18n="tj.minPay">MIN MONTHLY PAY</span> <b id="fPayVal">≥ ৳2,000/mo</b></label>
+        <input type="range" id="fPay" min="2000" max="15000" step="500" value="2000"></div>
+
+      <label class="checkline"><input type="checkbox" id="fSaved"> <span data-i18n="tj.savedOnly">SAVED ONLY</span></label>
+
+
+      <div class="fld"><label data-i18n="f.sortBy">SORT BY</label>
+        <select id="fSort">
+          <option value="match" data-i18n="f.bestMatch">Best match</option>
+          <option value="new" data-i18n="f.newest">Newest first</option>
+          <option value="pay-desc" data-i18n="f.payDesc">Pay (high → low)</option>
+          <option value="pay-asc" data-i18n="f.payAsc">Pay (low → high)</option>
+        </select></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2 data-i18n="tj.topMatches">◤ TOP MATCHES</h2><span class="p-note" data-i18n="tj.forProfile">for your profile</span></div>
+      <ul class="ranked" id="topMatch"></ul>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2 data-i18n="tj.myApps">◤ MY APPLICATIONS</h2><span class="p-note" data-i18n="tj.chatNote">chat unlocks on approval</span></div>
+      <ul class="ranked" id="myApps"></ul>
+    </div>
+  </section>
+
+  <!-- RIGHT : results + console -->
+  <section class="col">
+    <div class="panel">
+      <div class="panel-head"><h2 data-i18n="tj.availTuitions">◤ AVAILABLE TUITIONS</h2>
+        <span class="badge b-green"><span data-i18n="tj.matched">MATCHED</span> <b id="resCount">--</b></span>
+        <span class="p-note" data-i18n="tj.verifiedNote">only ✓ verified guardians’ posts are listed</span>
+        <span class="badge b-amber"><span data-i18n="tj.avgPay">AVG PAY</span> <b id="avgPay">--</b></span>
+        <span class="badge b-cyan" data-i18n="tj.reply24">GUARDIANS REPLY <b>WITHIN 24H</b></span>
+      </div>
+      <div class="tgrid" id="jgrid"><div class="empty" style="grid-column:1/-1" data-i18n="tj.scanning">scanning tuition board…</div></div>
+    </div>
+  </section>
+</main>
+
+<!-- ================= APPLY MODAL ================= -->
+<div class="modal-overlay" id="apModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 data-i18n="tj.applyFor">APPLY FOR TUITION</h3>
+      <button id="apClose" class="icon-btn"><i data-icon="x"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="detail-grid">
+        <div class="d" style="grid-column:1/-1"><div class="dk" data-i18n="tj.mPost">POST</div><div class="dv" id="apTitle">--</div></div>
+        <div class="d"><div class="dk" data-i18n="tj.mGuardian">GUARDIAN</div><div class="dv" id="apGuardian">--</div></div>
+        <div class="d"><div class="dk" data-i18n="tj.mLocation">LOCATION</div><div class="dv" id="apLoc">--</div></div>
+        <div class="d"><div class="dk" data-i18n="tj.mOffers">POST OFFERS</div><div class="dv" id="apPay">--</div></div>
+      </div>
+
+      <div class="fld"><label data-i18n="tj.yourName">YOUR NAME *</label>
+        <input type="text" id="apName" data-i18n-ph="tj.yourNamePh" placeholder="e.g. Nusrat Jahan"></div>
+      <div class="fld"><label data-i18n="tj.phoneLabel">PHONE (+880) *</label>
+        <input type="tel" id="apPhone" placeholder="+8801XXXXXXXXX"></div>
+
+      <div class="row2">
+        <div class="fld"><label data-i18n="tj.expectedPay">EXPECTED PAY (৳/MO)</label>
+          <input type="text" id="apExp" data-i18n-ph="tj.expectedPh" placeholder="e.g. 6000"></div>
+        <div class="fld"><label data-i18n="tj.daysWeek">DAYS / WEEK</label>
+          <select id="apDays">
+            <option value="2 days">2 days</option><option value="3 days" selected>3 days</option>
+            <option value="4 days">4 days</option><option value="5 days">5 days</option><option value="6 days">6 days</option>
+          </select></div>
+      </div>
+
+      <div class="fld"><label data-i18n="tj.noteGuardian">NOTE FOR GUARDIAN (OPTIONAL)</label>
+        <input type="text" id="apNote" data-i18n-ph="tj.notePh" placeholder="e.g. BUET student · 6 yrs SSC experience"></div>
+
+      <div class="btnrow">
+        <button class="btn primary" id="apSend"><i data-icon="send"></i><span data-i18n="tj.sendApp">SEND APPLICATION</span></button>
+        <button class="btn ghost" id="apCancel" data-i18n="ui.cancel">CANCEL</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer class="statusbar">
+  <span id="fSess">TUITIONS: 0</span>
+  <span><span data-i18n="tj.sbNew48">NEW 48H:</span> <span id="sNew48">7</span></span>
+  <span><span data-i18n="tj.sbAppsSent">APPLICATIONS SENT:</span> <span id="sApplied">2</span></span>
+  <span data-i18n="tj.sbFirstResponse">FIRST RESPONSE: WITHIN 24H</span>
+  <span class="grow"></span>
+  <span class="conn" data-i18n="ui.live">● LIVE</span>
+</footer>
+
+<script src="assets/common.js?v=2.0"></script>
+<script src="assets/auth.js?v=1.2"></script>
+<script src="assets/store.js?v=1.5"></script>
+<script src="assets/locations.js?v=1.0"></script>
+<script src="assets/i18n.js?v=1.5"></script>
+<script src="assets/tuitions.js?v=2.2"></script>
+<script src="assets/nav.js?v=1.3"></script>
+<script>
+  if (TPB_AUTH.requireAuth()) {   /* new users are sent to the login screen */
+    TPB_AUTH.decorate();
+  }
+</script>
+</body>
+</html>
