@@ -75,6 +75,7 @@ function cardHtml(t) {
     </div>`;
   } else if (role === 'student') {
     actions = `<div class="arow-acts">
+      <button class="mini-btn save-btn${TPB_STORE.isSavedTutor(t.user) ? ' on' : ''}" data-stutor="${esc(t.user)}" title="${T('tt.saveTutor')}"><i data-icon="star"></i></button>
       <button class="btn primary" data-req="${esc(t.user)}"><i data-icon="video"></i>${T('rq.title')}</button>
       <a class="mini-btn" href="map.html?dir=${encodeURIComponent(t.user)}"><i data-icon="map"></i>${T('ui.map')}</a>
     </div>`;
@@ -264,6 +265,12 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('fRateVal').textContent = '≤ ' + tk(20000) + '/mo';
   bindFilters();
   render();
+  /* deep link: bookmark dropdown → tutors.html?tutor=Name opens that tutor's card */
+  const qT = new URLSearchParams(location.search).get('tutor');
+  if (qT) {
+    const c = TPB_STORE.dirFor(decodeURIComponent(qT));
+    if (c) setTimeout(() => bookDemo(c.user), 350);
+  }
   document.getElementById('tgrid').addEventListener('click', (e) => {
     const b = e.target.closest('[data-book]');
     if (b) return bookDemo(b.dataset.book);

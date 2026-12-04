@@ -91,6 +91,18 @@ function appBtnHtml(t) {
   return `<button class="btn wide" disabled>⏳ ${T('tj.pending')}</button>`;
 }
 
+/* contact privacy block under each card — exact address + phone stay
+   hidden until the guardian approves THIS teacher (see store.canViewContact) */
+function contactBlock(t) {
+  let ok = false;
+  try { ok = TPB_STORE.canViewContact(t); } catch (e) { ok = false; }
+  if (ok) {
+    const c = TPB_STORE.contactFor(t);
+    return `<div class="tc-contact"><i data-icon="lock"></i><span><b>APPROVED CONTACT:</b> ${esc(c.phone || '—')}${c.address ? ' · ' + esc(c.address) : ''}</span></div>`;
+  }
+  return `<div class="tc-contact locked"><i data-icon="lock"></i><span>Phone &amp; exact address hidden — revealed only after the guardian approves your application</span></div>`;
+}
+
 function cardHtml(t) {
   const gv = guardianVerified(t);
   return `
@@ -105,16 +117,19 @@ function cardHtml(t) {
     </div>
     <div class="chips">${t.subjects.map(s => `<span class="chip-x">${esc(subName(s))}</span>`).join('')}
       ${t.classes.map(c => `<span class="chip-x c">${esc(subName(c))}</span>`).join('')}
-      <span class="chip-x a">${esc(typeName(t.type))}</span></div>
+      ${t.mode === 'both' ? '<span class="chip-x a">ONLINE + HOME</span>' : `<span class="chip-x a">${esc(typeName(t.type))}</span>`}
+      ${t.mode === 'both' || t.type === 'Online' ? '' : ''}</div>
     <div class="tc-meta">
-      <span><i data-icon="banknote"></i>${T('tj.pay')} <b class="pay">${tk(t.pay)}/mo</b></span>
+      <span><i data-icon="banknote"></i>${T('tj.pay')} <b class="pay">${tk(t.pay)}${t.payType === 'perclass' ? '/class' : '/mo'}</b></span>
       <span><i data-icon="pin"></i><b>${esc(t.area || '')}${t.up ? esc(', ' + t.up) : ''}${t.city ? ' · ' + esc(t.city) : ''}</b></span>
       <span><i data-icon="calendar"></i>${T('tj.days')} <b>${t.days}/wk</b></span>
       <span><i data-icon="clock"></i>${T('tj.posted')} <b>${postedLabel(t.posted)}</b></span>
       ${t.pref !== 'Any' ? `<span><i data-icon="user"></i>${T('tj.prefers')} <b>${esc(t.pref)}</b></span>` : ''}
     </div>
+    ${contactBlock(t)}
     <div class="arow-acts">${appBtnHtml(t)}
-      <button class="mini-btn save-btn${TPB_STORE.isSaved(t.id) ? ' on' : ''}" data-save="${t.id}" title="${T('tj.savePost')}"><i data-icon="star"></i></button>
+      ${typeof TPB_AUTH !== 'undefined' && TPB_AUTH.role() === 'tutor'
+        ? `<button class="mini-btn save-btn${TPB_STORE.isSaved(t.id) ? ' on' : ''}" data-save="${t.id}" title="${T('tj.savePost')}"><i data-icon="star"></i></button>` : ''}
       <a class="mini-btn" href="map.html?post=${t.id}"><i data-icon="map"></i>${T('ui.map')}</a>
     </div>
   </article>`;
@@ -215,7 +230,23 @@ function openApply(id) {
   document.getElementById('apGuardian').textContent =
     applyingPost.guardian + (guardianVerified(applyingPost) ? ' · ✓ ' + T('ui.verified') : ' · ' + T('ui.unverified'));
   document.getElementById('apLoc').textContent = applyingPost.area + ' · ' + applyingPost.days + ' days/wk';
-  document.getElementById('apPay').textContent = tk(applyingPost.pay) + ' / month';
+  document.getElementById('apPay').textContent = tk(applyingPost.pay) + (applyingPost.payType === 'perclass' ? ' / class' : ' / month');
+
+  /* CONTACT PRIVACY: phone + exact address only for the approved teacher */
+  let cv = false;
+  try { cv = TPB_STORE.canViewContact(applyingPost); } catch (e) { cv = false; }
+  const grid = document.querySelector('#apModal .detail-grid');
+  if (grid) {
+    let row = document.getElementById('apContactRow');
+    if (!row) {
+      grid.insertAdjacentHTML('beforeend',
+        '<div class="d" id="apContactRow" style="grid-column:1/-1"><div class="dk">GUARDIAN CONTACT</div><div class="dv" id="apContact">--</div></div>');
+    }
+    const c = cv ? TPB_STORE.contactFor(applyingPost) : null;
+    document.getElementById('apContact').innerHTML = c
+      ? `<b>${esc(c.phone || '—')}</b>${c.address ? ' · ' + esc(c.address) : ''}`
+      : `<span class="lvl lvl-pending">HIDDEN UNTIL APPROVAL</span> &nbsp;general area only: ${esc(applyingPost.area || '—')}`;
+  }
   document.getElementById('apName').value = typeof TPB_AUTH !== 'undefined' ? TPB_AUTH.name() : '';
   document.getElementById('apPhone').value = '';
   document.getElementById('apExp').value = applyingPost.pay;
@@ -354,4 +385,11 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('apSend').addEventListener('click', sendApplication);
   document.getElementById('apCancel').addEventListener('click', () => closeModal('apModal'));
   document.getElementById('apClose').addEventListener('click', () => closeModal('apModal'));
+
+  /* deep link: bookmark dropdown → tuitions.html?post=ID opens that post's card */
+  const qP = new URLSearchParams(location.search).get('post');
+  if (qP) {
+    const p = TPB_STORE.visiblePosts().find(x => String(x.id) === qP);
+    if (p) setTimeout(() => openApply(p.id), 350);
+  }
 });

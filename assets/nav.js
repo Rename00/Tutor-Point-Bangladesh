@@ -1,39 +1,68 @@
 /* ============================================================
-   TUTORPOINT BANGLADESH · shared nav builder (nav.js v3.1)
-   Injects the role-gated topnav links + mobile tab bar on every
-   app page from ONE definition — so new pages (OnlineClass, Map)
-   appear everywhere automatically. Runs before decorate().
+   TUTORPOINT BANGLADESH · shared nav builder (nav.js v4.2)
+   Injects the role-specific topnav links + mobile tab bar on
+   every app page from ONE definition. Navbar serial per role:
+   · GUARDIAN & STUDENT : DASHBOARD · FIND TUTORS · POST TUITION ·
+     MY TUITIONS · APPROVALS · MESSAGES · MEETING · PAYMENTS
+   · TEACHER            : DASHBOARD · FIND TUITIONS · MY TUITIONS ·
+     SCHEDULE · APPROVALS · MESSAGES · MEETING · PAYMENTS
+   (gates still hide role-specific links: guardians AND students
+   post tuition; only teachers see the board + schedule.)
+   Bottom tab bar: CLASS slot replaced by POST · SCHEDULE added
+   (teachers). The old ME tab is now a MENU tab (app-grid icon)
+   that opens the full navigation list. There is NO three-line
+   burger in the topbar — the top-right cluster is the
+   notifications bell + bookmarks + profile avatar only.
    ============================================================ */
 (function () {
   const page = location.pathname.split('/').pop() || 'index.html';
 
+  const A_BADGE = '<span class="navbadge" data-apprbadge></span>';
+  const M_BADGE = '<span class="navbadge" data-msgbadge></span>';
+  const P_BADGE = '<span class="navbadge" data-paybadge></span>';
+
   /* [href, icon, i18nKey, fallback, gate, badge]  gate:'' | data-* */
-  const NAV = [
-    ['tutors.html',      'users',     'nav.findTutors',   'FIND TUTORS',   'data-gs-only', ''],
-    ['tuitions.html',    'briefcase', 'nav.findTuitions', 'FIND TUITIONS', 'data-tutor-only', ''],
-    ['post-tuition.html','plus',      'nav.post',         'POST TUITION',  'data-guardian-only', ''],
-    ['approvals.html',   'badge',     'nav.approvals',    'APPROVALS',     'data-gt-only', '<span class="navbadge" data-apprbadge></span>'],
-    ['payments.html',    'wallet',    'nav.pay',          'PAYMENTS',      '', '<span class="navbadge" data-paybadge></span>'],
-    ['chat.html',        'chat',      'nav.messages',     'MESSAGES',      '', '<span class="navbadge" data-msgbadge></span>'],
-    ['onlineclass.html', 'video',     'nav.online',       'MEET ONLINE',   '', ''],
-    ['dashboard.html',   'grid',      'nav.dashboard',    'DASHBOARD',     '', ''],
-    /* NOTIFICATIONS + PROFILE removed from this row: they already live in the
-       top-right cluster (bell button + "My profile" chip injected by common.js) */
+  const NAV_GUARDIAN_STUDENT = [
+    ['dashboard.html',    'home',      'nav.dashboard',   'DASHBOARD',    '',                ''],
+    ['tutors.html',       'users',     'nav.findTutors',  'FIND TUTORS',  'data-gs-only',    ''],
+    ['post-tuition.html', 'plus',      'nav.post',        'POST TUITION', '',                ''],
+    ['my-tuitions.html',  'briefcase', 'nav.myTuitions',  'MY TUITIONS',  'data-gs-only',    ''],
+    ['approvals.html',    'badge',     'nav.approvals',   'APPROVALS',    '',                A_BADGE],
+    ['chat.html',         'chat',      'nav.messages',    'MESSAGES',     '',                M_BADGE],
+    ['onlineclass.html',  'video',     'nav.online',      'MEETING',      '',                ''],
+    ['payments.html',     'wallet',    'nav.pay',         'PAYMENTS',     '',                P_BADGE],
+    /* NOTIFICATIONS + BOOKMARKS + PROFILE live in the top-right cluster
+       (bell + bookmarks panel + avatar injected by common.js) */
+  ];
+  const NAV_TEACHER = [
+    ['dashboard.html',    'home',      'nav.dashboard',   'DASHBOARD',     '',                ''],
+    ['tuitions.html',     'briefcase', 'nav.findTuitions','FIND TUITIONS', 'data-tutor-only', ''],
+    ['my-tuitions.html',  'briefcase', 'nav.myTuitions',  'MY TUITIONS',   'data-tutor-only', ''],
+    ['schedule.html',     'calendar',  'nav.schedule',    'SCHEDULE',      'data-tutor-only', ''],
+    ['approvals.html',    'badge',     'nav.approvals',   'APPROVALS',     '',                A_BADGE],
+    ['chat.html',         'chat',      'nav.messages',    'MESSAGES',      '',                M_BADGE],
+    ['onlineclass.html',  'video',     'nav.online',      'MEETING',       '',                ''],
+    ['payments.html',     'wallet',    'nav.pay',         'PAYMENTS',      '',                P_BADGE],
   ];
   const TABS = [
-    ['dashboard.html',   'grid',  'tab.home',   'HOME',   ''],
+    ['dashboard.html',   'home',  'tab.home',   'HOME',   ''],
     ['tutors.html',      'users', 'tab.tutors', 'TUTORS', 'data-gs-only'],
+    ['post-tuition.html','plus',  'tab.post',   'POST',   'data-gs-only'],
     ['tuitions.html',    'briefcase', 'tab.board', 'BOARD', 'data-tutor-only'],
-    ['onlineclass.html', 'video', 'tab.class',  'CLASS',  ''],
+    ['schedule.html',    'calendar', 'tab.schedule', 'SCHEDULE', 'data-tutor-only'],
     ['chat.html',        'chat',  'tab.chat',   'CHAT',   ''],
-    ['profile.html',     'user',  'tab.me',     'ME',     ''],
+    ['MENU',             'apps',  'nav.menu',   'MENU',   ''],
   ];
 
   /* role check so gated links are never even rendered for the wrong role */
-  function gateOk(gate) {
-    if (!gate) return true;
+  function role() {
     let r = 'guardian';
     try { r = sessionStorage.getItem('tpb_role') || document.documentElement.dataset.userrole || 'guardian'; } catch (e) {}
+    return r;
+  }
+  function gateOk(gate) {
+    if (!gate) return true;
+    const r = role();
     return {
       'data-guardian-only': r === 'guardian',
       'data-tutor-only': r === 'tutor',
@@ -45,10 +74,8 @@
   }
 
   function buildNav() {
-    return NAV.filter(([, , , , gate]) => gateOk(gate)).map(([href, ic, key, fb, gate, badge]) => {
-      if (href === 'signout') {
-        return `<a href="#" data-signout><i data-icon="${ic}"></i><span data-i18n="${key}">${fb}</span></a>`;
-      }
+    const list = role() === 'tutor' ? NAV_TEACHER : NAV_GUARDIAN_STUDENT;
+    return list.filter(([, , , , gate]) => gateOk(gate)).map(([href, ic, key, fb, gate, badge]) => {
       const on = href === page ? ' class="on"' : '';
       return `<a${on} href="${href}" ${gate}><i data-icon="${ic}"></i><span data-i18n="${key}">${fb}</span>${badge}</a>`
         .replace(' >', '>').replace('  >', ' >');
@@ -57,6 +84,11 @@
 
   function buildTabs() {
     return TABS.filter(([, , , , gate]) => gateOk(gate)).map(([href, ic, key, fb, gate]) => {
+      if (href === 'MENU') {
+        /* bottom-right MENU tab — opens the full navigation list
+           (the topnav rendered as a glass dropdown) */
+        return `<button class="tab" data-menu aria-haspopup="true"><i data-icon="${ic}"></i><span data-i18n="${key}">${fb}</span></button>`;
+      }
       const on = href === page ? ' class="on"' : '';
       const badge = href === 'chat.html' ? '<span class="navbadge" data-msgbadge></span>' : '';
       return `<a${on} href="${href}" ${gate}><i data-icon="${ic}"></i><span data-i18n="${key}">${fb}</span>${badge}</a>`

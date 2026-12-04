@@ -81,6 +81,12 @@ code, .mono { font-family: var(--font-m); }
   font-size: 15px; box-shadow: 0 6px 18px rgba(99, 102, 241, .45);
 }
 .brand-mark .ic { width: 21px; height: 21px; }
+/* image logo (Gradient Mentor Play Icon) — transparent mark, img fills the box */
+.brand-mark.logo-mark { background: transparent; box-shadow: 0 4px 14px rgba(0, 0, 0, .35); }
+.brand-mark.logo-mark img.brand-logo { width: 100%; height: 100%; border-radius: 13px; object-fit: cover; display: block; }
+/* splash uses the image logo directly — transparent mark, img fills the box */
+.splash-mark.logo-mark { background: transparent; }
+.splash-mark.logo-mark img.brand-logo { width: 100%; height: 100%; border-radius: 24px; object-fit: cover; display: block; }
 .brand-name { font-family: var(--font-d); font-weight: 800; font-size: 17px; letter-spacing: .6px; line-height: 1.05; }
 .brand-name b { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .brand-name small { display: block; font-family: var(--font-b); font-weight: 600; font-size: 8.5px; letter-spacing: 1.6px; color: var(--dim); }
@@ -108,9 +114,37 @@ a.on .navbadge { background: rgba(2,6,23,.55); box-shadow: none; }
 .me-chip {
   display: inline-flex; align-items: center; gap: 8px; margin-left: 6px;
   padding: 5px 12px 5px 6px; border-radius: 999px; text-decoration: none;
-  background: var(--glass-2); border: 1px solid var(--line);
+  background: var(--glass-2); border: 1px solid var(--line); appearance: none; cursor: pointer;
   font-family: var(--font-d); font-weight: 700; font-size: 12px; color: var(--text);
 }
+.me-chip .ic { width: 13px; height: 13px; opacity: .7; transition: transform .2s; }
+.me-wrap.menu-open .me-chip .ic { transform: rotate(180deg); }
+/* workable profile dropdown (top-right cluster) */
+.me-wrap { position: relative; margin-left: 6px; }
+.me-menu {
+  position: absolute; top: calc(100% + 10px); right: 0; z-index: 220; min-width: 232px;
+  background: var(--glass); border: 1px solid var(--line); border-radius: 18px;
+  padding: 8px; display: none; flex-direction: column; gap: 2px;
+  box-shadow: 0 18px 50px rgba(2, 6, 23, .55); backdrop-filter: blur(14px);
+}
+.me-menu.open { display: flex; }
+.me-menu-head {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px 12px; border-bottom: 1px solid var(--line); margin-bottom: 6px;
+}
+.me-av.lg { width: 34px; height: 34px; font-size: 15px; }
+.mm-nm { display: block; font-family: var(--font-d); font-weight: 800; font-size: 13px; line-height: 1.2; color: var(--text); }
+.mm-role { display: block; font-family: var(--font-b); font-weight: 600; font-size: 8.5px; letter-spacing: 1.4px; color: var(--dim); margin-top: 3px; }
+.me-menu a {
+  display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 12px;
+  color: var(--dim); text-decoration: none;
+  font-family: var(--font-d); font-weight: 600; font-size: 11.5px; letter-spacing: .6px;
+}
+.me-menu a .ic { width: 15px; height: 15px; }
+.me-menu a:hover { background: var(--glass-2); color: var(--text); }
+.me-menu a[data-signout] { border-top: 1px solid var(--line); margin-top: 4px; padding-top: 11px; border-radius: 0 0 12px 12px; }
+.me-menu a[data-signout]:hover { color: var(--bad); }
+@media (max-width: 640px) { .me-menu { min-width: 204px; } }
 .me-av {
   width: 26px; height: 26px; border-radius: 50%; overflow: hidden; display: grid; place-items: center;
   background: var(--grad); color: #fff; font-size: 12px; font-weight: 800;
@@ -139,13 +173,7 @@ a.on .navbadge { background: rgba(2,6,23,.55); box-shadow: none; }
 .seg button:hover { color: var(--text); }
 .seg button.on { background: var(--grad); color: #fff; box-shadow: 0 4px 14px rgba(99, 102, 241, .4); }
 
-/* menu button (mobile) */
-.menu-btn {
-  display: none; margin-left: auto; width: 40px; height: 40px; border-radius: 12px;
-  background: var(--glass-2); border: 1px solid var(--line); color: var(--text);
-  cursor: pointer; place-items: center;
-}
-.menu-btn .ic { width: 20px; height: 20px; }
+/* (three-line menu button removed v2.4 — topbar keeps bell + bookmarks + profile) */
 
 /* ---------------- layout grid ---------------- */
 main.grid, main.land { width: 100%; max-width: 1440px; margin: 0 auto; padding: 18px clamp(10px, 2.4vw, 26px) 30px; }
@@ -448,7 +476,6 @@ body { padding-bottom: 34px; }
   main.grid, main.grid.chatgrid { grid-template-columns: 1fr; }
   .topstats { display: none; }
   .modebar { display: none; }
-  .menu-btn { display: grid; }
   body { padding-bottom: calc(var(--tab-h) + 10px); }
 
   /* topnav becomes a glass dropdown menu */
@@ -472,12 +499,13 @@ body { padding-bottom: 34px; }
     backdrop-filter: blur(26px) saturate(1.6); -webkit-backdrop-filter: blur(26px) saturate(1.6);
     box-shadow: var(--shadow); padding: 7px;
   }
-  .tabbar a {
+  .tabbar a, .tabbar button {
     flex: 1; display: grid; place-items: center; gap: 3px; position: relative;
     padding: 7px 4px; border-radius: 14px; text-decoration: none; color: var(--dim);
     font: 700 8.5px/1 var(--font-d); letter-spacing: .5px; transition: all .2s;
+    background: none; border: 0; cursor: pointer; appearance: none;
   }
-  .tabbar a .ic { width: 20px; height: 20px; }
+  .tabbar a .ic, .tabbar button .ic { width: 20px; height: 20px; }
   .tabbar a.on { color: #fff; background: var(--grad); box-shadow: 0 6px 16px rgba(99, 102, 241, .45); }
   .tabbar .navbadge { position: absolute; top: 2px; right: calc(50% - 20px); }
   .statusbar { display: none; }

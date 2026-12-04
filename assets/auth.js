@@ -77,7 +77,11 @@ const TPB_AUTH = {
     const badge = typeof TPB_STORE !== 'undefined' ? TPB_STORE.unread() : 0;
     document.querySelectorAll('[data-msgbadge]').forEach(el => { el.textContent = badge > 0 ? badge : ''; });
     const nbc = (typeof TPB_STORE !== 'undefined' && TPB_STORE.unreadNotifs) ? TPB_STORE.unreadNotifs() : 0;
-    document.querySelectorAll('[data-notifbadge]').forEach(el => { el.textContent = nbc > 0 ? nbc : ''; });
+    /* notifications badge = unread COUNT on the bell (dropdown shows details) */
+    document.querySelectorAll('[data-notifbadge]').forEach(el => {
+      el.textContent = nbc > 0 ? nbc : '';
+      el.classList.toggle('dot', nbc > 0);
+    });
     document.querySelectorAll('[data-notifcount]').forEach(el => { el.textContent = nbc; });
     /* approvals inbox: guardians approve teacher applications · teachers approve
        student class requests · students see their own pending requests */
@@ -92,6 +96,7 @@ const TPB_AUTH = {
     const unpaid = (typeof TPB_STORE !== 'undefined' && TPB_STORE.unpaidHires)
       ? TPB_STORE.unpaidHires().length : 0;
     document.querySelectorAll('[data-paybadge]').forEach(el => { el.textContent = unpaid > 0 ? unpaid : ''; });
+    /* bookmark icons carry NO count badge — saved items live in the account menu */
     document.querySelectorAll('[data-signout]').forEach(el => {
       el.addEventListener('click', (e) => { e.preventDefault(); this.signOut(); });
     });

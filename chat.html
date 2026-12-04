@@ -6,8 +6,8 @@
 <title>TutorPoint :: Messages — Guardian ↔ Tutor Chat</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=2.0">
-<link rel="stylesheet" href="assets/glass.css?v=1.0">
+<link rel="stylesheet" href="assets/style.css?v=2.4">
+<link rel="stylesheet" href="assets/glass.css?v=1.8">
 <link rel="stylesheet" href="assets/theme.css?v=2.0">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='13' font-size='13' fill='%233ddc84'>✉</text></svg>">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('tpb_theme')||'sci-fi';document.documentElement.dataset.lang=localStorage.getItem('tpb_lang')||'en';var __r=null;try{__r=sessionStorage.getItem('tpb_role');}catch(e){}document.documentElement.dataset.userrole=__r||'guardian';}catch(e){}</script>
@@ -18,7 +18,7 @@
 <!-- ================= HEADER ================= -->
 <header class="topbar">
   <a class="brand" href="index.html">
-    <span class="brand-mark"><i data-icon="cap"></i></span>
+    <span class="brand-mark logo-mark"><img class="brand-logo" src="assets/logo.png?v=1.0" alt="TutorPoint logo"></span>
     <span class="brand-name">TUTOR<b>POINT</b><small data-i18n="brand.sub">SMART TUTOR NETWORK</small></span>
   </a>
 
@@ -29,17 +29,16 @@
     <a href="approvals.html" data-guardian-only><i data-icon="badge"></i><span data-i18n="nav.approvals">APPROVALS</span><span class="navbadge" data-apprbadge></span></a>
     <a href="payments.html"><i data-icon="wallet"></i><span data-i18n="nav.pay">PAYMENTS</span><span class="navbadge" data-paybadge></span></a>
     <a class="on" href="chat.html"><i data-icon="chat"></i><span data-i18n="nav.messages">MESSAGES</span><span class="navbadge" data-msgbadge></span></a>
-    <a href="dashboard.html"><i data-icon="grid"></i><span data-i18n="nav.dashboard">DASHBOARD</span></a>
+    <a href="dashboard.html"><i data-icon="home"></i><span data-i18n="nav.dashboard">DASHBOARD</span></a>
     <a href="#"><i data-icon="power"></i><span data-i18n="nav.signOut">SIGN OUT</span></a>
   </nav>
 
 
-  <button class="menu-btn" data-menu aria-label="Menu"><i data-icon="menu"></i></button>
 </header>
 
 <!-- ================= MOBILE TAB BAR ================= -->
 <nav class="tabbar">
-  <a href="dashboard.html"><i data-icon="grid"></i><span data-i18n="tab.home">HOME</span></a>
+  <a href="dashboard.html"><i data-icon="home"></i><span data-i18n="tab.home">HOME</span></a>
   <a href="tutors.html" data-guardian-only><i data-icon="users"></i><span data-i18n="tab.tutors">TUTORS</span></a>
   <a href="tuitions.html" data-tutor-only><i data-icon="briefcase"></i><span data-i18n="tab.board">BOARD</span></a>
   <a href="payments.html"><i data-icon="wallet"></i><span data-i18n="tab.pay">PAY</span></a>
@@ -97,13 +96,13 @@
   <span class="conn" data-i18n="ui.live">● LIVE</span>
 </footer>
 
-<script src="assets/common.js?v=2.0"></script>
-<script src="assets/auth.js?v=1.2"></script>
-<script src="assets/store.js?v=1.5"></script>
+<script src="assets/common.js?v=2.8"></script>
+<script src="assets/auth.js?v=1.5"></script>
+<script src="assets/store.js?v=1.7"></script>
 <script src="assets/locations.js?v=1.0"></script>
-<script src="assets/i18n.js?v=1.5"></script>
+<script src="assets/i18n.js?v=2.0"></script>
 <script src="assets/chat.js"></script>
-<script src="assets/nav.js?v=1.3"></script>
+<script src="assets/nav.js?v=1.9"></script>
 <script>
   if (TPB_AUTH.requireAuth()) {   /* new users are sent to the login screen */
     TPB_AUTH.decorate();

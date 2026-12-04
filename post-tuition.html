@@ -6,8 +6,8 @@
 <title>TutorPoint :: Post Tuition — Find a Teacher for Your Child</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=2.0">
-<link rel="stylesheet" href="assets/glass.css?v=1.0">
+<link rel="stylesheet" href="assets/style.css?v=2.4">
+<link rel="stylesheet" href="assets/glass.css?v=1.8">
 <link rel="stylesheet" href="assets/theme.css?v=2.0">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='13' font-size='13' fill='%233ddc84'>✚</text></svg>">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('tpb_theme')||'sci-fi';document.documentElement.dataset.lang=localStorage.getItem('tpb_lang')||'en';var __r=null;try{__r=sessionStorage.getItem('tpb_role');}catch(e){}document.documentElement.dataset.userrole=__r||'guardian';}catch(e){}</script>
@@ -18,7 +18,7 @@
 <!-- ================= HEADER ================= -->
 <header class="topbar">
   <a class="brand" href="index.html">
-    <span class="brand-mark"><i data-icon="cap"></i></span>
+    <span class="brand-mark logo-mark"><img class="brand-logo" src="assets/logo.png?v=1.0" alt="TutorPoint logo"></span>
     <span class="brand-name">TUTOR<b>POINT</b><small data-i18n="brand.sub">SMART TUTOR NETWORK</small></span>
   </a>
 
@@ -29,17 +29,16 @@
     <a href="approvals.html" data-guardian-only><i data-icon="badge"></i><span data-i18n="nav.approvals">APPROVALS</span><span class="navbadge" data-apprbadge></span></a>
     <a href="payments.html"><i data-icon="wallet"></i><span data-i18n="nav.pay">PAYMENTS</span><span class="navbadge" data-paybadge></span></a>
     <a href="chat.html"><i data-icon="chat"></i><span data-i18n="nav.messages">MESSAGES</span><span class="navbadge" data-msgbadge></span></a>
-    <a href="dashboard.html"><i data-icon="grid"></i><span data-i18n="nav.dashboard">DASHBOARD</span></a>
+    <a href="dashboard.html"><i data-icon="home"></i><span data-i18n="nav.dashboard">DASHBOARD</span></a>
     <a href="#"><i data-icon="power"></i><span data-i18n="nav.signOut">SIGN OUT</span></a>
   </nav>
 
 
-  <button class="menu-btn" data-menu aria-label="Menu"><i data-icon="menu"></i></button>
 </header>
 
 <!-- ================= MOBILE TAB BAR ================= -->
 <nav class="tabbar">
-  <a href="dashboard.html"><i data-icon="grid"></i><span data-i18n="tab.home">HOME</span></a>
+  <a href="dashboard.html"><i data-icon="home"></i><span data-i18n="tab.home">HOME</span></a>
   <a href="tutors.html" data-guardian-only><i data-icon="users"></i><span data-i18n="tab.tutors">TUTORS</span></a>
   <a href="tuitions.html" data-tutor-only><i data-icon="briefcase"></i><span data-i18n="tab.board">BOARD</span></a>
   <a href="payments.html"><i data-icon="wallet"></i><span data-i18n="tab.pay">PAY</span></a>
@@ -58,71 +57,198 @@
       </div>
 
       <div class="lockbanner" id="verifyCallout" style="margin-bottom:14px"><i data-icon="badge"></i><span data-i18n="pt.verifyCallout">Teachers only see posts from VERIFIED guardians — upload your NID or birth certificate in Profile.</span></div>
+
+      <!-- section stepper -->
+      <div class="pt-steps" id="ptSteps">
+        <button data-go="s01">01</button><button data-go="s02">02</button><button data-go="s03">03</button>
+        <button data-go="s04">04</button><button data-go="s05">05</button><button data-go="s06">06</button>
+        <button data-go="s07">07</button><button data-go="s08">08</button><button data-go="s09">09</button>
+        <button data-go="s10">10</button><button data-go="s11">11</button><button data-go="s12">12</button>
+      </div>
+
+      <!-- SECTION 01 · GUARDIAN INFORMATION -->
+      <div class="pt-sec" id="s01"><span class="pt-sec-n">01</span><h3>GUARDIAN INFORMATION</h3></div>
       <div class="fld"><label data-i18n="pt.guardianName">GUARDIAN NAME *</label>
-        <input type="text" id="ptName" data-i18n-ph="pt.namePh" placeholder="e.g. Nasir Uddin"></div>
-
+        <input type="text" id="ptName" data-i18n-ph="pt.namePh" placeholder="e.g. Nasir Uddin">
+        <small class="pt-hint">from your account · identity locked</small></div>
       <div class="fld"><label data-i18n="pt.phone">PHONE (+880) *</label>
-        <input type="tel" id="ptPhone" placeholder="+8801XXXXXXXXX"></div>
+        <input type="tel" id="ptPhone" placeholder="+8801XXXXXXXXX">
+        <small class="pt-hint">prefilled from your profile · hidden from teachers until you approve them</small></div>
 
+      <!-- SECTION 02 · STUDENT INFORMATION -->
+      <div class="pt-sec" id="s02"><span class="pt-sec-n">02</span><h3>STUDENT INFORMATION</h3></div>
       <div class="row2">
-        <div class="fld"><label data-i18n="f.district">DISTRICT</label>
-          <select id="ptCity">
-            <option value="Dhaka" data-i18n-opt="Dhaka">Dhaka</option><option value="Chattogram" data-i18n-opt="Chattogram">Chattogram</option><option value="Sylhet" data-i18n-opt="Sylhet">Sylhet</option>
-            <option value="Khulna" data-i18n-opt="Khulna">Khulna</option><option value="Rajshahi" data-i18n-opt="Rajshahi">Rajshahi</option><option value="Online" data-i18n-opt="Online">Online</option>
-          </select></div>
-        <div class="fld"><label data-i18n="pt.upazila">UPAZILA</label>
-          <select id="ptUp"><option value="">—</option></select></div>
+        <div class="fld"><label>STUDENT NAME *</label>
+          <input type="text" id="ptStudent" placeholder="e.g. Rafi Hasan"></div>
+        <div class="fld"><label>STUDENT GENDER *</label>
+          <select id="ptSGender"><option value="">— select —</option><option value="Male">Male</option><option value="Female">Female</option></select></div>
       </div>
-      <div class="fld"><label data-i18n="pt.area">AREA</label>
-        <input type="text" id="ptArea" data-i18n-ph="pt.areaPh" placeholder="e.g. Dhanmondi 27"></div>
-
-      <div class="fld"><label data-i18n="f.classLevel">CLASS / LEVEL</label>
-        <select id="ptClass">
-          <option value="Class 1-5" data-i18n-opt="Class 1-5">Class 1-5</option><option value="Class 6-8" data-i18n-opt="Class 6-8">Class 6-8</option><option selected>SSC</option>
-          <option value="HSC" data-i18n-opt="HSC">HSC</option><option value="Admission" data-i18n-opt="Admission">Admission</option><option value="IELTS" data-i18n-opt="IELTS">IELTS</option><option value="University" data-i18n-opt="University">University</option>
-        </select></div>
-
-      <div class="fld"><label><span data-i18n="pt.subjects">SUBJECTS *</span> <b id="ptSubCount">0 selected</b></label>
-        <div class="subj-grid" id="ptSubjects">
-          <label class="checkline"><input type="checkbox" value="Mathematics"> <span data-i18n-sub="Mathematics">MATHEMATICS</span></label>
-          <label class="checkline"><input type="checkbox" value="Higher Math"> <span data-i18n-sub="Higher Math">HIGHER MATH</span></label>
-          <label class="checkline"><input type="checkbox" value="Physics"> <span data-i18n-sub="Physics">PHYSICS</span></label>
-          <label class="checkline"><input type="checkbox" value="Chemistry"> <span data-i18n-sub="Chemistry">CHEMISTRY</span></label>
-          <label class="checkline"><input type="checkbox" value="Biology"> <span data-i18n-sub="Biology">BIOLOGY</span></label>
-          <label class="checkline"><input type="checkbox" value="ICT"> <span data-i18n-sub="ICT">ICT</span></label>
-          <label class="checkline"><input type="checkbox" value="English"> <span data-i18n-sub="English">ENGLISH</span></label>
-          <label class="checkline"><input type="checkbox" value="Bangla"> <span data-i18n-sub="Bangla">BANGLA</span></label>
-          <label class="checkline"><input type="checkbox" value="General Science"> <span data-i18n-sub="General Science">GEN. SCIENCE</span></label>
-          <label class="checkline"><input type="checkbox" value="IELTS"> <span data-i18n-sub="IELTS">IELTS</span></label>
-        </div></div>
-
       <div class="row2">
-        <div class="fld"><label data-i18n="f.medium">MEDIUM</label>
-          <select id="ptMedium">
-            <option value="Bangla" data-i18n-opt="Bangla">Bangla</option><option value="English Version" data-i18n-opt="English Version">English Version</option><option value="English (Cambridge)" data-i18n-opt="English (Cambridge)">English (Cambridge)</option>
-          </select></div>
-        <div class="fld"><label data-i18n="f.type">TUITION TYPE</label>
-          <select id="ptType">
-            <option value="Home" data-i18n-opt="Home">Home</option><option value="Online" data-i18n-opt="Online">Online</option>
-          </select></div>
+        <div class="fld"><label>INSTITUTION TYPE *</label>
+          <select id="ptInstType"><option value="">— select —</option><option>School</option><option>College</option><option>University</option><option>Madrasah</option><option>Other</option></select></div>
+        <div class="fld"><label>INSTITUTION NAME *</label>
+          <input type="text" id="ptInst" placeholder="e.g. DRMC, Dhaka"></div>
       </div>
 
+      <!-- SECTION 03 · ACADEMIC INFORMATION -->
+      <div class="pt-sec" id="s03"><span class="pt-sec-n">03</span><h3>ACADEMIC INFORMATION</h3></div>
       <div class="row2">
-        <div class="fld"><label data-i18n="pt.daysWeek">DAYS / WEEK</label>
-          <select id="ptDays">
-            <option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option>
-          </select></div>
-        <div class="fld"><label data-i18n="pt.monthlyPay">MONTHLY PAY (৳) *</label>
-          <input type="number" id="ptPay" min="500" step="500" value="6000"></div>
+        <div class="fld"><label>CURRICULUM / EDUCATION SYSTEM *</label>
+          <select id="ptCur"><option value="">— select —</option></select></div>
+        <div class="fld"><label>STUDENT LEVEL *</label>
+          <select id="ptLevel"><option value="">— select —</option></select></div>
+      </div>
+      <div class="row2">
+        <div class="fld"><label>STUDENT CLASS / YEAR *</label>
+          <select id="ptClass"><option value="">— select —</option></select></div>
+        <div class="fld" id="ptClassCustomWrap" style="display:none"><label>CUSTOM CLASS / YEAR</label>
+          <input type="text" id="ptClassCustom" placeholder="e.g. Class 12 (re-examine)"></div>
+      </div>
+      <div id="ptUniWrap" style="display:none">
+        <div class="row2">
+          <div class="fld"><label>DEGREE / PROGRAM</label>
+            <select id="ptProgram"><option value="">— select —</option></select></div>
+          <div class="fld"><label>DEPARTMENT</label>
+            <select id="ptDept"><option value="">— select —</option></select></div>
+        </div>
+        <div class="fld"><label>YEAR / SEMESTER</label>
+          <input type="text" id="ptUniYear" placeholder="auto-filled from class · editable"></div>
+      </div>
+      <div class="fld"><label><span>SUBJECTS *</span> <b id="ptSubCount">0 selected</b></label>
+        <input type="text" id="ptSubSearch" placeholder="🔍 search subjects…" style="margin-bottom:8px">
+        <div class="subj-grid" id="ptSubjects"></div>
+        <div class="pt-inline" id="ptSubOtherWrap" style="display:none">
+          <input type="text" id="ptSubOther" placeholder="Other subject name…"><button class="mini-btn" id="ptSubOtherAdd">ADD</button></div>
       </div>
 
-      <div class="fld"><label data-i18n="pt.pref">TUTOR PREFERENCE</label>
-        <select id="ptPref">
-          <option value="Any" data-i18n-opt="Any">Any</option><option value="Female" data-i18n-opt="Female">Female</option><option value="Male" data-i18n-opt="Male">Male</option>
-        </select></div>
+      <!-- SECTION 04 · SUBJECT & TOPIC REQUIREMENTS -->
+      <div class="pt-sec" id="s04"><span class="pt-sec-n">04</span><h3>SUBJECT &amp; TOPIC REQUIREMENTS</h3>
+        <span class="pt-sec-note">per-subject requirement type + topics</span></div>
+      <div id="ptReqCards"><div class="empty" id="ptReqEmpty">select subjects above to configure their requirements</div></div>
 
-      <div class="btnrow" style="margin-top:14px">
-        <button class="btn primary wide" id="ptSubmit" data-i18n="pt.postBtn">✚ POST TUITION →</button>
+      <!-- SECTION 05 · LEARNING REQUIREMENTS -->
+      <div class="pt-sec" id="s05"><span class="pt-sec-n">05</span><h3>LEARNING REQUIREMENTS</h3>
+        <span class="pt-sec-note">optional</span></div>
+      <div class="row2">
+        <div class="fld"><label>CURRENT ACADEMIC PERFORMANCE</label>
+          <select id="ptPerf"><option value="">— optional —</option><option>Excellent</option><option>Good</option><option>Average</option><option>Needs Improvement</option></select></div>
+        <div class="fld"><label>LEARNING GOAL (OTHER)</label>
+          <input type="text" id="ptGoalOther" placeholder="custom goal…"></div>
+      </div>
+      <div class="fld"><label>LEARNING GOALS</label>
+        <div class="subj-grid" id="ptGoals"></div></div>
+
+      <!-- SECTION 06 · TEACHER REQUIREMENTS -->
+      <div class="pt-sec" id="s06"><span class="pt-sec-n">06</span><h3>TEACHER REQUIREMENTS</h3></div>
+      <div class="row2">
+        <div class="fld"><label>REQUIRED TEACHER GENDER</label>
+          <select id="ptTGender"><option value="Any">Any</option><option>Male</option><option>Female</option></select></div>
+        <div class="fld"><label>TEACHING EXPERIENCE</label>
+          <select id="ptTExp"><option value="">— any —</option></select></div>
+      </div>
+      <div class="fld"><label>PREFERRED QUALIFICATIONS</label>
+        <div class="subj-grid" id="ptTQuals"></div></div>
+
+      <!-- SECTION 07 · TUITION SCHEDULE -->
+      <div class="pt-sec" id="s07"><span class="pt-sec-n">07</span><h3>TUITION SCHEDULE</h3></div>
+      <div class="row2">
+        <div class="fld"><label>CLASSES PER WEEK *</label>
+          <select id="ptDays"><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option value="Custom">Custom…</option></select></div>
+        <div class="fld" id="ptDaysCustomWrap" style="display:none"><label>CUSTOM DAYS / WEEK</label>
+          <input type="text" id="ptDaysCustom" placeholder="e.g. 3 + revision"></div>
+      </div>
+      <div class="row2">
+        <div class="fld"><label>CLASS DURATION</label>
+          <select id="ptDur"><option value="1 Hour">1 Hour</option><option value="1.5 Hours" selected>1.5 Hours</option><option value="2 Hours">2 Hours</option><option value="Custom">Custom…</option></select></div>
+        <div class="fld" id="ptDurCustomWrap" style="display:none"><label>CUSTOM DURATION</label>
+          <input type="text" id="ptDurCustom" placeholder="e.g. 45 minutes"></div>
+      </div>
+      <div class="fld"><label>PREFERRED CLASS DAYS</label>
+        <div class="subj-grid" id="ptPrefDays"></div></div>
+      <div class="row2">
+        <div class="fld"><label>PREFERRED TIME</label>
+          <select id="ptTime"><option value="Morning">Morning</option><option value="Afternoon" selected>Afternoon</option><option value="Evening">Evening</option><option value="Custom">Custom Time…</option></select></div>
+        <div class="fld" id="ptTimeCustomWrap" style="display:none"><label>CUSTOM TIME RANGE</label>
+          <input type="text" id="ptTimeCustom" placeholder="e.g. 7:00 PM – 8:30 PM"></div>
+      </div>
+      <div class="row2">
+        <div class="fld"><label>PREFERRED STARTING DATE</label>
+          <select id="ptStart"><option value="Immediately" selected>Immediately</option><option>Within 7 Days</option><option>Within 15 Days</option><option>Within 30 Days</option><option value="Custom">Custom Date…</option></select></div>
+        <div class="fld" id="ptStartCustomWrap" style="display:none"><label>CUSTOM START DATE</label>
+          <input type="date" id="ptStartCustom"></div>
+      </div>
+
+      <!-- SECTION 08 · SALARY & PAYMENT -->
+      <div class="pt-sec" id="s08"><span class="pt-sec-n">08</span><h3>SALARY &amp; PAYMENT</h3></div>
+      <div class="row2">
+        <div class="fld"><label>PAYMENT TYPE *</label>
+          <select id="ptPayType"><option value="monthly" selected>Monthly Payment</option><option value="perclass">Per Class Payment</option></select></div>
+        <div class="fld"><label id="ptPayLabel">MONTHLY SALARY (৳) *</label>
+          <input type="number" id="ptPay" min="100" step="100" value="6000"></div>
+      </div>
+      <div class="pt-est" id="ptEst" style="display:none">
+        <i data-icon="info"></i><span>ESTIMATED MONTHLY COST ≈ <b id="ptEstVal">—</b> <small>(<span id="ptEstCalc">3</span> classes/week × 4.33 × salary/class) · estimate only, not a final payment commitment</small></span></div>
+
+      <!-- SECTION 09 · TUITION PREFERENCES -->
+      <div class="pt-sec" id="s09"><span class="pt-sec-n">09</span><h3>TUITION PREFERENCES</h3></div>
+      <div class="row2">
+        <div class="fld"><label>TUITION MODE *</label>
+          <select id="ptMode"><option value="offline" selected>Offline (Home Tuition)</option><option value="online">Online Tuition</option><option value="both">Both Online and Offline</option></select></div>
+        <div class="fld"><label>MEDIUM OF INSTRUCTION</label>
+          <select id="ptMedium"><option value="Bangla" data-i18n-opt="Bangla">Bangla</option><option value="English Version" data-i18n-opt="English Version">English Version</option><option value="English (Cambridge)" data-i18n-opt="English (Cambridge)">English (Cambridge)</option></select></div>
+      </div>
+      <div id="ptOnlineWrap" style="display:none">
+        <div class="fld"><label>PREFERRED ONLINE PLATFORM</label>
+          <div class="subj-grid" id="ptPlatforms"></div>
+          <div class="pt-inline" id="ptPlatOtherWrap" style="display:none">
+            <input type="text" id="ptPlatOther" placeholder="Other platform…"></div></div>
+        <div class="row2">
+          <div class="fld"><label>INTERNET AVAILABILITY</label>
+            <select id="ptInternet"><option value="">— optional —</option><option>Stable Broadband</option><option>Mobile Hotspot</option><option>Shared / Limited</option><option>Not Sure</option></select></div>
+        </div>
+      </div>
+
+      <!-- SECTION 10 · LOCATION & CONTACT PRIVACY -->
+      <div class="pt-sec" id="s10"><span class="pt-sec-n">10</span><h3>LOCATION &amp; CONTACT PRIVACY</h3></div>
+      <div class="lockbanner" style="margin-bottom:12px"><i data-icon="lock"></i><span>Your phone number and exact address stay hidden from teachers until you approve their application. General area, upazila and district remain visible on the board.</span></div>
+      <div id="ptLocWrap">
+        <div class="row2">
+          <div class="fld"><label>DIVISION</label>
+            <select id="ptDiv"><option value="">— select —</option></select></div>
+          <div class="fld"><label>DISTRICT *</label>
+            <select id="ptCity"><option value="Dhaka">Dhaka</option></select></div>
+        </div>
+        <div class="row2">
+          <div class="fld"><label data-i18n="pt.upazila">CITY / UPAZILA</label>
+            <select id="ptUp"><option value="">—</option></select></div>
+          <div class="fld"><label data-i18n="pt.area">AREA / LOCALITY *</label>
+            <input type="text" id="ptArea" data-i18n-ph="pt.areaPh" placeholder="e.g. Dhanmondi 27"></div>
+        </div>
+        <div class="row2 row3">
+          <div class="fld"><label>HOUSE NO.</label>
+            <input type="text" id="ptHouse" placeholder="e.g. House 12"></div>
+          <div class="fld"><label>ROAD NO.</label>
+            <input type="text" id="ptRoad" placeholder="e.g. Road 5"></div>
+          <div class="fld"><label>BLOCK / BUILDING</label>
+            <input type="text" id="ptBlock" placeholder="optional"></div>
+        </div>
+        <div class="fld"><label>FULL ADDRESS (PRIVATE)</label>
+          <textarea id="ptFull" rows="2" placeholder="only revealed to teachers you approve"></textarea></div>
+      </div>
+      <div class="lockbanner" id="ptOnlineLocNote" style="display:none"><i data-icon="globe"></i><span>Online-only tuition — physical home address is not required. Only district stays visible for matching.</span></div>
+
+      <!-- SECTION 11 · ADDITIONAL INSTRUCTIONS -->
+      <div class="pt-sec" id="s11"><span class="pt-sec-n">11</span><h3>ADDITIONAL INSTRUCTIONS</h3>
+        <span class="pt-sec-note">optional</span></div>
+      <div class="fld"><label>ADDITIONAL INSTRUCTIONS / SPECIAL REQUIREMENTS</label>
+        <textarea id="ptExtra" rows="3" maxlength="500" placeholder="e.g. Experienced teacher preferred · teacher should be punctual · special learning needs…"></textarea>
+        <small class="pt-hint" id="ptExtraCount">0 / 500 characters</small></div>
+
+      <!-- SECTION 12 · PREVIEW & PUBLISH -->
+      <div class="pt-sec" id="s12"><span class="pt-sec-n">12</span><h3>PREVIEW &amp; PUBLISH</h3></div>
+      <div class="btnrow" style="margin-top:4px">
+        <button class="btn primary" id="ptPreview"><i data-icon="eye"></i><span>REVIEW &amp; PREVIEW →</span></button>
+        <button class="btn" id="ptDraftBtn"><i data-icon="file"></i><span>SAVE AS DRAFT</span></button>
       </div>
       <p class="auth-note" style="text-align:left"><span data-i18n="pt.freeNote">Posting is free. Verified tutors apply from the FIND TUITIONS board — you approve, then chat and hire.</span></p>
     </div>
@@ -155,13 +281,14 @@
   <span class="conn" data-i18n="ui.live">● LIVE</span>
 </footer>
 
-<script src="assets/common.js?v=2.0"></script>
-<script src="assets/auth.js?v=1.2"></script>
-<script src="assets/store.js?v=1.5"></script>
+<script src="assets/common.js?v=2.8"></script>
+<script src="assets/auth.js?v=1.5"></script>
+<script src="assets/store.js?v=1.7"></script>
 <script src="assets/locations.js?v=1.0"></script>
-<script src="assets/i18n.js?v=1.5"></script>
-<script src="assets/post-tuition.js?v=2.1"></script>
-<script src="assets/nav.js?v=1.3"></script>
+<script src="assets/post-form-data.js?v=1.0"></script>
+<script src="assets/i18n.js?v=2.0"></script>
+<script src="assets/post-tuition.js?v=3.0"></script>
+<script src="assets/nav.js?v=1.9"></script>
 <script>
   if (TPB_AUTH.requireAuth()) {   /* new users are sent to the login screen */
     TPB_AUTH.decorate();

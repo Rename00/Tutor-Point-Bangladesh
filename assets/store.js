@@ -95,6 +95,35 @@ const TPB_STORE = {
   /* ---------- posts (guardian side) ---------- */
   posts() { return this.read(this.POSTS, []); },
   addPost(p) { p = { status: 'open', ...p }; const a = this.posts(); a.unshift(p); this.write(this.POSTS, a); return p; },
+  updatePost(id, patch) {
+    const a = this.posts();
+    const i = a.findIndex(x => x.id === id);
+    if (i < 0) return null;
+    a[i] = { ...a[i], ...patch, id };
+    this.write(this.POSTS, a);
+    return a[i];
+  },
+  removePost(id) { this.write(this.POSTS, this.posts().filter(x => x.id !== id)); },
+
+  /* ---------- CONTACT PRIVACY (v3 form) ----------
+     Exact address + phone are stored on the post but NEVER rendered
+     publicly. Backend note: with a real API these fields must live
+     behind an authorized endpoint — the public listing response must
+     omit phonePrivate / location.house / location.road / location.block
+     / location.full entirely, and reveal them only for the approving
+     guardian, the APPROVED tutor of that post, or an admin. */
+  approvedAppsForPost(postId) { return this.apps().filter(x => x.postId === postId && x.status === 'APPROVED'); },
+  canViewContact(post) {
+    if (!post) return false;
+    if (this.isMe(post.guardian)) return true;                 /* the guardian themself */
+    return this.apps().some(x => x.postId === post.id && x.status === 'APPROVED' && this.isMe(x.tutor));
+  },
+  contactFor(post) {
+    if (!this.canViewContact(post)) return null;
+    const loc = post.location || {};
+    const addr = [loc.house, loc.road, loc.block, loc.area, loc.city, loc.district].filter(Boolean).join(', ');
+    return { phone: post.phonePrivate || '', address: addr || loc.full || '' };
+  },
 
   /* ---------- applications (tutor applies → guardian approves) ---------- */
   apps() { return this.read(this.APPS, []); },
@@ -227,11 +256,11 @@ const TPB_STORE = {
     const u = String(me || (typeof TPB_AUTH !== 'undefined' ? TPB_AUTH.name() : '')).toUpperCase();
     return this.read(this.SAVED, []).filter(s => String(s.user).toUpperCase() === u);
   },
-  isSaved(postId) { return this.savedBy().some(s => s.postId === postId); },
+  isSaved(postId) { return this.savedBy().some(s => String(s.postId) === String(postId)); },
   toggleSaved(postId) {
     const me = typeof TPB_AUTH !== 'undefined' ? TPB_AUTH.name() : '';
     const arr = this.read(this.SAVED, []);
-    const i = arr.findIndex(s => String(s.user).toUpperCase() === String(me).toUpperCase() && s.postId === postId);
+    const i = arr.findIndex(s => String(s.user).toUpperCase() === String(me).toUpperCase() && String(s.postId) === String(postId));
     if (i >= 0) arr.splice(i, 1); else arr.unshift({ user: me, postId, at: Date.now() });
     this.write(this.SAVED, arr);
     return i < 0;
@@ -444,9 +473,10 @@ Object.assign(TPB_STORE, {
   chatKey(id) { return 'cls-chat-' + id; },
   clsChat(id) { return this.msgs(this.chatKey(id)); },
 
-  /* ---------- tuition board: teachers see VERIFIED guardians only ---------- */
+  /* ---------- tuition board: teachers see VERIFIED guardians only ----------
+     drafts (status 'draft') and closed posts never appear publicly */
   visiblePosts() {
-    return this.posts().filter(p => p.status !== 'closed' && (this.isVerified(p.guardian) || !!p.verified));
+    return this.posts().filter(p => p.status === 'open' && (this.isVerified(p.guardian) || !!p.verified));
   },
 
   /* hired matches: tutor↔guardian applications + tutor↔student approved classes */

@@ -142,13 +142,20 @@ TPB_THEME.set(TPB_THEME.get());
     bar.style.cssText = 'position:fixed;top:12px;right:14px;z-index:150;';
     document.body.appendChild(bar);
   } else {
-    /* v3.6: topbar right cluster = notifications bell + profile chip (beside logo & title).
-       theme / language moved OUT of the navbar into the PROFILE preferences panel */
+    /* v4.6: topbar right cluster = THREE independent dropdown toggles:
+       🔔 notifications (unread count + mark-as-read feed) ·
+       🔖 bookmarks (saved tutors / saved students·posts) ·
+       👤 profile menu (MY PROFILE · MY TUITIONS · PAYMENTS · SIGN OUT —
+       the account links moved here from the old bookmarks panel) */
     const tr = document.createElement('div');
     tr.className = 'top-right';
     tr.innerHTML =
-      '<a class="bell-btn" href="notifications.html" title="NOTIFICATIONS" data-i18n-title="nav.notifs">' +
-      '<i data-icon="bell"></i><span class="navbadge" data-notifbadge></span></a>';
+      '<button class="bell-btn" data-nftoggle aria-haspopup="true" aria-expanded="false" aria-controls="nfMenu" aria-label="NOTIFICATIONS" title="NOTIFICATIONS" data-i18n-title="nav.notifs">' +
+      '<i data-icon="bell"></i><span class="navbadge" data-notifbadge></span></button>' +
+      '<button class="bell-btn bm-btn" data-bmtoggle aria-haspopup="true" aria-expanded="false" aria-controls="bmMenu" aria-label="BOOKMARKS" title="BOOKMARKS" data-i18n-title="nav.bookmarks">' +
+      '<i data-icon="bookmark"></i></button>' +
+      '<button class="bell-btn pf-btn" data-pftoggle aria-haspopup="true" aria-expanded="false" aria-controls="pfMenu" aria-label="MY PROFILE" title="MY PROFILE" data-i18n-title="pf.myProfileChip">' +
+      '<span class="me-av">•</span></button>';
     /* share the FIRST row with the logo & title (nav links wrap below) */
     const brand = topbar.querySelector('.brand');
     if (brand) brand.insertAdjacentElement('afterend', tr); else topbar.appendChild(tr);
@@ -179,22 +186,207 @@ TPB_THEME.set(TPB_THEME.get());
     if (b && typeof TPB_I18N !== 'undefined') TPB_I18N.setLang(b.dataset.lang);
   });
 
-  /* profile chip into the top-right cluster (deferred: auth.js/store.js load after common.js) */
-  setTimeout(() => {
+  /* THREE INDEPENDENT DROPDOWNS (notifications · bookmarks · profile).
+     Poll until auth.js is up (timers can fire during parser yields), then
+     build each panel exactly once. Panels re-render on every open — the
+     store can change any time. One open at a time; outside click and
+     Escape close; navigation uses plain app links (this site is a vanilla
+     multi-page app, so links play the router role). */
+  let menuTries = 0;
+  (function injectMenus() {
+    try {
     if (!topbar) return;
     const host = topbar.querySelector('.top-right');
-    if (!host || host.querySelector('.me-chip')) return;
-    if (typeof TPB_AUTH === 'undefined' || !TPB_AUTH.isAuthed()) return;
-    const p = (typeof TPB_STORE !== 'undefined') ? TPB_STORE.profile(TPB_AUTH.name()) : {};
-    const chip = document.createElement('a');
-    chip.className = 'me-chip';
-    chip.href = 'profile.html';
-    chip.title = 'MY PROFILE';
-    chip.innerHTML =
-      '<span class="me-av">' + (p.photo ? `<img src="${p.photo}" alt="">` : (TPB_AUTH.name() || '?').charAt(0)) + '</span>' +
-      '<span class="me-nm">' + TPB_AUTH.name() + '</span>';
-    host.appendChild(chip);
-  }, 0);
+    if (!host || host.querySelector('.nf-menu')) return;
+    const nfBtn = host.querySelector('[data-nftoggle]');
+    const bmBtn = host.querySelector('[data-bmtoggle]');
+    const pfBtn = host.querySelector('[data-pftoggle]');
+    if (!nfBtn || !bmBtn || !pfBtn) return;
+    if (typeof TPB_AUTH === 'undefined' || !TPB_AUTH.isAuthed()) {
+      if (++menuTries > 60) return;   /* ~3s then give up (login page / signed out) */
+      return setTimeout(injectMenus, 50);
+    }
+    const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => (
+      { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const T9 = (key, vars) => (typeof TPB_I18N !== 'undefined' && TPB_I18N.t) ? TPB_I18N.t(key, vars) : key;
+
+    /* avatar in the profile toggle (photo when uploaded, else initial) */
+    (function setAv() {
+      const p = (typeof TPB_STORE !== 'undefined') ? TPB_STORE.profile(TPB_AUTH.name()) : {};
+      const nm = TPB_AUTH.name() || '?';
+      pfBtn.querySelector('.me-av').innerHTML =
+        p.photo ? `<img src="${p.photo}" alt="">` : esc(nm.charAt(0));
+    })();
+
+    /* ---- panels ---- */
+    const nfPanel = document.createElement('div');
+    nfPanel.className = 'me-menu nf-menu'; nfPanel.id = 'nfMenu'; nfPanel.setAttribute('role', 'menu');
+    nfPanel.innerHTML = '<div class="bm-head"><i data-icon="bell"></i><span data-i18n="nav.notifs">NOTIFICATIONS</span>' +
+      '<span class="nf-count" data-nfcount>0</span>' +
+      '<button class="mini-btn nf-markall" data-nfmarkall data-i18n="nn.markAll">MARK ALL READ</button></div>' +
+      '<div class="nf-list"></div>' +
+      '<a class="nf-foot" href="notifications.html"><i data-icon="arrow"></i><span data-i18n="nn.viewAll">VIEW ALL</span></a>';
+
+    const bmPanel = document.createElement('div');
+    bmPanel.className = 'me-menu bm-menu'; bmPanel.id = 'bmMenu'; bmPanel.setAttribute('role', 'menu');
+    bmPanel.innerHTML = '<div class="bm-head"><i data-icon="bookmark"></i><span data-i18n="nav.bookmarks">BOOKMARKS</span></div>' +
+      '<div class="bm-list"></div><div class="bm-hint" data-bmhint></div>';
+
+    const pfPanel = document.createElement('div');
+    pfPanel.className = 'me-menu pf-menu'; pfPanel.id = 'pfMenu'; pfPanel.setAttribute('role', 'menu');
+    pfPanel.innerHTML = '<div class="me-menu-head"><span class="me-av lg"></span><span><b class="mm-nm"></b><small class="mm-role"></small></span></div>' +
+      '<a href="profile.html"><i data-icon="user"></i><span data-i18n="pf.myProfileChip">MY PROFILE</span></a>' +
+      '<a href="my-tuitions.html"><i data-icon="briefcase"></i><span data-i18n="nav.myTuitions">MY TUITIONS</span></a>' +
+      '<a href="payments.html"><i data-icon="wallet"></i><span data-i18n="nav.pay">PAYMENTS</span></a>' +
+      '<a href="#" data-signout><i data-icon="power"></i><span data-i18n="nav.signOut">SIGN OUT</span></a>';
+    host.append(nfPanel, bmPanel, pfPanel);
+    if (typeof TPB_UI !== 'undefined') TPB_UI.refreshIcons(host);
+
+    /* ---- renderers (re-run on every open) ---- */
+    function nfTimeAgo(ts) {
+      const d = Date.now() - (ts || 0);
+      if (d < 6e4) return 'just now';
+      if (d < 36e5) return Math.round(d / 6e4) + 'm ago';
+      if (d < 864e5) return Math.round(d / 36e5) + 'h ago';
+      return Math.round(d / 864e5) + 'd ago';
+    }
+    const KIND_ICON = { ok: 'check', info: 'info', warn: 'alert' };
+
+    function renderNf() {
+      let items = [], unread = 0;
+      try { items = TPB_STORE.notifsFor(); } catch (e) {}
+      unread = items.filter(n => !n.read).length;
+      nfPanel.querySelector('[data-nfcount]').textContent = unread;
+      const cnt = nfPanel.querySelector('.nf-markall');
+      cnt.style.display = unread ? '' : 'none';
+      nfPanel.querySelector('.nf-list').innerHTML = items.length ? items.map(n => `
+        <div class="nf-item ${n.kind}${n.read ? '' : ' unread'}" data-nid="${n.id}" data-href="${esc(n.href || '#')}" role="menuitem" tabindex="0">
+          <i data-icon="${KIND_ICON[n.kind] || 'info'}"></i>
+          <span class="nf-main"><span class="nf-txt">${T9(n.tk, n.p || {})}</span>
+          <span class="nf-time">${nfTimeAgo(n.at)}${n.read ? '' : ' · UNREAD'}</span></span>
+          ${n.read ? '' : '<span class="nf-dot"></span>'}
+        </div>`).join('') : `<div class="bm-empty" data-i18n="nn.empty">${T9('nn.empty')}</div>`;
+    }
+
+    function renderBm() {
+      const list = bmPanel.querySelector('.bm-list');
+      const hint = bmPanel.querySelector('[data-bmhint]');
+      let html = '', tutor = false, post = false;
+      try {
+        const isTutor = TPB_AUTH.isTutor();
+        if (!isTutor) {
+          const sts = (TPB_STORE.savedTutors ? TPB_STORE.savedTutors() : []);
+          tutor = sts.length > 0;
+          if (tutor) {
+            html += '<div class="bm-sec" data-i18n="bm.savedTutors">SAVED TUTORS</div>';
+            sts.slice(0, 8).forEach((s) => {
+              const d = (TPB_STORE.dirFor && TPB_STORE.dirFor(s.tutor)) || {};
+              const sub = (d.subjects || []).slice(0, 2).join(', ') || d.district || '';
+              html += '<a class="bm-item" data-nav="tutors.html?tutor=' + encodeURIComponent(s.tutor) + '" role="menuitem">' +
+                '<span class="me-av">' + esc(String(s.tutor).charAt(0)) + '</span>' +
+                '<span class="bm-item-main"><b>' + esc(s.tutor) + '</b><small>' + esc(sub) + '</small></span>' +
+                '<button class="bm-x" data-bmx="tutor" data-name="' + esc(s.tutor) + '" title="remove bookmark" aria-label="remove bookmark">✕</button></a>';
+            });
+          }
+        } else {
+          const sps = (TPB_STORE.savedBy ? TPB_STORE.savedBy() : []);
+          post = sps.length > 0;
+          if (post) {
+            html += '<div class="bm-sec" data-i18n="bm.savedStudents">SAVED STUDENTS · POSTS</div>';
+            sps.slice(0, 8).forEach((s) => {
+              const p = (TPB_STORE.posts ? TPB_STORE.posts() : []).find((x) => x.id === s.postId) || {};
+              const where = [p.area, p.up, p.city].filter(Boolean).join(', ');
+              html += '<a class="bm-item" data-nav="tuitions.html?post=' + encodeURIComponent(s.postId) + '" role="menuitem">' +
+                '<span class="me-av"><i data-icon="briefcase"></i></span>' +
+                '<span class="bm-item-main"><b>' + esc(p.title || 'TUITION POST') + '</b><small>' + esc(where) + '</small></span>' +
+                '<button class="bm-x" data-bmx="post" data-id="' + esc(s.postId) + '" title="remove bookmark" aria-label="remove bookmark">✕</button></a>';
+            });
+          }
+        }
+        if (!html) html = '<div class="bm-empty" data-i18n="bm.empty">' + T9('bm.empty') + '</div>';
+        hint.textContent = isTutor ? T9('bm.hintPost') : T9('bm.hintTutor');
+      } catch (e2) { html = '<div class="bm-empty">NO BOOKMARKS YET</div>'; }
+      list.innerHTML = html;
+      if (typeof TPB_UI !== 'undefined') TPB_UI.refreshIcons(list);
+    }
+
+    function renderPf() {
+      const role = TPB_AUTH.isTutor() ? 'TEACHER' : (TPB_AUTH.isStudent ? (TPB_AUTH.isStudent() ? 'STUDENT' : 'GUARDIAN') : 'GUARDIAN');
+      pfPanel.querySelector('.mm-nm').textContent = TPB_AUTH.name() || '—';
+      pfPanel.querySelector('.mm-role').textContent = role;
+      const p = (typeof TPB_STORE !== 'undefined') ? TPB_STORE.profile(TPB_AUTH.name()) : {};
+      const nm = TPB_AUTH.name() || '?';
+      pfPanel.querySelector('.me-menu-head .me-av').innerHTML =
+        p.photo ? `<img src="${p.photo}" alt="">` : esc(nm.charAt(0));
+    }
+
+    /* ---- shared dropdown manager: one open at a time ---- */
+    const menus = [
+      { btn: nfBtn, panel: nfPanel, render: renderNf },
+      { btn: bmBtn, panel: bmPanel, render: renderBm },
+      { btn: pfBtn, panel: pfPanel, render: renderPf },
+    ];
+    function closeAll(except) {
+      menus.forEach(m => {
+        if (m.panel !== except) { m.panel.classList.remove('open'); m.btn.setAttribute('aria-expanded', 'false'); }
+      });
+    }
+    menus.forEach(m => {
+      m.btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const willOpen = !m.panel.classList.contains('open');
+        closeAll(m.panel);
+        if (willOpen) { m.render(); m.panel.classList.add('open'); }
+        m.btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+        if (typeof TPB_UI !== 'undefined') TPB_UI.refreshIcons(m.panel);
+      });
+    });
+    document.addEventListener('click', (e) => {
+      if (!host.contains(e.target)) closeAll(null);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { closeAll(null); }
+      if (e.key === 'Enter' && e.target && e.target.classList && e.target.classList.contains('nf-item')) e.target.click();
+    });
+    /* realtime: refresh any open panel + the avatar when the store changes */
+    if (typeof TPB_STORE !== 'undefined' && TPB_STORE.onChange) {
+      TPB_STORE.onChange(() => {
+        menus.forEach(m => { if (m.panel.classList.contains('open')) m.render(); });
+      });
+    }
+
+    /* ---- panel actions (delegated — panels re-render freely) ---- */
+    nfPanel.addEventListener('click', (e) => {
+      const mk = e.target.closest('[data-nfmarkall]');
+      if (mk) { TPB_STORE.markAllNotifsRead(); renderNf(); if (typeof TPB_AUTH !== 'undefined') TPB_AUTH.decorate(); return; }
+      const item = e.target.closest('[data-nid]');
+      if (item) {
+        TPB_STORE.markNotifRead(item.dataset.nid);
+        if (typeof TPB_AUTH !== 'undefined') TPB_AUTH.decorate();
+        const href = item.dataset.href;
+        if (href && href !== '#') location.href = href; else renderNf();
+      }
+    });
+    bmPanel.addEventListener('click', (e) => {
+      const x = e.target.closest('[data-bmx]');
+      if (x) {
+        e.preventDefault(); e.stopPropagation();
+        if (x.dataset.bmx === 'tutor') TPB_STORE.toggleSavedTutor(x.dataset.name);
+        else TPB_STORE.toggleSaved(x.dataset.id);
+        toast('Bookmark removed.', 'info', 2600);
+        renderBm();
+        return;
+      }
+      const nav = e.target.closest('[data-nav]');
+      if (nav && !e.target.closest('[data-bmx]')) location.href = nav.dataset.nav;
+    });
+    pfPanel.addEventListener('click', (e) => {
+      const so = e.target.closest('[data-signout]');
+      if (so) { e.preventDefault(); TPB_AUTH.signOut(); }
+    });
+    if (typeof TPB_UI !== 'undefined') TPB_UI.refreshIcons(host);
+    } catch (e) { if (window.console) console.warn('dropdowns inject:', e); }
+  })();
 })();
 
 /* ============================================================
@@ -208,6 +400,7 @@ const TPB_UI = (() => {
   const P = {
     cap: '<path d="M2.5 9.5L12 4.5l9.5 5-9.5 5-9.5-5z"/><path d="M6 11.5v4.2c0 1.4 2.7 2.8 6 2.8s6-1.4 6-2.8v-4.2"/><path d="M21.5 9.5v5.5"/>',
     menu: '<path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/>',
+    apps: '<circle cx="5" cy="5" r="1.9"/><circle cx="12" cy="5" r="1.9"/><circle cx="19" cy="5" r="1.9"/><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/><circle cx="5" cy="19" r="1.9"/><circle cx="12" cy="19" r="1.9"/><circle cx="19" cy="19" r="1.9"/>',
     x: '<path d="M6 6l12 12"/><path d="M18 6L6 18"/>',
     grid: '<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>',
     search: '<circle cx="11" cy="11" r="6.5"/><path d="M20.5 20.5l-4.7-4.7"/>',
@@ -244,6 +437,8 @@ const TPB_UI = (() => {
     sparkle: '<path d="M12 3.5l1.7 4.4 4.4 1.7-4.4 1.7L12 15.7l-1.7-4.4-4.4-1.7 4.4-1.7z"/><path d="M18.5 15.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z"/>',
     arrow: '<path d="M4.5 12h15"/><path d="M13 5.5l6.5 6.5-6.5 6.5"/>',
     bell: '<path d="M17.5 9.5a5.5 5.5 0 10-11 0c0 5.5-2.3 6.8-2.3 6.8h15.6s-2.3-1.3-2.3-6.8"/><path d="M10.2 19.5a2.2 2.2 0 003.6 0"/>',
+    bookmark: '<path d="M7 3.5h10a1.5 1.5 0 011.5 1.5v15.5L12 16.2l-6.5 4.3V5A1.5 1.5 0 017 3.5z"/>',
+    chev: '<path d="M6.5 9.5l5.5 5.5 5.5-5.5"/>',
     info: '<circle cx="12" cy="12" r="9"/><path d="M12 8.2h.01"/><path d="M12 11.5v5"/>',
     alert: '<path d="M10.4 4.2L2.6 17.6a1.9 1.9 0 001.6 2.9h15.6a1.9 1.9 0 001.6-2.9L13.6 4.2a1.9 1.9 0 00-3.2 0z"/><path d="M12 9.5v4"/><path d="M12 17h.01"/>',
     check: '<path d="M4.5 12.5l5 5 10-11"/>',
@@ -294,12 +489,17 @@ const TPB_UI = (() => {
   return { refreshIcons };
 })();
 
-/* mobile menu (topnav becomes a glass dropdown under the header) */
+/* bottom-bar MENU tab (data-menu) — the topnav becomes a glass dropdown under
+   the header listing every working navigation; closes on outside tap / Esc */
 document.addEventListener('click', (e) => {
   const mb = e.target.closest('[data-menu]');
   if (mb) document.body.classList.toggle('nav-open');
+  else if (!e.target.closest('.topnav')) document.body.classList.remove('nav-open');
   const link = e.target.closest('.topnav a, .tabbar a');
   if (link) document.body.classList.remove('nav-open');
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') document.body.classList.remove('nav-open');
 });
 
 /* aurora orbs: soft animated glass background behind every page */
