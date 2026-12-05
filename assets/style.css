@@ -101,6 +101,10 @@ code, .mono { font-family: var(--font-m); }
 }
 .topnav a .ic { width: 16px; height: 16px; opacity: .85; }
 .topnav a:hover { color: var(--text); background: var(--glass-2); transform: translateY(-1px); }
+/* ACCOUNT group (Settings + Support) from nav.js — desktop chip bar stays clean;
+   the group only shows inside the bottom-bar MENU dropdown (media ≤980px) */
+.topnav .mn-x { display: none; }
+.topnav .mn-divider { display: none; }
 .topnav a.on {
   color: #fff; background: var(--grad); box-shadow: 0 6px 20px rgba(99, 102, 241, .4);
 }
@@ -490,6 +494,10 @@ body { padding-bottom: 34px; }
   }
   body.nav-open .topnav { transform: none; opacity: 1; visibility: visible; pointer-events: auto; }
   .topnav a { padding: 12px 15px; font-size: 13px; border-radius: 13px; }
+  /* ACCOUNT group inside the open MENU dropdown */
+  body.nav-open .topnav a.mn-x { display: flex; align-items: center; gap: 10px; }
+  body.nav-open .topnav .mn-divider { display: block; font: 700 10px/1 'Outfit', var(--font-d, sans-serif); letter-spacing: 1.6px;
+    color: var(--dim); padding: 10px 15px 2px; border-top: 1px solid var(--line); margin-top: 6px; }
   .me-chip { margin: 6px 0 0; justify-content: center; }
 
   /* bottom tab bar */
@@ -569,3 +577,47 @@ html[data-userrole="guardian"] [data-ts-only] { display: none !important; }
 .up-pend .up-mid { flex: 1; min-width: 120px; }
 .up-pend .up-name { font: 700 12px/1.4 var(--disp); word-break: break-word; color: var(--text); }
 .up-pend .up-meta { color: var(--dim); font-size: 10.5px; margin-top: 1px; }
+
+/* ============================================================
+   v2.5 · SETTINGS + SUPPORT pages & shared bits
+   ============================================================ */
+/* two-column form grid used by settings.html (collapses on phones) */
+.acct-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+@media (max-width: 640px) { .acct-grid { grid-template-columns: 1fr; } }
+
+/* password strength meter (settings.html) */
+.pw-meter { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+.pw-meter .pw-track { display: block; height: 5px; width: 100%; max-width: 180px; border-radius: 99px;
+  background: var(--glass-2); overflow: hidden; }
+.pw-meter .pw-track i { display: block; height: 100%; width: 0; border-radius: 99px;
+  background: var(--green, #34d399); transition: width .25s ease, background .25s ease; }
+.pw-meter em { font: 600 10px/1 var(--font-b); color: var(--dim); font-style: normal; letter-spacing: .5px; }
+
+/* demo-mail inbox card (settings confirm modal) */
+.dm-card { border: 1px dashed var(--line); border-radius: 14px; padding: 12px 14px; margin: 4px 0 14px;
+  background: rgba(103, 232, 249, .05); }
+.dm-head { font: 700 10px/1.4 var(--disp); letter-spacing: 1.2px; color: var(--p2, #22d3ee); margin-bottom: 8px; }
+.dm-row { display: flex; gap: 8px; font: 500 11.5px/1.7 var(--font-b); color: var(--dim); }
+.dm-row b { flex: none; width: 58px; color: var(--text); font-weight: 700; }
+.dm-row span { word-break: break-all; }
+.dm-code { font: 800 26px/1 var(--mono); letter-spacing: 10px; color: var(--text); margin: 10px 0 6px; }
+.dm-sub { font: 400 10.5px/1.5 var(--font-b); color: var(--dim); }
+
+/* support tickets (support.html user side) */
+.sp-ticket { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-bottom: 10px;
+  background: var(--glass-2); }
+.sp-t-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.sp-t-subj { font: 700 13px/1.4 var(--disp); color: var(--text); word-break: break-word; }
+.sp-t-when { margin-left: auto; color: var(--dim); font: 500 10.5px/1 var(--mono); white-space: nowrap; }
+.sp-t-msg { white-space: pre-wrap; color: var(--text); font: 500 12px/1.6 var(--font-b); margin: 8px 0 0; word-break: break-word; }
+.sp-t-reply { border-left: 3px solid var(--green, #34d399); background: rgba(52, 211, 153, .07);
+  border-radius: 0 12px 12px 0; padding: 9px 12px; margin-top: 10px; }
+.sp-t-reply b { font: 700 11px/1 var(--disp); letter-spacing: .8px; color: var(--green, #34d399); }
+.sp-t-reply p { white-space: pre-wrap; color: var(--text); font: 500 12px/1.6 var(--font-b); margin: 6px 0 2px; word-break: break-word; }
+
+/* quick answers (support.html FAQ) */
+details.faq { border: 1px solid var(--line); border-radius: 13px; padding: 11px 14px; margin-bottom: 8px;
+  background: var(--glass-2); }
+details.faq summary { cursor: pointer; font: 700 12px/1.5 var(--disp); color: var(--text); letter-spacing: .3px; }
+details.faq[open] summary { color: var(--p2, #22d3ee); }
+details.faq p { margin: 8px 0 0; }

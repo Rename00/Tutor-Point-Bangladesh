@@ -53,6 +53,11 @@ function setHead(kind) {
 }
 
 /* ---------------- GUARDIAN view (teacher applications) ---------------- */
+/* the post's DISPLAY name (typed by the guardian) — falls back to account name */
+function guardianNameOf(a) {
+  const p = TPB_STORE.posts().find(x => String(x.id) === String(a.postId));
+  return (p && p.guardianName) || a.guardian;
+}
 function appRowHtml(a) {
   const mine = TPB_STORE.isMe(a.guardian);
   return `
@@ -61,7 +66,7 @@ function appRowHtml(a) {
     <div class="arow-mid">
       <div class="arow-name">${esc(a.tutor)}${TPB_STORE.isVerified(a.tutor) ? ` <span class="vbadge"><i data-icon="badge"></i>${T('ui.verified')}</span>` : ''}
         <span class="lvl lvl-pending">${T('ap.lvlPending')}</span></div>
-      <div class="arow-sub">${T('ap.appliedFor', { a: esc(a.postTitle) })}${mine ? ` · <span class="you">${T('ap.yourPost')}</span>` : ' · ' + T('ap.postedBy', { a: esc(a.guardian) })}
+      <div class="arow-sub">${T('ap.appliedFor', { a: esc(a.postTitle) })}${mine ? ` · <span class="you">${T('ap.yourPost')}</span>` : ' · ' + T('ap.postedBy', { a: esc(guardianNameOf(a)) })}
         · ${T('ap.expects', { a: tk(a.exp || 0), b: daysName(a.days || '3 days'), c: timeAgo(a.created) })}</div>
     </div>
     <div class="arow-acts">
@@ -80,7 +85,7 @@ function decidedRowHtml(a) {
     <div class="arow-mid">
       <div class="arow-name">${esc(a.tutor)}${TPB_STORE.isVerified(a.tutor) ? ` <span class="vbadge"><i data-icon="badge"></i>${T('ui.verified')}</span>` : ''}
         <span class="lvl ${ok ? 'lvl-confirmed' : 'lvl-rejected'}">${ok ? T('ap.lvlApproved') : T('ap.lvlRejected')}</span></div>
-      <div class="arow-sub"><b>${esc(a.postTitle)}</b>${mine ? ` · ${T('ap.yourPost')}` : ' · ' + T('ap.postedBy', { a: esc(a.guardian) })} · ${T('ap.decidedSub', { a: '', b: timeAgo(a.created) })}</div>
+      <div class="arow-sub"><b>${esc(a.postTitle)}</b>${mine ? ` · ${T('ap.yourPost')}` : ' · ' + T('ap.postedBy', { a: esc(guardianNameOf(a)) })} · ${T('ap.decidedSub', { a: '', b: timeAgo(a.created) })}</div>
     </div>
     <div class="arow-acts">
       ${ok ? `<button class="mini-btn" data-chat="${th ? th.id : ''}">${T('ap.openChat')}</button>` : ''}

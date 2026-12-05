@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TutorPoint :: Admin · Users</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css?v=2.5">
+<link rel="stylesheet" href="../assets/glass.css?v=1.9">
+<link rel="stylesheet" href="../assets/theme.css?v=2.0">
+<link rel="stylesheet" href="assets/admin-style.css?v=2.1">
+<link rel="icon" type="image/png" href="../assets/logo.png?v=1.0">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('tpb_theme')||'sci-fi';document.documentElement.dataset.lang=localStorage.getItem('tpb_lang')||'en';document.documentElement.dataset.app='admin';}catch(e){}</script>
+</head>
+<body>
+<div class="scanlines"></div>
+<div class="orbs"><span class="o1"></span><span class="o2"></span><span class="o3"></span></div>
+
+<div id="admShell"></div>
+
+<script src="../assets/common.js?v=3.2"></script>
+<script src="../assets/store.js?v=2.3"></script>
+<script src="../assets/i18n.js?v=2.4"></script>
+<script src="assets/admin-i18n.js?v=1.3"></script>
+<script src="assets/admin-data.js?v=1.3"></script>
+<script src="assets/admin-core.js?v=2.1"></script>
+<script>
+/* ============================================================
+   ADMIN · USER MANAGEMENT (demo layer users + admin accounts)
+   Search / role / verification / status filters, detail modal,
+   suspend + reactivate UI, reported users view.
+   ============================================================ */
+const UQ = new URLSearchParams(location.search);
+const roleParam = (UQ.get('role') || 'all').toLowerCase();
+const allUsers = [...TPB_ADMIN.state().users, ...TPB_ADMIN.state().admins.map(a => ({ ...a, admin: true }))];
+const TABS = [
+  ['all', T('ad.mAllUsers')], ['guardian', T('ad.mGuardians')], ['teacher', T('ad.mTeachers')],
+  ['student', T('ad.mStudents')], ['admin', T('ad.mAdmins')],
+];
+
+if (ADM.boot({
+  title: T('ad.mAllUsers'), sub: T('ad.demoData'),
+  bodyHtml: `
+    ${ADM.tabs('roleTabs', TABS, roleParam)}
+    ${ADM.filters(`
+      <input type="search" id="uSearch" placeholder="${T('ad.fSearch')}" style="min-width:230px">
+      <select id="uVerified">
+        <option value="all">${T('ad.fVerified')}: ${T('ad.fAll')}</option>
+        <option value="yes">${T('ad.thVerified')}: ✓</option>
+        <option value="no">${T('ad.thVerified')}: —</option>
+      </select>
+      <select id="uStatus">
+        <option value="all">${T('ad.fStatus')}: ${T('ad.fAll')}</option>
+        <option value="ACTIVE">ACTIVE</option>
+        <option value="SUSPENDED">SUSPENDED</option>
+      </select>
+      <button class="mini-btn warn" id="uReported">${T('ad.thReports')} ▾</button>
+      <button class="mini-btn" id="uCsv"><i data-icon="download"></i>${T('ad.export')}</button>
+      <span class="adm-count" id="uCount"></span>
+    `)}
+    ${ADM.tblWrap('uTbl', `<tr><th>${T('ad.thUser')}</th><th>${T('ad.thRole')}</th><th>${T('ad.thEmail')} / ${T('ad.thPhone')}</th><th>${T('ad.thJoined')}</th><th>${T('ad.thLast')}</th><th>${T('ad.thVerified')}</th><th>${T('ad.thStatus')}</th><th>${T('ad.thActions')}</th></tr>`, 'uBody')}
+  `,
+})) {
+  let onlyReported = false;
+  const initials = (n) => n.split(' ').map(x => x[0]).slice(0, 2).join('').toUpperCase();
+
+  function rows() {
+    const q = document.getElementById('uSearch').value.trim().toLowerCase();
+    const vf = document.getElementById('uVerified').value;
+    const sf = document.getElementById('uStatus').value;
+    return allUsers.filter(u => {
+      if (roleParam !== 'all' && u.role !== roleParam) return false;
+      if (onlyReported && !u.reports) return false;
+      if (vf !== 'all' && String(u.verified) !== String(vf === 'yes')) return false;
+      if (sf !== 'all' && u.status !== sf) return false;
+      if (q && !(u.name + ' ' + u.email + ' ' + (u.phone || '')).toLowerCase().includes(q)) return false;
+      return true;
+    });
+  }
+
+  function render() {
+    const list = rows();
+    document.getElementById('uCount').textContent = list.length + ' / ' + allUsers.length;
+    document.getElementById('uBody').innerHTML = list.map(u => `
+      <tr>
+        <td><div class="adm-cell-user"><span class="adm-av">${ADM.esc(initials(u.name))}</span>
+          <span><b>${ADM.esc(u.name)}</b><span class="sub">${ADM.esc(u.city || '—')}</span></span></div></td>
+        <td><span class="lvl lvl-demo">${ADM.esc(String(u.role).toUpperCase())}</span></td>
+        <td>${ADM.esc(u.email)}<span class="sub">${ADM.esc(u.phone || '—')}</span></td>
+        <td>${ADM.fmtDate(u.joined)}</td>
+        <td>${ADM.timeAgo(u.lastActive)}</td>
+        <td>${u.verified ? '<span style="color:var(--ok)">✓</span>' : '<span style="color:var(--dim)">—</span>'}</td>
+        <td>${ADM.badge(u.status)}${u.reports ? ` <span class="lvl lvl-pending">⚑ ${u.reports}</span>` : ''}</td>
+        <td><div class="adm-acts">
+          <button class="mini-btn" data-view="${u.id}">${T('ad.view')}</button>
+          ${u.status === 'ACTIVE'
+            ? `<button class="mini-btn danger" data-susp="${u.id}">${T('ad.suspend')}</button>`
+            : `<button class="mini-btn ok" data-react="${u.id}">${T('ad.reactivate')}</button>`}
+        </div></td>
+      </tr>`).join('') || ADM.empty('users', T('ad.emptySearch'));
+    ADM.refreshIcons();
+  }
+
+  /* tabs switch the URL (keeps the sidebar active state honest) */
+  document.getElementById('roleTabs').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    location.href = 'users.html' + (b.dataset.t === 'all' ? '' : '?role=' + b.dataset.t);
+  });
+
+  ['uSearch', 'uVerified', 'uStatus'].forEach(id => {
+    document.getElementById(id).addEventListener('input', render);
+  });
+  document.getElementById('uReported').addEventListener('click', function () {
+    onlyReported = !onlyReported;
+    this.classList.toggle('on', onlyReported);
+    render();
+  });
+
+  /* CSV export of the current filtered user list (demo data) */
+  document.getElementById('uCsv').addEventListener('click', () => {
+    ADM.exportCSV('tutorpoint-users-demo', [['Name', 'Role', 'Email', 'Phone', 'District', 'Registered', 'Last active', 'Verified', 'Status', 'Reports'],
+      ...rows().map(u => [u.name, u.role, u.email, u.phone || '', u.city || '', u.joined, u.lastActive, u.verified ? 'YES' : 'NO', u.status, u.reports || 0])]);
+  });
+
+  /* actions */
+  document.getElementById('uTbl').addEventListener('click', (e) => {
+    const vw = e.target.closest('[data-view]'), sp = e.target.closest('[data-susp]'), re = e.target.closest('[data-react]');
+    const find = (id) => allUsers.find(u => u.id === id);
+    if (vw) {
+      const u = find(vw.dataset.view);
+      ADM.modal('uModal', T('ad.details') + ' · ' + ADM.esc(u.name), `
+        <dl class="adm-dl">
+          <dt>${T('ad.thRole')}</dt><dd>${ADM.esc(String(u.role).toUpperCase())}</dd>
+          <dt>${T('ad.thEmail')}</dt><dd>${ADM.esc(u.email)}</dd>
+          <dt>${T('ad.thPhone')}</dt><dd>${ADM.esc(u.phone || '—')}</dd>
+          <dt>District</dt><dd>${ADM.esc(u.city || '—')}</dd>
+          <dt>${T('ad.thJoined')}</dt><dd>${ADM.fmtDate(u.joined)}</dd>
+          <dt>${T('ad.thLast')}</dt><dd>${ADM.timeAgo(u.lastActive)}</dd>
+          <dt>${T('ad.thVerified')}</dt><dd>${u.verified ? '✓' : '—'}</dd>
+          <dt>${T('ad.thStatus')}</dt><dd>${ADM.badge(u.status)}</dd>
+          <dt>${T('ad.thReports')}</dt><dd>${u.reports || 0}</dd>
+          <dt>Activity</dt><dd>${ADM.esc(u.activity || '—')}</dd>
+        </dl>
+        <p class="adm-kpi-n">⚠ ${T('ad.demoData')} — contact details shown are generated placeholders, not real personal data.</p>
+        <div class="btnrow" style="display:flex;gap:8px;justify-content:flex-end">
+          <button class="btn" data-close>${T('ad.close')}</button>
+        </div>`);
+      ADM.openModal('uModal');
+    }
+    if (sp) {
+      const u = find(sp.dataset.susp);
+      /* two-click arm — no blocking confirm() dialog */
+      if (sp.dataset.armed) {
+        TPB_ADMIN.setUserStatus(u.id, 'SUSPENDED');
+        render();
+        toast('Account suspended (demo).', 'warn');
+      } else {
+        sp.dataset.armed = '1';
+        sp.textContent = 'CONFIRM?';
+        setTimeout(() => { if (sp.isConnected) { delete sp.dataset.armed; render(); } }, 2600);
+      }
+    }
+    if (re) {
+      TPB_ADMIN.setUserStatus(find(re.dataset.react).id, 'ACTIVE'); render(); toast('Account reactivated (demo).', 'ok');
+    }
+  });
+
+  render();
+  ADM.refreshBadges();
+}
+</script>
+</body>
+</html>

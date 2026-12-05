@@ -129,7 +129,7 @@ const TPB_STORE = {
   apps() { return this.read(this.APPS, []); },
   addApp(a) {
     const arr = this.apps(); arr.unshift(a); this.write(this.APPS, arr);
-    if (a.guardian) this.addNotif(a.guardian, 'info', 'nt.applied', { a: a.tutor, b: a.postTitle }, 'post-tuition.html');
+    if (a.guardian) this.addNotif(a.guardian, 'info', 'nt.applied', { a: a.tutor, b: a.postTitle }, 'approvals.html');
     return a;
   },
   setAppStatus(id, status) {
@@ -465,6 +465,9 @@ Object.assign(TPB_STORE, {
   setClassStatus(id, status) {
     this.write(this.CLASSES, this.classes().map(c => c.id === id ? { ...c, status } : c));
   },
+  updateClass(id, patch) {
+    this.write(this.CLASSES, this.classes().map(c => c.id === id ? { ...c, ...patch, id } : c));
+  },
   /* whiteboard strokes + classroom chat live in MSGS under virtual ids */
   boardKey(id) { return 'cls-board-' + id; },
   board(id) { return this.msgs(this.boardKey(id)); },
@@ -474,9 +477,31 @@ Object.assign(TPB_STORE, {
   clsChat(id) { return this.msgs(this.chatKey(id)); },
 
   /* ---------- tuition board: teachers see VERIFIED guardians only ----------
-     drafts (status 'draft') and closed posts never appear publicly */
+     drafts (status 'draft') and closed posts never appear publicly.
+     MODERATION: admin approval gates visibility too — posts without a
+     moderation field (legacy seeds) are treated as approved, while new
+     posts enter the queue as 'PENDING' until the admin approves them. */
   visiblePosts() {
-    return this.posts().filter(p => p.status === 'open' && (this.isVerified(p.guardian) || !!p.verified));
+    return this.posts().filter(p => p.status === 'open'
+      && (!p.moderation || p.moderation === 'APPROVED')
+      && (this.isVerified(p.guardian) || !!p.verified));
+  },
+
+  /* ---------- admin moderation: approve / reject / request info ----------
+     writes the moderation state + an approval-history entry on the post
+     and notifies the guardian. Admin-side only — the guardian's own
+     post management (edit / close) is untouched. */
+  moderatePost(id, status, note, by) {
+    const arr = this.posts();
+    const p = arr.find(x => String(x.id) === String(id));
+    if (!p) return null;
+    p.moderation = status;
+    p.modNote = note || '';
+    p.moderationLog = [...(p.moderationLog || []), { status, note: note || '', by: by || 'ADMIN', at: Date.now() }];
+    this.write(this.POSTS, arr);
+    if (p.guardian) this.addNotif(p.guardian, status === 'APPROVED' ? 'ok' : status === 'REJECTED' ? 'warn' : 'info',
+      'nt.moderated', { a: p.title, b: status }, 'post-tuition.html');
+    return p;
   },
 
   /* hired matches: tutor↔guardian applications + tutor↔student approved classes */
@@ -494,3 +519,187 @@ Object.assign(TPB_STORE, {
     return base.concat(student);
   },
 });
+
+/* ============================================================
+   v5 · OPERATIONAL DATA — attendance, lesson logs, progress,
+   support tickets, admin verification & moderation, account
+   rename. All collections start EMPTY (no demo data anywhere).
+   ============================================================ */
+Object.assign(TPB_STORE, {
+  ATT: 'tpb_att',       /* { id, classId, tutor, student, subject, day 'YYYY-MM-DD', ts, in, out, status PRESENT|LATE|ABSENT, note } */
+  LOGS: 'tpb_logs',     /* { id, classId, tutor, student, subject, at, topics, hw, hwDone, notes[] } */
+  PROGRESS: 'tpb_progress', /* { id, student, tutor, subject, month 'YYYY-MM', stars, comment, at } */
+  TICKETS: 'tpb_tickets',   /* { id, user, role, subject, msg, at, status OPEN|ANSWERED|CLOSED, reply, repliedAt } */
+  VERDICTS: 'tpb_verdicts', /* { [NAME]: { verdict 'APPROVED'|'REJECTED', by 'ADMIN', at } } */
+
+  /* ---------- rename an account across every stored record ---------- */
+  renameUser(oldName, newName) {
+    const o = String(oldName || '').trim();
+    const n = String(newName || '').trim();
+    if (!o || !n) return false;
+    if (o.toUpperCase() === n.toUpperCase()) { this.upsertProfile(o, { name: n, displayName: n }); return true; }
+    const eq = (v) => String(v == null ? '' : v).toUpperCase() === o.toUpperCase();
+    const swap = (arr, ...fields) => arr.map(x => {
+      const c = { ...x };
+      fields.forEach(f => { if (eq(c[f])) c[f] = n; });
+      return c;
+    });
+    /* profile map: re-key (merge if the target already exists) */
+    const profs = this.profiles();
+    const k = o.toUpperCase(), nk = n.toUpperCase();
+    if (profs[k]) {
+      profs[nk] = { ...profs[k], ...(profs[nk] || {}), name: n, displayName: n, updated: Date.now() };
+      delete profs[k];
+      this.write(this.PROFILES, profs);
+    }
+    this.write(this.POSTS, swap(this.posts(), 'guardian'));
+    this.write(this.APPS, swap(this.apps(), 'guardian', 'tutor'));
+    this.write(this.THREADS, swap(this.threads(), 'guardian', 'tutor'));
+    this.write(this.NOTIFS, swap(this.notifs(), 'user'));
+    this.write(this.SAVED, swap(this.read(this.SAVED, []), 'user'));
+    this.write(this.SAVED_TUTORS, swap(this.read(this.SAVED_TUTORS, []), 'user'));
+    this.write(this.PAYMENTS, swap(this.payments(), 'guardian', 'tutor', 'sender'));
+    this.write(this.REVIEWS, swap(this.read(this.REVIEWS, []), 'by', 'for'));
+    this.write(this.SAPPS, swap(this.sApps(), 'student', 'tutor', 'guardian'));
+    this.write(this.CLASSES, swap(this.classes(), 'tutor', 'student', 'guardian', 'by'));
+    this.write(this.DIRS, swap(this.dirs(), 'user'));
+    this.write(this.ATT, swap(this.attendance(), 'tutor', 'student'));
+    this.write(this.LOGS, swap(this.logs(), 'tutor', 'student'));
+    this.write(this.PROGRESS, swap(this.progressAll(), 'tutor', 'student'));
+    this.write(this.TICKETS, swap(this.tickets(), 'user'));
+    const verd = this.read(this.VERDICTS, {});
+    if (verd[k]) { verd[nk] = verd[k]; delete verd[k]; this.write(this.VERDICTS, verd); }
+    return true;
+  },
+
+  /* ---------- attendance (tutor checks in/out · guardian & student see it) ---------- */
+  attendance() { return this.read(this.ATT, []); },
+  dayKey(ts) {
+    const d = new Date(ts || Date.now());
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  },
+  markAttendance(rec) {
+    const key = rec.classId + '@' + rec.day;
+    const arr = this.attendance().filter(a => a.classId + '@' + a.day !== key);
+    arr.unshift({ ...rec, id: 'at' + Date.now() });
+    this.write(this.ATT, arr);
+    return arr[0];
+  },
+  setAttendanceStatus(classId, day, status) {
+    this.write(this.ATT, this.attendance().map(a =>
+      a.classId === classId && a.day === day ? { ...a, status, out: status === 'ABSENT' ? '' : a.out } : a));
+  },
+  attendanceFor(user) {
+    const u = String(user || (typeof TPB_AUTH !== 'undefined' ? TPB_AUTH.name() : '')).toUpperCase();
+    return this.attendance().filter(a =>
+      String(a.tutor || '').toUpperCase() === u || String(a.student || '').toUpperCase() === u);
+  },
+  attendanceRate(user) {
+    const list = this.attendanceFor(user);
+    if (!list.length) return null;
+    const present = list.filter(a => a.status !== 'ABSENT').length;
+    return Math.round(100 * present / list.length);
+  },
+
+  /* ---------- lesson logs (teacher notes + homework · feeds remarks) ---------- */
+  logs() { return this.read(this.LOGS, []); },
+  addLog(l) {
+    const arr = this.logs();
+    arr.unshift({ ...l, id: 'lg' + Date.now() + Math.floor(Math.random() * 1e3) });
+    this.write(this.LOGS, arr);
+    if (l.student && String(l.student).toUpperCase() !== String(l.tutor || '').toUpperCase())
+      this.addNotif(l.student, 'info', 'nt.lessonLog', { a: l.subject || 'Class' }, 'schedule.html');
+    return arr[0];
+  },
+  setHwDone(id, done) {
+    this.write(this.LOGS, this.logs().map(l => l.id === id ? { ...l, hwDone: !!done } : l));
+  },
+  logsFor(user) {
+    const u = String(user || (typeof TPB_AUTH !== 'undefined' ? TPB_AUTH.name() : '')).toUpperCase();
+    return this.logs().filter(l =>
+      String(l.tutor || '').toUpperCase() === u || String(l.student || '').toUpperCase() === u);
+  },
+
+  /* ---------- monthly progress reports (tutor writes · student & guardian read) ---------- */
+  progressAll() { return this.read(this.PROGRESS, []); },
+  addProgress(p) {
+    const arr = this.progressAll().filter(x =>
+      !(x.student === p.student && x.tutor === p.tutor && x.subject === p.subject && x.month === p.month));
+    arr.unshift({ ...p, id: 'pg' + Date.now(), at: Date.now() });
+    this.write(this.PROGRESS, arr);
+    this.addNotif(p.student, 'ok', 'nt.progress', { a: p.subject, b: p.month }, 'schedule.html');
+    return arr[0];
+  },
+  progressFor(user) {
+    const u = String(user || (typeof TPB_AUTH !== 'undefined' ? TPB_AUTH.name() : '')).toUpperCase();
+    return this.progressAll().filter(p => String(p.student || '').toUpperCase() === u);
+  },
+
+  /* ---------- support tickets (any user files · admin answers) ---------- */
+  tickets() { return this.read(this.TICKETS, []); },
+  myTickets() {
+    const u = String(typeof TPB_AUTH !== 'undefined' ? TPB_AUTH.name() : '').toUpperCase();
+    return this.tickets().filter(t => String(t.user || '').toUpperCase() === u);
+  },
+  addTicket(t) {
+    const arr = this.tickets();
+    arr.unshift({ ...t, id: 'tk' + Date.now(), at: Date.now(), status: 'OPEN', reply: '' });
+    this.write(this.TICKETS, arr);
+    this.addNotif('ADMIN', 'info', 'nt.ticket', { a: t.subject }, 'admin/support.html');
+    return arr[0];
+  },
+  replyTicket(id, reply) {
+    this.write(this.TICKETS, this.tickets().map(t => t.id === id
+      ? { ...t, reply, repliedAt: Date.now(), status: 'ANSWERED' } : t));
+    const tk2 = this.tickets().find(x => x.id === id);
+    if (tk2) this.addNotif(tk2.user, 'ok', 'nt.ticketReply', { a: tk2.subject }, 'profile.html');
+  },
+  setTicketStatus(id, status) { this.write(this.TICKETS, this.tickets().map(t => t.id === id ? { ...t, status } : t)); },
+
+  /* ---------- admin verification verdicts (override docs-based auto verify) ---------- */
+  verdicts() { return this.read(this.VERDICTS, {}); },
+  setVerification(name, verdict) {
+    const v = this.verdicts();
+    const key = String(name || '').toUpperCase();
+    if (verdict) v[key] = { verdict, by: 'ADMIN', at: Date.now() }; else delete v[key];
+    this.write(this.VERDICTS, v);
+    if (verdict) this.addNotif(name, verdict === 'APPROVED' ? 'ok' : 'warn',
+      verdict === 'APPROVED' ? 'nt.adminVerified' : 'nt.adminRejected', {}, 'profile.html');
+  },
+  verdictFor(name) {
+    const v = this.verdicts()[String(name || '').toUpperCase()];
+    return v ? v.verdict : null;
+  },
+
+  /* ---------- admin post moderation (reject hides from the board) ---------- */
+  setAdminPostStatus(id, st) {
+    this.updatePost(id, { adminStatus: st });
+    const p = this.posts().find(x => x.id === id);
+    if (p) this.addNotif(p.guardian, st === 'REJECTED' ? 'warn' : 'ok',
+      st === 'REJECTED' ? 'nt.postRemoved' : 'nt.postApproved', { a: p.title }, 'my-tuitions.html');
+  },
+
+  /* ---------- withdrawals (teacher pulls a pending application ·
+     student pulls a pending class request) ---------- */
+  withdrawApp(id) {
+    this.write(this.APPS, this.apps().filter(x => x.id !== id));
+  },
+  withdrawSApp(id) {
+    this.write(this.SAPPS, this.sApps().filter(x => x.id !== id));
+  },
+});
+
+/* v5 overrides: verification = admin verdict first, docs fallback · board hides
+   admin-rejected posts · verified guardians list for the admin console */
+TPB_STORE.isVerified = function (name) {
+  const verdict = this.verdictFor(name);
+  if (verdict) return verdict === 'APPROVED';
+  const d = this.profile(name).docs || {};
+  return !!(this.hasDoc(d, 'nidF', 'nid') || d.nidB || d.birth);
+};
+TPB_STORE.visiblePosts = function () {
+  return this.posts().filter(p => p.status === 'open'
+    && (!p.moderation || p.moderation === 'APPROVED')   /* admin moderation gate (see above) */
+    && p.adminStatus !== 'REJECTED'
+    && (this.isVerified(p.guardian) || !!p.verified));
+};

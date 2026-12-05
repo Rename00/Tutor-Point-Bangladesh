@@ -59,13 +59,15 @@ function saveLocal() {
 let saveTimer = null;
 function saveLocalDebounced() { clearTimeout(saveTimer); saveTimer = setTimeout(saveLocal, 300); }
 
-/* ---------------- SECTION 01 · guardian (from the authenticated account) ---------------- */
+/* ---------------- SECTION 01 · guardian ---------------- */
 function prefillGuardian() {
-  const name = TPB_AUTH.name();
+  /* the NAME box starts blank — every guardian types the name they want
+     shown on this post (it becomes the post's guardianName). Phone still
+     prefills from the account profile. */
   const el = document.getElementById('ptName');
-  el.value = name;
-  el.readOnly = true;   /* identity locked to the logged-in guardian */
-  const prof = TPB_STORE.profile(name);
+  el.readOnly = false;
+  if (!el.value) el.value = '';
+  const prof = TPB_STORE.profile(TPB_AUTH.name());
   const phone = document.getElementById('ptPhone');
   if (!phone.value && prof.phone) phone.value = prof.phone;
 }
@@ -427,6 +429,7 @@ function needPhoneOk(v) { return /^(\+?8801|01)[3-9]\d{8}$/.test(v.replace(/[\s-
 function validate(final) {
   const g = id => document.getElementById(id).value.trim();
   const go = (msg, elId) => { toast(msg, 'warn'); if (elId) document.getElementById(elId).scrollIntoView({ behavior: 'smooth', block: 'center' }); return false; };
+  if (!g('ptName')) return go('Enter the guardian name to show on this post — you can type any name you prefer.', 's01');
   if (!g('ptPhone') || !needPhoneOk(g('ptPhone'))) return go('Enter a valid phone — e.g. +8801712345678 or 01712345678.', 's01');
   if (!g('ptStudent')) return go('Enter the student name.', 's02');
   if (!g('ptSGender')) return go('Select the student gender.', 's02');
@@ -451,7 +454,10 @@ function validate(final) {
 /* ---------------- submit : collect + publish/draft ---------------- */
 function collectPost() {
   const g = id => document.getElementById(id).value.trim();
-  const name = TPB_AUTH.name();   /* always the logged-in guardian, never a typed name */
+  const name = TPB_AUTH.name();   /* ownership stays with the logged-in account */
+  /* the typed name is what the post DISPLAYS on the board, applications
+     and maps — fall back to the account name when left blank */
+  const displayName = g('ptName') || name;
   const city = g('ptCity') || 'Dhaka';
   const up = g('ptUp');
   const area = g('ptArea') || (up ? up + ', ' + city : city);
@@ -469,7 +475,11 @@ function collectPost() {
     id: PT.editingId || nextPostId++,
     title: klass + ' · ' + PT.selSubs.slice(0, 2).join(' + ') + (PT.selSubs.length > 2 ? ' +' + (PT.selSubs.length - 2) : ''),
     guardian: name,
+    guardianName: displayName,
     verified: TPB_STORE.isVerified(name),
+    /* admin moderation queue: new posts await approval before the
+       teacher board shows them (admin panel → TUITION MANAGEMENT) */
+    moderation: 'PENDING',
     area, up, city,
     loc: typeof TPB_LOC !== 'undefined' ? TPB_LOC.centroidOf(city).map((v, i) => +(v + (up ? (i ? 0.03 : 0.02) : 0)).toFixed(4)) : [23.7, 90.4],
     classes: [klass],
@@ -556,19 +566,27 @@ function render() {
   wrap.innerHTML = posts.length ? posts.map(p => {
     const apps = TPB_STORE.appsForPost(p.id);
     const isDraft = p.status === 'draft';
+    const modChip = p.moderation === 'PENDING' ? ` <span class="lvl lvl-pending">IN REVIEW</span>`
+      : p.moderation === 'REJECTED' ? ` <span class="lvl lvl-rejected">NOT APPROVED</span>`
+      : p.moderation === 'INFO' ? ` <span class="lvl lvl-pending">INFO REQUESTED</span>` : '';
     const chip = isDraft ? `<span class="lvl lvl-pending">DRAFT</span>`
       : p.status === 'closed' ? `<span class="lvl lvl-rejected">${T('tj.postClosed')}</span>`
-      : `<span class="lvl lvl-confirmed"><i data-icon="check"></i>LIVE</span>`;
+      : `<span class="lvl lvl-confirmed"><i data-icon="check"></i>LIVE</span>${modChip}`;
     const draftActs = isDraft ? `
       <span style="margin-left:6px">
         <button class="mini-btn" data-publish="${p.id}">PUBLISH</button>
         <button class="mini-btn" data-edit="${p.id}">EDIT</button>
         <button class="mini-btn ghost-mb" data-del="${p.id}">DELETE</button>
       </span>` : '';
+    const liveActs = `
+      <span style="margin-left:6px">
+        <button class="mini-btn" data-edit="${p.id}">EDIT</button>
+        <button class="mini-btn ghost-mb" data-del="${p.id}">DELETE</button>
+      </span>`;
     return `
     <div class="mypost${isDraft ? ' is-draft' : ''}">
       <h3>${esc(p.title)} ${chip}${TPB_STORE.isVerified(p.guardian) ? ` <span class="vbadge"><i data-icon="badge"></i>${T('tj.vGuardian')}</span>` : ''}
-        ${isDraft ? draftActs : ` <button class="mini-btn" data-togglepost="${p.id}" style="margin-left:6px">${p.status === 'closed' ? T('tj.reopenPost') : T('tj.closePost')}</button>`}</h3>
+        ${isDraft ? draftActs : liveActs + ` <button class="mini-btn" data-togglepost="${p.id}" style="margin-left:6px">${p.status === 'closed' ? T('tj.reopenPost') : T('tj.cancelPost')}</button>`}</h3>
       <div class="mp-meta">
         <span>${T('pt.pay')} <b>${tk(p.pay)}${p.payType === 'perclass' ? '/class' : '/mo'}</b></span>
         <span><i data-icon="pin"></i><b>${esc(p.area || '')}${p.up ? esc(', ' + p.up) : ''} · ${cityName(p.city)}</b>
@@ -632,6 +650,7 @@ function editDraft(id) {
   PT.selSubs.forEach(s => { PT.subjectReq[s] = PT.subjectReq[s] || { type: 'FULL', topics: [] }; });
   const set = (id2, v) => { const el = document.getElementById(id2); if (el) el.value = v == null ? '' : v; };
   set('ptPhone', p.phonePrivate);
+  set('ptName', p.guardianName || '');   /* the typed display name from the original post */
   set('ptStudent', (p.student || {}).name); set('ptSGender', (p.student || {}).gender);
   set('ptInstType', (p.student || {}).instType); set('ptInst', (p.student || {}).inst);
   set('ptCur', p.curriculumId); fillLevels(); set('ptLevel', p.level); fillClasses();
@@ -668,17 +687,18 @@ function editDraft(id) {
   fillSubjects();
   syncScheduleWraps(); syncPayUi(); syncModeUi(); syncUniWrap(); renderReqCards();
   saveLocal();
-  toast('Editing draft — review & publish to save changes.', 'info', 4500);
+  toast(p.status === 'draft'
+    ? 'Editing draft — review & publish to save changes.'
+    : T('pt.editLive', 'Editing your live post — publish to save changes.'), 'info', 4500);
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 /* ---------------- reset ---------------- */
 function resetForm() {
   PT.selSubs = []; PT.subjectReq = {}; PT.customSubs = []; PT.editingId = null;
-  FIELDS.forEach(id => {
+      FIELDS.forEach(id => {
     const el = document.getElementById(id);
     if (!el) return;
-    if (el.id === 'ptName') { el.value = TPB_AUTH.name(); return; }
     if (el.id === 'ptPay') { el.value = 6000; return; }
     if (el.id === 'ptDays') { el.value = '3'; return; }
     if (el.id === 'ptDur') { el.value = '1.5 Hours'; return; }
@@ -757,6 +777,15 @@ document.addEventListener('DOMContentLoaded', () => {
   updateSubCount();
   render();
 
+  /* deep link: MY TUITIONS / dashboard → post-tuition.html?edit=<id>
+     (works for drafts AND live posts; skips the restored local draft) */
+  const qEdit = new URLSearchParams(location.search).get('edit');
+  if (qEdit && TPB_STORE.posts().some(x => x.id === +qEdit && TPB_STORE.isMe(x.guardian))) {
+    try { localStorage.removeItem('tpb_pt_form'); } catch (e) {}
+    PT.editingId = null;
+    editDraft(+qEdit);
+  }
+
   /* realtime: new applications from teacher tabs re-render my posts */
   TPB_STORE.onChange(() => { render(); TPB_AUTH.decorate(); });
 
@@ -830,16 +859,34 @@ document.addEventListener('DOMContentLoaded', () => {
     if (ed) editDraft(+ed.dataset.edit);
     const del = e.target.closest('[data-del]');
     if (del) {
-      TPB_STORE.removePost(+del.dataset.del);
-      if (PT.editingId === +del.dataset.del) { PT.editingId = null; try { localStorage.removeItem('tpb_pt_form'); } catch (err) {} }
-      toast('Draft deleted.', 'info');
-      render();
+      const p = TPB_STORE.posts().find(x => x.id === +del.dataset.del);
+      confirmBox(T('tj.delTitle', 'Delete tuition post?'),
+        T('tj.delMsg', { a: p ? (p.title || '') : '' }) || ('Delete "' + (p ? p.title : 'this post') + '" permanently? Applications on it are removed too.'),
+        T('tj.delOk', 'DELETE')).then((v) => {
+          if (!v) return;
+          TPB_STORE.removePost(+del.dataset.del);
+          if (PT.editingId === +del.dataset.del) { PT.editingId = null; try { localStorage.removeItem('tpb_pt_form'); } catch (err) {} }
+          toast(T('tj.delToast', 'Post deleted.'), 'info');
+          render();
+        });
     }
     const tp = e.target.closest('[data-togglepost]');
     if (tp) {
-      TPB_STORE.togglePostStatus(+tp.dataset.togglepost);
-      const now = TPB_STORE.posts().find(x => x.id === +tp.dataset.togglepost);
-      toast(now && now.status === 'closed' ? T('tj.closedToast') : T('tj.reopenedToast'), 'info', 4200);
+      const was = TPB_STORE.posts().find(x => x.id === +tp.dataset.togglepost);
+      if (was && was.status !== 'closed') {
+        confirmBox(T('tj.cancelTitle', 'Cancel this tuition?'),
+          T('tj.cancelMsg', { a: was.title || '' }) || ('The post "' + (was.title || '') + '" will be hidden from the board. You can reopen it any time.'),
+          T('tj.cancelOk', 'CANCEL POST')).then((v) => {
+            if (!v) return;
+            TPB_STORE.togglePostStatus(+tp.dataset.togglepost);
+            toast(T('tj.closedToast'), 'info', 4200);
+            render();
+          });
+      } else {
+        TPB_STORE.togglePostStatus(+tp.dataset.togglepost);
+        toast(T('tj.reopenedToast'), 'info', 4200);
+        render();
+      }
     }
   });
 });

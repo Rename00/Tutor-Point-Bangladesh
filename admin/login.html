@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TutorPoint :: Admin Login</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css?v=2.5">
+<link rel="stylesheet" href="../assets/glass.css?v=1.9">
+<link rel="stylesheet" href="../assets/theme.css?v=2.0">
+<link rel="stylesheet" href="assets/admin-style.css?v=2.1">
+<link rel="icon" type="image/png" href="../assets/logo.png?v=1.0">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('tpb_theme')||'sci-fi';document.documentElement.dataset.lang=localStorage.getItem('tpb_lang')||'en';document.documentElement.dataset.app='admin';}catch(e){}</script>
+</head>
+<body class="adm-login-body">
+<div class="scanlines"></div>
+<div class="orbs"><span class="o1"></span><span class="o2"></span><span class="o3"></span></div>
+
+<div class="modebar floating" style="position:fixed;top:12px;right:14px;z-index:150;" id="adminModeHost"></div>
+
+<main class="adm-login">
+  <div class="adm-lgo logo-mark"><img class="brand-logo" src="../assets/logo.png?v=1.0" alt="TutorPoint logo"></div>
+  <h1 data-i18n="ad.lgTitle">ADMIN LOGIN</h1>
+  <p class="adm-lsub" data-i18n="ad.lgSub">Restricted area — TutorPoint moderation staff only</p>
+
+  <form id="admLoginForm" novalidate>
+    <div class="fld" id="fEmail">
+      <label data-i18n="ad.lgEmail">ADMIN EMAIL</label>
+      <input type="email" id="admEmail" autocomplete="username" data-i18n-ph="ad.lgEmailPh" placeholder="admin@tutorpointbd.com">
+      <div class="adm-err" id="eEmail" data-i18n="ad.lgBadEmail">Enter a valid email address.</div>
+    </div>
+    <div class="fld" id="fPass">
+      <label data-i18n="ad.lgPass">PASSWORD</label>
+      <div class="pw-wrap">
+        <input type="password" id="admPass" autocomplete="current-password" placeholder="••••••••">
+        <button type="button" class="pw-eye" id="admEye" aria-label="Show or hide password"><i data-icon="eye"></i></button>
+      </div>
+      <div class="adm-err" id="ePass" data-i18n="ad.lgNeedPass">Enter the password (min 8 characters).</div>
+    </div>
+
+    <div class="adm-login-row">
+      <label><input type="checkbox" id="admRemember"> <span data-i18n="ad.lgRemember">Remember this device</span></label>
+      <a href="#" id="admForgot" data-i18n="ad.lgForgot">Forgot password?</a>
+    </div>
+
+    <button class="btn primary" type="submit" id="admSubmit"><i data-icon="lock"></i><span data-i18n="ad.lgSignIn">SIGN IN SECURELY</span></button>
+    <div class="adm-login-state" id="admState"></div>
+  </form>
+
+  <div class="adm-login-hint" data-i18n="ad.lgHint">DEMO ACCESS — use any valid email (e.g. admin@tutorpointbd.com) and any password of 8+ characters. Nothing is verified against a server.</div>
+  <div class="adm-login-foot">
+    <span data-i18n="ad.lgNotPublic">No public admin registration. Accounts are provisioned by the backend (pending).</span><br>
+    <a href="../index.html" style="color:var(--p2,#22d3ee);text-decoration:none">← TutorPoint Bangladesh</a>
+  </div>
+</main>
+
+<script src="../assets/common.js?v=3.2"></script>
+<script src="../assets/i18n.js?v=2.4"></script>
+<script src="assets/admin-i18n.js?v=1.3"></script>
+<script src="assets/admin-data.js?v=1.3"></script>
+<script>
+/* ============================================================
+   ADMIN LOGIN — FRONTEND DEMONSTRATION ONLY.
+   No password is checked against any stored secret (per spec):
+   validation is format-only. The "session" is a sessionStorage
+   flag so the panel pages can route-guard; it is NOT security.
+   Real authentication & authorization arrive with the backend.
+   ============================================================ */
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const emailEl = $('admEmail'), passEl = $('admPass');
+
+  /* remember-me UI: prefill only the EMAIL on this device (never a password) */
+  try {
+    const saved = localStorage.getItem('tpb_admin_email');
+    if (saved) { emailEl.value = saved; $('admRemember').checked = true; }
+  } catch (e) {}
+
+  /* show / hide password */
+  $('admEye').addEventListener('click', () => {
+    const show = passEl.type === 'password';
+    passEl.type = show ? 'text' : 'password';
+    $('admEye').innerHTML = '<i data-icon="' + (show ? 'eye-off' : 'eye') + '"></i>';
+    TPB_UI.refreshIcons(document.body);
+  });
+
+  /* forgot password — honest demo feedback, no fake reset flow */
+  $('admForgot').addEventListener('click', (e) => {
+    e.preventDefault();
+    toast(T('ad.lgForgotToast'), 'info', 5200);
+  });
+
+  function validate() {
+    let ok = true;
+    const em = emailEl.value.trim();
+    const goodEm = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em);
+    $('fEmail').classList.toggle('err', !goodEm); if (!goodEm) ok = false;
+    const goodPw = passEl.value.length >= 8;
+    $('fPass').classList.toggle('err', !goodPw); if (!goodPw) ok = false;
+    return ok;
+  }
+  emailEl.addEventListener('input', () => $('fEmail').classList.remove('err'));
+  passEl.addEventListener('input', () => $('fPass').classList.remove('err'));
+
+  function setState(kind, msg) {
+    const el = $('admState');
+    el.className = 'adm-login-state ' + kind;
+    el.textContent = msg;
+  }
+
+  $('admLoginForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!validate()) { setState('fail', T('ad.lgDenied')); return; }
+
+    /* loading state → success state → redirect (no real verification) */
+    const btn = $('admSubmit');
+    btn.disabled = true;
+    btn.innerHTML = '<i data-icon="clock"></i><span>' + T('ad.lgSigning') + '</span>';
+    TPB_UI.refreshIcons(btn);
+    setState('fail', ''); $('admState').className = 'adm-login-state';
+
+    setTimeout(() => {
+      try {
+        sessionStorage.setItem('tpb_admin', '1');
+        sessionStorage.setItem('tpb_admin_name', emailEl.value.split('@')[0].toUpperCase() + ' · ADMIN');
+        sessionStorage.setItem('tpb_admin_at', String(Date.now()));
+        if ($('admRemember').checked) localStorage.setItem('tpb_admin_email', emailEl.value.trim());
+        else localStorage.removeItem('tpb_admin_email');
+        TPB_ADMIN.log('LOGIN', 'admin panel', 'demo session — ' + emailEl.value.trim());
+      } catch (err) { /* private mode */ }
+      setState('ok', T('ad.lgWelcome'));
+      setTimeout(() => { location.href = 'dashboard.html'; }, 700);
+    }, 900);
+  });
+
+  /* theme + language floating switcher (same engines as the public site) */
+  const seg =
+    '<div class="seg" id="modeSeg" role="group">' +
+    '<button data-mode="sci-fi" title="Aurora glass"><i data-icon="sparkle"></i></button>' +
+    '<button data-mode="dark" title="Dark"><i data-icon="moon"></i></button>' +
+    '<button data-mode="light" title="Light"><i data-icon="sun"></i></button>' +
+    '</div><div class="seg lang" id="langSeg" role="group">' +
+    '<button data-lang="en"><span>EN</span></button><button data-lang="bn"><span>বাংলা</span></button></div>';
+  const host = $('adminModeHost');
+  host.innerHTML = seg;
+  document.querySelectorAll('#modeSeg button').forEach(b => b.classList.toggle('on', b.dataset.mode === TPB_THEME.get()));
+  document.querySelectorAll('#langSeg button').forEach(b => b.classList.toggle('on', b.dataset.lang === TPB_I18N.lang()));
+  host.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.mode) TPB_THEME.set(b.dataset.mode);
+    if (b.dataset.lang) TPB_I18N.setLang(b.dataset.lang);
+  });
+  TPB_UI.refreshIcons(document.body);
+
+  /* already "signed in" on this tab → straight to the panel */
+  try { if (sessionStorage.getItem('tpb_admin') === '1') location.replace('dashboard.html'); } catch (e) {}
+})();
+</script>
+</body>
+</html>

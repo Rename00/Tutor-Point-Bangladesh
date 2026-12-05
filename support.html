@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TutorPoint :: Support — Ask the Development Team</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css?v=2.5">
+<link rel="stylesheet" href="assets/glass.css?v=1.9">
+<link rel="stylesheet" href="assets/theme.css?v=2.0">
+<link rel="icon" type="image/png" href="assets/logo.png?v=1.0">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('tpb_theme')||'sci-fi';document.documentElement.dataset.lang=localStorage.getItem('tpb_lang')||'en';var __r=null;try{__r=sessionStorage.getItem('tpb_role');}catch(e){}document.documentElement.dataset.userrole=__r||'guardian';}catch(e){}</script>
+</head>
+<body>
+<div class="scanlines"></div>
+
+<!-- ================= HEADER (topnav filled by nav.js · avatar cluster by common.js) ================= -->
+<header class="topbar">
+  <a class="brand" href="index.html">
+    <span class="brand-mark logo-mark"><img class="brand-logo" src="assets/logo.png?v=1.0" alt="TutorPoint logo"></span>
+    <span class="brand-name">TUTOR<b>POINT</b><small data-i18n="brand.sub">SMART TUTOR NETWORK</small></span>
+  </a>
+  <nav class="topnav"></nav>
+</header>
+
+<!-- ================= MAIN ================= -->
+<main class="grid cols3" style="grid-template-columns:1fr;max-width:940px;margin:0 auto">
+
+  <section class="col">
+    <div class="panel">
+      <div class="panel-head">
+        <h2>🛟 <span data-i18n="sp.title">HELP &amp; SUPPORT</span></h2>
+        <span class="p-note" data-i18n="sp.sub">ask the development team directly</span>
+      </div>
+      <p class="doc-sub" data-i18n="sp.intro">Found a bug, stuck on a step, or want a feature? Open a ticket below — it lands straight in the TutorPoint development team's support queue, and the reply appears right here (plus a notification). Urgent account issues: support@tutorpoint.com.bd · Hotline +880 1700-000000 (Sat–Thu, 9:00–18:00 BST).</p>
+    </div>
+
+    <!-- ASK THE DEVELOPMENT TEAM -->
+    <div class="panel">
+      <div class="panel-head">
+        <h2>✉ <span data-i18n="sp.askH2">◈ ASK THE DEVELOPMENT TEAM</span></h2>
+        <span class="p-note" data-i18n="sp.askSub">ticket → dev team queue</span>
+      </div>
+      <div class="acct-grid">
+        <div class="fld"><label data-i18n="sp.fCat">CATEGORY</label>
+          <select id="spCat">
+            <option value="BUG">🐞 BUG REPORT</option>
+            <option value="FEATURE">✨ FEATURE REQUEST</option>
+            <option value="ACCOUNT">👤 ACCOUNT &amp; LOGIN</option>
+            <option value="PAYMENT">💳 PAYMENTS &amp; REFUNDS</option>
+            <option value="CLASS">🎓 CLASSROOM / MEETING</option>
+            <option value="OTHER">💬 OTHER</option>
+          </select></div>
+        <div class="fld"><label><span data-i18n="sp.fSubj">SUBJECT</span> *</label>
+          <input type="text" id="spSubj" maxlength="90" data-i18n-ph="sp.phSubj" placeholder="e.g. Chat not loading after approval"></div>
+      </div>
+      <div class="fld"><label><span data-i18n="sp.fMsg">DESCRIBE IT</span> *</label>
+        <textarea id="spMsg" rows="5" maxlength="1500" data-i18n-ph="sp.phMsg" placeholder="What happened, which page, what did you expect? (demo store keeps it on this device)"></textarea></div>
+      <label class="checkline"><input type="checkbox" id="spTech" checked> <span data-i18n="sp.fTech">Attach technical details (page, screen size, browser — helps the dev team reproduce it)</span></label>
+      <div class="btnrow" style="justify-content:flex-end">
+        <button class="btn primary" id="spSend"><i data-icon="send"></i><span data-i18n="sp.send">SEND TO DEV TEAM</span></button>
+      </div>
+    </div>
+
+    <!-- MY TICKETS -->
+    <div class="panel">
+      <div class="panel-head">
+        <h2>🎫 <span data-i18n="sp.myH2">◈ MY SUPPORT TICKETS</span></h2>
+        <span class="p-note" id="spCount"></span>
+      </div>
+      <div id="spList"></div>
+    </div>
+
+    <!-- QUICK ANSWERS -->
+    <div class="panel">
+      <div class="panel-head">
+        <h2>❓ <span data-i18n="sp.faqH2">◈ QUICK ANSWERS</span></h2>
+        <span class="p-note" data-i18n="sp.faqSub">most asked, answered short</span>
+      </div>
+      <details class="faq"><summary data-i18n="sp.q1">How do I get the ✓ VERIFIED badge?</summary>
+        <p class="doc-sub" data-i18n="sp.a1">Open MY PROFILE → DOCUMENTS and upload your NID / birth certificate (guardian) or student ID / CV (teacher). The admin reviews uploads and flips the badge — verification speeds up approvals.</p></details>
+      <details class="faq"><summary data-i18n="sp.q2">Why is chat locked with someone?</summary>
+        <p class="doc-sub" data-i18n="sp.a2">Chat unlocks only after an approval: guardians approve a teacher's application, teachers approve a student's class request. Until then the message box stays locked for safety.</p></details>
+      <details class="faq"><summary data-i18n="sp.q3">How do payments and refunds work?</summary>
+        <p class="doc-sub" data-i18n="sp.a3">Pay from PAYMENTS via bKash / Nagad / SSL Commerz or cash — both sides instantly get the transaction slip. Wrong payment? Open the payment and choose refund request; the admin decides in PAYMENTS · REFUND_REQ.</p></details>
+      <details class="faq"><summary data-i18n="sp.q4">How do I change my email, phone or password?</summary>
+        <p class="doc-sub" data-i18n="sp.a4">SETTINGS (profile avatar menu or the MENU tab) → edit the field → confirm with the 6-digit code sent to your active email + your account password. New accounts set the password on the first confirmed change.</p></details>
+      <details class="faq"><summary data-i18n="sp.q5">Is this app real / where is my data stored?</summary>
+        <p class="doc-sub" data-i18n="sp.a5">This is the complete frontend demonstration: every action (posts, chats, tickets, settings) is stored locally in your browser (localStorage). The backend connects the same screens to real accounts, mail and payments.</p></details>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span data-i18n="idx.footer">tutorpoint.com.bd · made for the students &amp; guardians of Bangladesh</span>
+</footer>
+
+<script src="assets/common.js?v=3.2"></script>
+<script src="assets/auth.js?v=1.6"></script>
+<script src="assets/store.js?v=2.3"></script>
+<script src="assets/i18n.js?v=2.4"></script>
+<script src="assets/nav.js?v=2.2"></script>
+<script>
+/* ============================================================
+   SUPPORT (user side) — tickets to the development team.
+   TPB_STORE.addTicket() files it with a notification to ADMIN,
+   so the admin panel SUPPORT queue picks it up live; replies
+   from the admin appear here via myTickets().
+   ============================================================ */
+if (TPB_AUTH.requireAuth()) {          /* signed-out visitors go to login */
+  TPB_AUTH.decorate();
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => (
+    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const me = () => TPB_AUTH.name();
+
+  const STATUS_CLS = { OPEN: 'lvl-pending', NEW: 'lvl-pending', ANSWERED: 'lvl-confirmed', CLOSED: 'lvl-demo' };
+  const fmtDay = (ts) => new Date(ts || 0).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+
+  function timeAgo(ts) {
+    const s = Math.max(1, Math.round((Date.now() - (ts || 0)) / 1000));
+    if (s < 60) return s + 's';
+    if (s < 3600) return Math.round(s / 60) + 'm';
+    if (s < 86400) return Math.round(s / 3600) + 'h';
+    return Math.round(s / 86400) + 'd';
+  }
+
+  function render() {
+    const mine = TPB_STORE.myTickets();
+    $('spCount').textContent = mine.length
+      ? mine.length + ' ticket' + (mine.length > 1 ? 's' : '') + ' · ' + mine.filter(t => t.status !== 'CLOSED').length + ' open'
+      : '';
+    $('spList').innerHTML = mine.length ? mine.map(t => `
+      <div class="sp-ticket">
+        <div class="sp-t-head">
+          <span class="lvl ${STATUS_CLS[t.status] || 'lvl-demo'}">${esc(String(t.status || 'OPEN'))}</span>
+          <b class="sp-t-subj">${esc(t.subject || '—')}</b>
+          <span class="sp-t-when">${esc(timeAgo(t.at))} ago · ${esc(fmtDay(t.at))}</span>
+        </div>
+        <p class="sp-t-msg">${esc(t.msg || '')}</p>
+        ${t.reply ? `<div class="sp-t-reply"><b>🛟 ${esc(T('sp.devReply'))}</b><p>${esc(t.reply)}</p>
+          <span class="sp-t-when">${esc(timeAgo(t.repliedAt))} ago</span></div>` : ''}
+        <div class="btnrow" style="justify-content:flex-end">
+          ${t.status !== 'CLOSED'
+            ? `<button class="mini-btn danger" data-tclose="${t.id}" data-i18n="sp.closeTicket">CLOSE TICKET</button>`
+            : `<span class="doc-sub" data-i18n="sp.closedNote">closed — file a new ticket any time</span>`}
+        </div>
+      </div>`).join('')
+      : `<div class="bm-empty">${esc(T('sp.empty'))}</div>`;
+    TPB_UI.refreshIcons($('spList'));
+  }
+
+  /* close = two-click arm (no blocking confirm dialog) */
+  $('spList').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-tclose]');
+    if (!btn) return;
+    if (btn.dataset.armed) {
+      TPB_STORE.setTicketStatus(btn.dataset.tclose, 'CLOSED');
+      toast(T('sp.closedToast'), 'info');
+      render();
+    } else {
+      btn.dataset.armed = '1';
+      btn.textContent = T('sp.confirmClose');
+      setTimeout(() => { if (btn.isConnected) { delete btn.dataset.armed; render(); } }, 2600);
+    }
+  });
+
+  /* send to the dev team */
+  $('spSend').addEventListener('click', () => {
+    const cat = $('spCat').value;
+    const subj = $('spSubj').value.trim();
+    const msg = $('spMsg').value.trim();
+    if (!subj || !msg) { toast(T('sp.needBoth'), 'warn'); (subj ? $('spMsg') : $('spSubj')).focus(); return; }
+    let full = '[' + cat + '] ' + msg;
+    if ($('spTech').checked) {
+      full += '\n\n— technical —\npage: ' + (document.referrer || 'direct') + ' → ' + location.pathname
+        + '\nscreen: ' + window.innerWidth + '×' + window.innerHeight
+        + '\ntheme/lang: ' + document.documentElement.dataset.theme + ' / ' + document.documentElement.dataset.lang
+        + '\nbrowser: ' + navigator.userAgent;
+    }
+    TPB_STORE.addTicket({ user: me(), role: TPB_AUTH.roleLabel(), subject: '[' + cat + '] ' + subj, msg: full });
+    $('spSubj').value = ''; $('spMsg').value = '';
+    toast(T('sp.sentToast'), 'ok', 4500);
+    render();
+  });
+
+  render();
+  TPB_STORE.onChange(() => render());
+}
+</script>
+</body>
+</html>

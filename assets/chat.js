@@ -89,13 +89,22 @@ function renderChat() {
   document.getElementById('chAvatar').textContent = initials(other);
 
   const msgs = TPB_STORE.msgs(t.id);
-  box.innerHTML = msgs.length ? msgs.map(m => {
+  /* read receipts: my message at index i is READ once the other side's
+     read-count has passed it (threads keep per-role read counts) */
+  const theirRead = (t.read || {})[otherRole()] || 0;
+  box.innerHTML = msgs.length ? msgs.map((m, i) => {
     if (m.side === 'system') {
       return `<div class="msg-sys">✓ ${esc(m.text)} · ${m.time}</div>`;
     }
+    let ticks = '';
+    if (m.side === role() && t.status === 'open') {
+      ticks = (theirRead >= i + 1)
+        ? '<span class="rt rt-read">✓✓</span>'
+        : '<span class="rt">✓</span>';
+    }
     return `
     <div class="msg ${m.side === role() ? 'me' : 'them'}">${esc(m.text)}
-      <span class="mt">${m.side === role() ? T('ch.you') : m.side.toUpperCase()} · ${m.time}</span></div>`;
+      <span class="mt">${m.side === role() ? T('ch.you') : m.side.toUpperCase()} · ${m.time}${ticks}</span></div>`;
   }).join('') : `<div class="empty">${T('ch.noMsgs')}</div>`;
   box.scrollTop = box.scrollHeight;
 

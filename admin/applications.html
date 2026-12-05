@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TutorPoint :: Admin · Applications</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css?v=2.5">
+<link rel="stylesheet" href="../assets/glass.css?v=1.9">
+<link rel="stylesheet" href="../assets/theme.css?v=2.0">
+<link rel="stylesheet" href="assets/admin-style.css?v=2.1">
+<link rel="icon" type="image/png" href="../assets/logo.png?v=1.0">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('tpb_theme')||'sci-fi';document.documentElement.dataset.lang=localStorage.getItem('tpb_lang')||'en';document.documentElement.dataset.app='admin';}catch(e){}</script>
+</head>
+<body>
+<div class="scanlines"></div>
+<div class="orbs"><span class="o1"></span><span class="o2"></span><span class="o3"></span></div>
+
+<div id="admShell"></div>
+
+<script src="../assets/common.js?v=3.2"></script>
+<script src="../assets/store.js?v=2.3"></script>
+<script src="../assets/i18n.js?v=2.4"></script>
+<script src="assets/admin-i18n.js?v=1.3"></script>
+<script src="assets/admin-data.js?v=1.3"></script>
+<script src="assets/admin-core.js?v=2.1"></script>
+<script>
+/* ============================================================
+   ADMIN · APPLICATION MANAGEMENT — reads LIVE applications from
+   TPB_STORE. The guardian's approve/reject decision stays the
+   authoritative workflow step; the admin review here is an
+   ADVISORY final-clearance layer (writes a.adminReview + note)
+   and never changes the guardian's decision.
+   ============================================================ */
+const AQ = new URLSearchParams(location.search);
+const statusParam = AQ.get('status') || 'all';
+const TABS = [
+  ['all', T('ad.mAllApps')],
+  ['PENDING', T('ad.mPending')],
+  ['APPROVED', T('ad.mApproved')],
+  ['REJECTED', T('ad.mRejected')],
+];
+
+if (ADM.boot({
+  title: T('ad.apTitle'), sub: T('ad.apSub') + ' · ' + T('ad.liveData'),
+  bodyHtml: `
+    ${ADM.tabs('apTabs', TABS, statusParam)}
+    ${ADM.filters(`
+      <input type="search" id="apSearch" placeholder="${T('ad.fSearch')}" style="min-width:230px">
+      <span class="adm-count" id="apCount"></span>
+    `)}
+    ${ADM.tblWrap('apTbl', `<tr><th>ID</th><th>${T('ad.thTutor')}</th><th>${T('ad.thGuardian')} / ${T('ad.thPost')}</th><th>${T('ad.thExp')}</th><th>${T('ad.thDate')}</th><th>${T('ad.thStatus')}</th><th>Admin review</th><th>${T('ad.thActions')}</th></tr>`, 'apBody')}
+  `,
+})) {
+  const posts = () => TPB_STORE.posts();
+  const postOf = (a) => posts().find(p => String(p.id) === String(a.postId));
+  const dirOf = (name) => TPB_STORE.dirs().find(d => String(d.user).toUpperCase() === String(name || '').toUpperCase());
+
+  function rows() {
+    const q = document.getElementById('apSearch').value.trim().toLowerCase();
+    return TPB_STORE.apps().filter(a => {
+      if (statusParam !== 'all' && a.status !== statusParam) return false;
+      const hay = (a.tutor || '') + ' ' + (a.guardian || '') + ' ' + (a.postTitle || '');
+      if (q && !hay.toLowerCase().includes(q)) return false;
+      return true;
+    });
+  }
+
+  function render() {
+    const list = rows();
+    document.getElementById('apCount').textContent = list.length + ' / ' + TPB_STORE.apps().length;
+    document.getElementById('apBody').innerHTML = list.map(a => {
+      const p = postOf(a);
+      const ar = a.adminReview || 'NONE';
+      return `<tr>
+        <td><span style="font:700 11px var(--font-m);color:var(--dim)">${ADM.esc(String(a.id || '').slice(0, 10))}</span></td>
+        <td><b>${ADM.esc(a.tutor)}</b><span class="sub">${TPB_STORE.isVerified(a.tutor) ? '✓ verified' : 'unverified'}</span></td>
+        <td>${ADM.esc((p && (p.guardianName || p.guardian)) || a.guardian)}<span class="sub">${ADM.esc(a.postTitle || '')}</span></td>
+        <td>${ADM.money(a.exp || 0)}</td>
+        <td>${ADM.timeAgo(a.created)}</td>
+        <td>${ADM.badge(a.status)}</td>
+        <td>${ar === 'NONE' ? `<span class="lvl lvl-demo">${T('ad.apNone')}</span>` : ar === 'CLEARED' ? ADM.badge('CLEARED') : ar === 'BLOCKED' ? ADM.badge('BLOCKED') : ADM.badge(ar)}</td>
+        <td><div class="adm-acts">
+          <button class="mini-btn" data-view="${a.id}">${T('ad.view')}</button>
+          ${a.status === 'PENDING' ? `<button class="mini-btn warn" data-review="${a.id}">REVIEW</button>` : ''}
+        </div></td>
+      </tr>`;
+    }).join('') || ADM.empty('send', T('ad.emptySearch'));
+    ADM.refreshIcons();
+  }
+
+  document.getElementById('apTabs').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    location.href = b.dataset.t === 'all' ? 'applications.html' : 'applications.html?status=' + b.dataset.t;
+  });
+  document.getElementById('apSearch').addEventListener('input', render);
+
+  document.getElementById('apTbl').addEventListener('click', (e) => {
+    const vw = e.target.closest('[data-view]'), rv = e.target.closest('[data-review]');
+    const find = (id) => TPB_STORE.apps().find(x => String(x.id) === String(id));
+
+    if (vw) {
+      const a = find(vw.dataset.view); const p = postOf(a); const d = dirOf(a.tutor);
+      ADM.modal('apModal', T('ad.apDetail'), `
+        <div class="adm-hist"><h4 style="font:700 10px var(--font-m);letter-spacing:.12em;color:var(--dim);margin-bottom:6px">${T('ad.apTutorProfile')}</h4></div>
+        <dl class="adm-dl">
+          <dt>${T('ad.thTutor')}</dt><dd>${ADM.esc(a.tutor)} ${TPB_STORE.isVerified(a.tutor) ? '· ✓' : ''}</dd>
+          <dt>${T('ad.apQual')}</dt><dd>${ADM.esc((d && d.headline) || 'from the teacher directory (pending backend)')}</dd>
+          <dt>${T('ad.apExperience')}</dt><dd>${d && d.exp ? ADM.esc(d.exp) : '—'}<span class="sub">demo profile overlay — real profile API pending</span></dd>
+        </dl>
+        <div class="adm-hist"><h4 style="font:700 10px var(--font-m);letter-spacing:.12em;color:var(--dim);margin:10px 0 6px">${T('ad.apGuardianInfo')}</h4></div>
+        <dl class="adm-dl">
+          <dt>${T('ad.thGuardian')}</dt><dd>${ADM.esc((p && (p.guardianName || p.guardian)) || a.guardian)}</dd>
+          <dt>${T('ad.thPost')}</dt><dd>${ADM.esc(a.postTitle || '')} · ${ADM.esc((p && p.area) || '—')}</dd>
+          <dt>${T('ad.thExp')}</dt><dd>${ADM.money(a.exp || 0)} · ${ADM.esc(a.days || '')}</dd>
+          <dt>${T('ad.thDate')}</dt><dd>${ADM.fmtDate(a.created)}</dd>
+          <dt>${T('ad.apSelStatus')}</dt><dd>${ADM.badge(a.status)} — ${T('ad.apAdvisory')}</dd>
+        </dl>
+        <div class="btnrow" style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" data-close>${T('ad.close')}</button></div>`);
+      ADM.openModal('apModal');
+    }
+
+    if (rv) {
+      /* hold ONE parsed array reference — mutate it, then write it back
+         (apps() re-parses on every call, so a detached object would be lost) */
+      const apps = TPB_STORE.apps();
+      const a = apps.find(x => String(x.id) === String(rv.dataset.review));
+      ADM.modal('apRevModal', T('ad.apFinalApprove') + ' · ' + ADM.esc(a.tutor), `
+        <p class="adm-kpi-n">${T('ad.apAdvisory')}</p>
+        <label style="font:700 10px var(--font-m);letter-spacing:.12em;color:var(--dim)">${T('ad.reasonPh')} / ${T('ad.vfNotes')}</label>
+        <textarea id="apRevNote" placeholder="${T('ad.notePh')}"></textarea>
+        <div class="btnrow" style="display:flex;gap:8px;justify-content:flex-end">
+          <button class="btn danger" id="apBlock">${T('ad.apBlock')}</button>
+          <button class="btn primary" id="apClear">${T('ad.apFinalApprove')}</button>
+        </div>`);
+      ADM.openModal('apRevModal');
+      const finish = (verdict) => {
+        a.adminReview = verdict;
+        a.adminReviewNote = document.getElementById('apRevNote').value.trim();
+        a.adminReviewAt = Date.now();
+        TPB_STORE.write(TPB_STORE.APPS, apps);
+        if (a.guardian) TPB_STORE.addNotif(a.guardian, verdict === 'CLEARED' ? 'ok' : 'warn', 'nt.apReview', { a: a.tutor, b: a.postTitle }, 'approvals.html');
+        ADM.act('ADMIN REVIEW · ' + verdict, a.tutor + ' → ' + a.postTitle, a.adminReviewNote);
+        TPB_ADMIN.save();
+        document.querySelector('#apRevModal').classList.remove('open');
+        toast(verdict === 'CLEARED' ? 'Final clearance recorded (advisory — demo).' : 'Application blocked with reason (advisory — demo).', verdict === 'CLEARED' ? 'ok' : 'warn');
+        render();
+      };
+      document.getElementById('apClear').addEventListener('click', () => finish('CLEARED'));
+      document.getElementById('apBlock').addEventListener('click', () => finish('BLOCKED'));
+    }
+  });
+
+  render();
+  ADM.refreshBadges();
+}
+</script>
+</body>
+</html>

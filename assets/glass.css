@@ -690,3 +690,53 @@ body > .alertstrip { width: calc(100% - 2 * clamp(10px, 2.4vw, 26px)); max-width
 .pf-menu a:last-child .ic { color: #fb7185; }
 .bell-btn .me-av { width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; background: var(--grad); color: #fff; font: 800 12px/1 var(--font-d); overflow: hidden; }
 .bell-btn .me-av img { width: 100%; height: 100%; object-fit: cover; }
+
+/* ================= v1.9 · Phase-4 UI kit + admin console + a11y ================= */
+/* confirm / ticket dialogs */
+.cf-modal { max-width: 420px; width: min(92vw, 420px); }
+.cf-modal p { font: 500 13px/1.65 var(--font-b); color: var(--text); margin: 4px 0 12px; overflow-wrap: anywhere; }
+.cf-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.cf-head .ic { width: 18px; height: 18px; color: #fbbf24; flex: none; }
+.cf-head h3 { font: 800 13px/1.3 var(--font-d); letter-spacing: .8px; color: var(--text); text-transform: uppercase; }
+#ticketModal .modal { max-width: 460px; width: min(92vw, 460px); }
+#ticketModal input, #ticketModal textarea { margin-top: 4px; }
+/* loading state on buttons */
+.spinner {
+  display: inline-block; width: 12px; height: 12px; margin-right: 7px; flex: none;
+  border: 2px solid rgba(255, 255, 255, .28); border-top-color: #fff; border-radius: 50%;
+  animation: tpb-spin .7s linear infinite; vertical-align: -2px;
+}
+@keyframes tpb-spin { to { transform: rotate(360deg); } }
+.btn.is-busy, .mini-btn.is-busy { opacity: .82; pointer-events: none; }
+/* validation */
+.invalid { border-color: rgba(244, 63, 94, .65) !important; background: rgba(244, 63, 94, .07) !important; }
+/* consistent empty states (kit) */
+.empty-kit {
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  padding: 22px 14px; text-align: center;
+  border: 1px dashed var(--line); border-radius: 14px; background: rgba(10, 20, 34, .25);
+}
+.empty-kit .ic { width: 20px; height: 20px; color: var(--dim); }
+.empty-kit span { font: 500 11px/1.6 var(--font-b); color: var(--dim); letter-spacing: .3px; }
+/* chat read receipts */
+.rt { display: inline-block; margin-left: 6px; font-size: 9px; opacity: .7; }
+.rt-read { opacity: 1; color: #34d399; }
+/* toasts: assistive region */
+.toasts { position: fixed; right: 14px; bottom: 14px; z-index: 400; display: flex; flex-direction: column; gap: 8px; max-width: min(88vw, 340px); }
+/* a11y (37): visible focus everywhere, skip link */
+:focus-visible { outline: 2px solid #22d3ee; outline-offset: 2px; border-radius: 6px; }
+.skip-link {
+  position: fixed; top: -48px; left: 12px; z-index: 500; padding: 8px 14px;
+  background: #0b1220; color: #eafff3; border: 1px solid #22d3ee; border-radius: 10px;
+  font: 700 12px/1 var(--font-b); transition: top .2s ease;
+}
+.skip-link:focus { top: 12px; }
+/* admin console tabs wrap on phones */
+#adminRoot .tabs { flex-wrap: wrap; }
+/* responsive tables (36): phone-first stacking inside .table-wrap */
+@media (max-width: 640px) {
+  .tbl th { font-size: 8.5px; letter-spacing: 1px; }
+  .tbl td { font-size: 10.5px; padding: 7px 8px; }
+  .dw-tiles { display: grid; grid-template-columns: 1fr 1fr; }
+  #adBody .arow { flex-wrap: wrap; }
+}

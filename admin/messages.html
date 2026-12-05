@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TutorPoint :: Admin · Messages</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css?v=2.5">
+<link rel="stylesheet" href="../assets/glass.css?v=1.9">
+<link rel="stylesheet" href="../assets/theme.css?v=2.0">
+<link rel="stylesheet" href="assets/admin-style.css?v=2.1">
+<link rel="icon" type="image/png" href="../assets/logo.png?v=1.0">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('tpb_theme')||'sci-fi';document.documentElement.dataset.lang=localStorage.getItem('tpb_lang')||'en';document.documentElement.dataset.app='admin';}catch(e){}</script>
+</head>
+<body>
+<div class="scanlines"></div>
+<div class="orbs"><span class="o1"></span><span class="o2"></span><span class="o3"></span></div>
+
+<div id="admShell"></div>
+
+<script src="../assets/common.js?v=3.2"></script>
+<script src="../assets/store.js?v=2.3"></script>
+<script src="../assets/i18n.js?v=2.4"></script>
+<script src="assets/admin-i18n.js?v=1.3"></script>
+<script src="assets/admin-data.js?v=1.3"></script>
+<script src="assets/admin-core.js?v=2.1"></script>
+<script>
+/* ============================================================
+   ADMIN · MESSAGES MONITOR — read-only oversight of the LIVE
+   tuition threads from TPB_STORE. Message bodies stay private;
+   admins see participants, status and counts, and can FLAG a
+   thread for the moderation queue (demo metadata only).
+   ============================================================ */
+if (ADM.boot({
+  title: T('ad.msTitle'), sub: T('ad.msSub') + ' · ' + T('ad.liveData'),
+  bodyHtml: `
+    ${ADM.filters(`<span class="adm-count" id="msCount"></span>`)}
+    ${ADM.tblWrap('msTbl', `<tr><th>${T('ad.msThreads')}</th><th>${T('ad.thTutor')}</th><th>${T('ad.thGuardian')}</th><th>${T('ad.msMsgs')}</th><th>${T('ad.thStatus')}</th><th>Flags</th><th>${T('ad.thActions')}</th></tr>`, 'msBody')}
+  `,
+})) {
+  function render() {
+    const threads = TPB_STORE.threads();
+    document.getElementById('msCount').textContent = threads.length + ' threads · ' + T('ad.liveData');
+    document.getElementById('msBody').innerHTML = threads.map(t => {
+      const n = TPB_STORE.msgs(t.id).length;
+      const flagged = t.adminFlag ? ADM.badge('BLOCKED').replace('BLOCKED', T('ad.msFlagged')) : '<span class="lvl lvl-demo">—</span>';
+      return `<tr>
+        <td><b>${ADM.esc((t.post || 'Thread').slice(0, 34))}</b><span class="sub">#${ADM.esc(String(t.id).slice(0, 14))}</span></td>
+        <td>${ADM.esc(t.tutor)}</td>
+        <td>${ADM.esc(t.guardian)}</td>
+        <td>${n}</td>
+        <td><span class="lvl ${t.status === 'open' ? 'lvl-confirmed' : 'lvl-pending'}">${ADM.esc(String(t.status || '').toUpperCase())}</span></td>
+        <td>${flagged}</td>
+        <td><div class="adm-acts">
+          <button class="mini-btn ${t.adminFlag ? 'ok' : 'warn'}" data-flag="${t.id}">${t.adminFlag ? 'UN' + T('ad.msFlag') : T('ad.msFlag')}</button>
+        </div></td>
+      </tr>`;
+    }).join('') || ADM.empty('chat', T('ad.empty'));
+    ADM.refreshIcons();
+  }
+
+  document.getElementById('msTbl').addEventListener('click', (e) => {
+    const fl = e.target.closest('[data-flag]'); if (!fl) return;
+    const threads = TPB_STORE.threads();
+    const t = threads.find(x => String(x.id) === String(fl.dataset.flag));
+    t.adminFlag = !t.adminFlag;
+    TPB_STORE.write(TPB_STORE.THREADS, threads);
+    ADM.act(t.adminFlag ? 'FLAG THREAD' : 'UNFLAG THREAD', t.post || t.id, 'moderation queue');
+    TPB_ADMIN.save();
+    render();
+    toast(t.adminFlag ? 'Thread flagged for review (demo).' : 'Flag removed (demo).', t.adminFlag ? 'warn' : 'ok');
+  });
+
+  render();
+  ADM.refreshBadges();
+}
+</script>
+</body>
+</html>

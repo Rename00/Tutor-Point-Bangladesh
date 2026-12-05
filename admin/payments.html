@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TutorPoint :: Admin · Payments</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css?v=2.5">
+<link rel="stylesheet" href="../assets/glass.css?v=1.9">
+<link rel="stylesheet" href="../assets/theme.css?v=2.0">
+<link rel="stylesheet" href="assets/admin-style.css?v=2.1">
+<link rel="icon" type="image/png" href="../assets/logo.png?v=1.0">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('tpb_theme')||'sci-fi';document.documentElement.dataset.lang=localStorage.getItem('tpb_lang')||'en';document.documentElement.dataset.app='admin';}catch(e){}</script>
+</head>
+<body>
+<div class="scanlines"></div>
+<div class="orbs"><span class="o1"></span><span class="o2"></span><span class="o3"></span></div>
+
+<div id="admShell"></div>
+
+<script src="../vendor/chart.umd.min.js"></script>
+<script src="../assets/common.js?v=3.2"></script>
+<script src="../assets/store.js?v=2.3"></script>
+<script src="../assets/i18n.js?v=2.4"></script>
+<script src="assets/admin-i18n.js?v=1.3"></script>
+<script src="assets/admin-data.js?v=1.3"></script>
+<script src="assets/admin-core.js?v=2.1"></script>
+<script>
+/* ============================================================
+   ADMIN · PAYMENT MANAGEMENT — DEMONSTRATION RECORDS ONLY.
+   No real payment processing exists or is implied; rows are
+   generated data. KPIs, method filters, status tabs, transaction
+   detail + invoice preview, refund-request marking, reports tab
+   with CSV/PDF export UI.
+   ============================================================ */
+const PQ = new URLSearchParams(location.search);
+const view = PQ.get('view') || 'manage';
+
+if (ADM.boot({
+  title: T('ad.pmTitle'), sub: T('ad.pmSub'),
+  bodyHtml: `
+    ${ADM.tabs('pmTabs', [['manage', T('ad.mPayments')], ['transactions', T('ad.mTransactions')], ['reports', T('ad.mPayReports')]], view === 'transactions' ? 'transactions' : view === 'reports' ? 'reports' : 'manage')}
+    <div id="pmManage">
+      <div class="adm-kpis" id="pmKpis"></div>
+      ${ADM.filters(`
+        <input type="search" id="pmSearch" placeholder="${T('ad.fSearch')}" style="min-width:230px">
+        <select id="pmMethod">
+          <option value="all">${T('ad.fMethod')}: ${T('ad.fAll')}</option>
+          ${['bKash', 'Nagad', 'Rocket', 'SSLCommerz', 'Cash'].map(m => `<option>${m}</option>`).join('')}
+        </select>
+        <button class="mini-btn" id="pmCsv">${T('ad.export')}</button>
+        <span class="adm-count" id="pmCount"></span>
+      `)}
+      ${ADM.tblWrap('pmTbl', `<tr><th>${T('ad.thInvoice')}</th><th>${T('ad.thUser')}</th><th>${T('ad.thPurpose')}</th><th>${T('ad.thMethod')}</th><th>${T('ad.thAmount')}</th><th>${T('ad.thDate')}</th><th>${T('ad.thStatus')}</th><th>${T('ad.thActions')}</th></tr>`, 'pmBody')}
+    </div>
+    <div id="pmReports" style="display:none">
+      <div class="adm-grid">
+        ${ADM.panel(T('ad.pmByMethod'), T('ad.demoData'), '<div class="chart-box"><canvas id="chPayMethod"></canvas></div>')}
+        ${ADM.panel(T('ad.kTx'), T('ad.demoData'), '<div class="chart-box"><canvas id="chPayMonth"></canvas></div>')}
+        ${ADM.panel(T('ad.rpPay'), 'summary table', '<div class="adm-tbl-wrap"><table class="adm-tbl" id="pmSummary"><thead><tr><th>' + T('ad.fMethod') + '</th><th>' + T('ad.kTx') + '</th><th>' + T('ad.kSuccess') + '</th><th>' + T('ad.kFailed') + '</th><th>' + T('ad.thAmount') + '</th></tr></thead><tbody id="pmSumBody"></tbody></table></div>', true)}
+        <div class="adm-acts" style="grid-column:1/-1">
+          <button class="btn primary" id="pmCsv2"><i data-icon="download"></i><span>${T('ad.export')}</span></button>
+          <button class="btn" id="pmPdf"><i data-icon="file"></i><span>${T('ad.exportPdf')}</span></button>
+        </div>
+      </div>
+    </div>
+  `,
+})) {
+  const S = TPB_ADMIN.state();
+
+  /* tabs */
+  document.getElementById('pmTabs').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    const t = b.dataset.t;
+    location.href = t === 'manage' ? 'payments.html' : 'payments.html?view=' + t;
+  });
+  const showView = (t) => {
+    document.getElementById('pmManage').style.display = t === 'reports' ? 'none' : '';
+    document.getElementById('pmReports').style.display = t === 'reports' ? '' : 'none';
+    if (t === 'reports') buildReports();
+  };
+  showView(view);
+
+  /* KPIs (function declarations — hoisted, buildReports may run first) */
+  function cnt(st) { return S.payments.filter(p => p.status === st).length; }
+  function sum(list) { return list.reduce((a, p) => a + p.amount, 0); }
+  function kpis() {
+    document.getElementById('pmKpis').innerHTML = [
+      ADM.kpi(T('ad.kTx'), 'wallet', S.payments.length, T('ad.demoData')),
+      ADM.kpi(T('ad.kSuccess'), 'check', cnt('SUCCESS'), ADM.money(sum(S.payments.filter(p => p.status === 'SUCCESS'))), 'vok'),
+      ADM.kpi(T('ad.kPend'), 'clock', cnt('PENDING'), T('ad.demoData'), 'vwarn'),
+      ADM.kpi(T('ad.kFailed'), 'x', cnt('FAILED'), T('ad.demoData'), 'vbad'),
+      ADM.kpi(T('ad.kRefunds'), 'arrow', cnt('REFUND_REQ') + cnt('REFUNDED'), cnt('REFUND_REQ') + ' requests open', 'v3'),
+    ].join('');
+  }
+  kpis();
+
+  function rows() {
+    const q = document.getElementById('pmSearch').value.trim().toLowerCase();
+    const m = document.getElementById('pmMethod').value;
+    return S.payments.filter(p => {
+      if (m !== 'all' && p.method !== m) return false;
+      if (q && !((p.user || '') + ' ' + (p.invoice || '') + ' ' + (p.ref || '')).toLowerCase().includes(q)) return false;
+      return true;
+    });
+  }
+  function render() {
+    const list = rows();
+    document.getElementById('pmCount').textContent = list.length + ' / ' + S.payments.length;
+    document.getElementById('pmBody').innerHTML = list.map(p => `
+      <tr>
+        <td><span style="font:700 11px var(--font-m);color:var(--dim)">${ADM.esc(p.invoice)}</span></td>
+        <td><b>${ADM.esc(p.user)}</b><span class="sub">${ADM.esc(String(p.role).toUpperCase())}</span></td>
+        <td>${ADM.esc(p.purpose)}</td>
+        <td><span class="lvl lvl-demo">${ADM.esc(p.method)}</span></td>
+        <td><b>${ADM.money(p.amount)}</b><span class="sub">fee ${ADM.money(p.fee)}</span></td>
+        <td>${ADM.fmtDate(p.date)}</td>
+        <td>${ADM.badge(p.status)}</td>
+        <td><div class="adm-acts">
+          <button class="mini-btn" data-view="${p.id}">${T('ad.view')}</button>
+          ${p.status === 'REFUND_REQ' ? `<button class="mini-btn warn" data-refund="${p.id}">${T('ad.pmRefund')}</button>` : ''}
+        </div></td>
+      </tr>`).join('') || ADM.empty('wallet', T('ad.emptySearch'));
+    ADM.refreshIcons();
+  }
+  ['pmSearch', 'pmMethod'].forEach(id => document.getElementById(id).addEventListener('input', render));
+
+  document.getElementById('pmTbl').addEventListener('click', (e) => {
+    const vw = e.target.closest('[data-view]'), rf = e.target.closest('[data-refund]');
+    const find = (id) => S.payments.find(p => p.id === id);
+    if (vw) {
+      const p = find(vw.dataset.view);
+      ADM.modal('pmModal', T('ad.pmTxDetail') + ' · ' + ADM.esc(p.invoice), `
+        <dl class="adm-dl">
+          <dt>${T('ad.thInvoice')}</dt><dd>${ADM.esc(p.invoice)}</dd>
+          <dt>${T('ad.thUser')}</dt><dd>${ADM.esc(p.user)} · ${ADM.esc(String(p.role).toUpperCase())}</dd>
+          <dt>${T('ad.thPurpose')}</dt><dd>${ADM.esc(p.purpose)}</dd>
+          <dt>${T('ad.thMethod')}</dt><dd>${ADM.esc(p.method)} · ref ${ADM.esc(p.ref)}</dd>
+          <dt>${T('ad.thAmount')}</dt><dd><b>${ADM.money(p.amount)}</b> + fee ${ADM.money(p.fee)}</dd>
+          <dt>${T('ad.thDate')}</dt><dd>${ADM.fmtDate(p.date)}</dd>
+          <dt>${T('ad.thStatus')}</dt><dd>${ADM.badge(p.status)}</dd>
+          <dt>Contact</dt><dd>${ADM.esc(p.contact)}</dd>
+        </dl>
+        <div class="adm-hist"><h4 style="font:700 10px var(--font-m);letter-spacing:.12em;color:var(--dim);margin-bottom:6px">${T('ad.pmInvoice')}</h4>
+          <div style="border:1px dashed var(--line);border-radius:12px;padding:14px;font:500 12px/1.7 var(--font-b);color:var(--dim)">
+            <b style="color:var(--text)">TutorPoint Bangladesh — INVOICE ${ADM.esc(p.invoice)}</b><br>
+            ${ADM.esc(p.purpose)} — ${ADM.money(p.amount)} via ${ADM.esc(p.method)}<br>
+            Platform fee ${ADM.money(p.fee)} · ${ADM.fmtDate(p.date)} · ${ADM.badge(p.status)}
+          </div>
+        </div>
+        <p class="adm-kpi-n">⚠ ${T('ad.pmDemoNote')}</p>
+        <div class="btnrow" style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" data-close>${T('ad.close')}</button></div>`);
+      ADM.openModal('pmModal');
+    }
+    if (rf) { TPB_ADMIN.setPaymentStatus(rf.dataset.refund, 'REFUNDED'); kpis(); render(); toast('Refund recorded (demo — no real money movement).', 'ok'); }
+  });
+
+  /* CSV export of the current table */
+  const doCsv = () => {
+    ADM.exportCSV('tutorpoint-payments-demo', [['Invoice', 'User', 'Role', 'Purpose', 'Method', 'Amount', 'Fee', 'Date', 'Status'],
+      ...rows().map(p => [p.invoice, p.user, p.role, p.purpose, p.method, p.amount, p.fee, p.date, p.status])]);
+  };
+  document.getElementById('pmCsv').addEventListener('click', doCsv);
+  document.getElementById('pmCsv2').addEventListener('click', doCsv);
+  document.getElementById('pmPdf').addEventListener('click', () => ADM.exportPDF());
+
+  function buildReports() {
+    const g = S.growth;
+    const C = ADM.chartColors();
+    const methods = ['bKash', 'Nagad', 'Rocket', 'SSLCommerz', 'Cash'];
+    ADM.chart('chPayMethod', {
+      type: 'bar',
+      data: { labels: methods, datasets: [{ label: '৳ volume', data: methods.map(m => sum(S.payments.filter(p => p.method === m))), backgroundColor: ['rgba(252,28,113,.5)', 'rgba(233,80,32,.5)', 'rgba(226,38,98,.5)', 'rgba(41,110,255,.5)', 'rgba(52,211,153,.5)'], borderRadius: 6 }]},
+      options: { maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: C.grid } }, x: { grid: { display: false } } } },
+    });
+    ADM.chart('chPayMonth', {
+      type: 'line',
+      data: { labels: g.months, datasets: [{ label: '৳ / month (demo)', data: g.months.map((_, i) => sum(S.payments) * (0.6 + 0.5 * Math.sin(i / 1.8 + 1))), borderColor: C.p2, backgroundColor: 'rgba(34,211,238,.1)', fill: true, tension: .35, pointRadius: 2 }]},
+      options: { maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: C.grid } }, x: { grid: { display: false } } } },
+    });
+    document.getElementById('pmSumBody').innerHTML = methods.map(m => {
+      const list = S.payments.filter(p => p.method === m);
+      return `<tr><td><b>${m}</b></td><td>${list.length}</td><td>${list.filter(p => p.status === 'SUCCESS').length}</td><td>${list.filter(p => p.status === 'FAILED').length}</td><td>${ADM.money(sum(list))}</td></tr>`;
+    }).join('') || ADM.empty('wallet', T('ad.empty'));
+  }
+
+  render();
+  ADM.refreshBadges();
+}
+</script>
+</body>
+</html>

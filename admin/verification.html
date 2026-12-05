@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TutorPoint :: Admin · Verification</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css?v=2.5">
+<link rel="stylesheet" href="../assets/glass.css?v=1.9">
+<link rel="stylesheet" href="../assets/theme.css?v=2.0">
+<link rel="stylesheet" href="assets/admin-style.css?v=2.1">
+<link rel="icon" type="image/png" href="../assets/logo.png?v=1.0">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('tpb_theme')||'sci-fi';document.documentElement.dataset.lang=localStorage.getItem('tpb_lang')||'en';document.documentElement.dataset.app='admin';}catch(e){}</script>
+</head>
+<body>
+<div class="scanlines"></div>
+<div class="orbs"><span class="o1"></span><span class="o2"></span><span class="o3"></span></div>
+
+<div id="admShell"></div>
+
+<script src="../assets/common.js?v=3.2"></script>
+<script src="../assets/store.js?v=2.3"></script>
+<script src="../assets/i18n.js?v=2.4"></script>
+<script src="assets/admin-i18n.js?v=1.3"></script>
+<script src="assets/admin-data.js?v=1.3"></script>
+<script src="assets/admin-core.js?v=2.1"></script>
+<script>
+/* ============================================================
+   ADMIN · VERIFICATION MANAGEMENT (demonstration data).
+   Documents are mock cards that stay REDACTED until an
+   authorized staff member clicks reveal — no real document
+   bytes are ever shipped to this frontend (real previews will
+   be backend-served, per-document, with authorization).
+   ============================================================ */
+const VQ = new URLSearchParams(location.search);
+const roleParam = (VQ.get('role') || 'teacher').toLowerCase();
+const TABS = [
+  ['teacher', T('ad.mTVerification')],
+  ['guardian', T('ad.mGVerification')],
+  ['student', T('ad.mSVerification')],
+];
+const typeLabel = { NID: T('ad.vfNid'), BIRTH: T('ad.vfBirth'), STUDENT_ID: T('ad.vfStudentId') };
+
+if (ADM.boot({
+  title: T('ad.vfTitle'), sub: T('ad.vfSub') + ' · ' + T('ad.demoData'),
+  bodyHtml: `
+    ${ADM.tabs('vfTabs', TABS, roleParam)}
+    ${ADM.filters(`
+      <input type="search" id="vfSearch" placeholder="${T('ad.fSearch')}" style="min-width:230px">
+      <select id="vfStatus">
+        <option value="all">${T('ad.fStatus')}: ${T('ad.fAll')}</option>
+        <option value="PENDING">${T('ad.vfPending')}</option>
+        <option value="APPROVED">${T('ad.vfApproved')}</option>
+        <option value="REJECTED">${T('ad.vfRejected')}</option>
+        <option value="REUPLOAD">${T('ad.vfReuploadSt')}</option>
+      </select>
+      <span class="adm-count" id="vfCount"></span>
+    `)}
+    ${ADM.tblWrap('vfTbl', `<tr><th>${T('ad.thUser')}</th><th>${T('ad.thRole')}</th><th>${T('ad.thDoc')}</th><th>${T('ad.thDate')}</th><th>${T('ad.thStatus')}</th><th>${T('ad.thActions')}</th></tr>`, 'vfBody')}
+  `,
+})) {
+  function rows() {
+    const q = document.getElementById('vfSearch').value.trim().toLowerCase();
+    const st = document.getElementById('vfStatus').value;
+    return TPB_ADMIN.state().verifications.filter(v => {
+      if (v.role !== roleParam) return false;
+      if (st !== 'all' && v.status !== st) return false;
+      if (q && !v.user.toLowerCase().includes(q)) return false;
+      return true;
+    });
+  }
+
+  function render() {
+    const list = rows();
+    document.getElementById('vfCount').textContent = list.length + ' / ' + TPB_ADMIN.state().verifications.filter(v => v.role === roleParam).length;
+    document.getElementById('vfBody').innerHTML = list.map(v => `
+      <tr>
+        <td><b>${ADM.esc(v.user)}</b></td>
+        <td><span class="lvl lvl-demo">${ADM.esc(String(v.role).toUpperCase())}</span></td>
+        <td>${ADM.esc(typeLabel[v.type] || v.type)}</td>
+        <td>${ADM.fmtDate(v.submitted)}</td>
+        <td>${ADM.badge(v.status)}</td>
+        <td><div class="adm-acts">
+          <button class="mini-btn" data-view="${v.id}">${T('ad.view')}</button>
+          ${v.status === 'PENDING' ? `
+            <button class="mini-btn ok" data-ok="${v.id}">${T('ad.approve')}</button>
+            <button class="mini-btn danger" data-no="${v.id}">${T('ad.reject')}</button>
+            <button class="mini-btn warn" data-reup="${v.id}">RE-UPLOAD</button>` : ''}
+        </div></td>
+      </tr>`).join('') || ADM.empty('badge', T('ad.emptySearch'));
+    ADM.refreshIcons();
+  }
+
+  document.getElementById('vfTabs').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    location.href = 'verification.html?role=' + b.dataset.t;
+  });
+  ['vfSearch', 'vfStatus'].forEach(id => document.getElementById(id).addEventListener('input', render));
+
+  document.getElementById('vfTbl').addEventListener('click', (e) => {
+    const vw = e.target.closest('[data-view]'), ok = e.target.closest('[data-ok]'),
+          no = e.target.closest('[data-no]'), re = e.target.closest('[data-reup]');
+    const find = (el) => TPB_ADMIN.state().verifications.find(v => v.id === (el.dataset.view || el.dataset.ok || el.dataset.no || el.dataset.reup));
+
+    if (vw) {
+      const v = find(vw);
+      const hist = v.history.map(h => `<div class="adm-hist-row"><b>${ADM.fmtDate(h.at)}</b><span>${ADM.esc(h.ev)}</span></div>`).join('');
+      const docCard = (title) => `
+        <div class="adm-doc" data-doc>
+          <h4>${title}</h4>
+          <div class="doc-lines"><span></span><span></span><span></span><span></span></div>
+          <span class="doc-seal">TP · DOC</span>
+          <div class="redact-tag">🔒 ${T('ad.vfRedacted')}<br><small style="font:600 9px var(--font-m)">${T('ad.vfReveal')}</small></div>
+        </div>`;
+      ADM.modal('vfModal', T('ad.vfDetail') + ' · ' + ADM.esc(v.user), `
+        <dl class="adm-dl">
+          <dt>${T('ad.thRole')}</dt><dd>${ADM.esc(String(v.role).toUpperCase())}</dd>
+          <dt>${T('ad.thDoc')}</dt><dd>${ADM.esc(typeLabel[v.type] || v.type)}</dd>
+          <dt>${T('ad.thDate')}</dt><dd>${ADM.fmtDate(v.submitted)}</dd>
+          <dt>${T('ad.thStatus')}</dt><dd>${ADM.badge(v.status)}</dd>
+        </dl>
+        <div class="adm-docs">${docCard(T('ad.vfNid').split(' ')[0] + ' — FRONT')}${docCard('BACK / ATTACHMENT')}</div>
+        <div class="btnrow" style="display:flex;gap:8px">
+          <button class="mini-btn" id="vfReveal" style="margin-left:0"><i data-icon="eye"></i>${T('ad.vfReveal')}</button>
+        </div>
+        <div class="adm-hist"><h4 style="font:700 10px var(--font-m);letter-spacing:.12em;color:var(--dim);margin-bottom:6px">${T('ad.vfHistory')}</h4>${hist}</div>
+        <label style="font:700 10px var(--font-m);letter-spacing:.12em;color:var(--dim)">${T('ad.vfNotes')}</label>
+        <textarea id="vfNote" placeholder="${T('ad.notePh')}">${ADM.esc(v.notes || '')}</textarea>
+        <p class="adm-kpi-n">⚠ ${T('ad.demoData')} — the "document" above is a mock card, not a real upload. Real previews will be served by the backend with per-document authorization.</p>
+        <div class="btnrow" style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" data-close>${T('ad.close')}</button></div>`);
+      ADM.openModal('vfModal');
+      document.getElementById('vfReveal').addEventListener('click', () => {
+        const docs = document.querySelectorAll('#vfModal .adm-doc');
+        const on = !docs[0].classList.contains('revealed');
+        docs.forEach(d => d.classList.toggle('revealed', on));
+        TPB_ADMIN.log(on ? 'DOC REVEAL' : 'DOC HIDE', v.user, v.type + ' · authorized staff');
+        TPB_ADMIN.save();
+        document.getElementById('vfReveal').innerHTML = '<i data-icon="' + (on ? 'eye-off' : 'eye') + '"></i>' + (on ? T('ad.vfHide') : T('ad.vfReveal'));
+        ADM.refreshIcons();
+      });
+    }
+
+    if (ok || no || re) {
+      const v = find(ok || no || re);
+      const st = ok ? 'APPROVED' : no ? 'REJECTED' : 'REUPLOAD';
+      ADM.modal('vfDecModal', (st === 'APPROVED' ? T('ad.vfApprove') : st === 'REJECTED' ? T('ad.vfReject') : T('ad.vfReupload')) + ' · ' + ADM.esc(v.user), `
+        <label style="font:700 10px var(--font-m);letter-spacing:.12em;color:var(--dim)">${T('ad.vfNotes')}</label>
+        <textarea id="vfDecNote" placeholder="${st === 'REUPLOAD' ? T('ad.reasonPh') : T('ad.notePh')}"></textarea>
+        <div class="btnrow" style="display:flex;gap:8px;justify-content:flex-end">
+          <button class="btn" data-close>${T('ad.cancel')}</button>
+          <button class="btn primary" id="vfDecGo">${st === 'APPROVED' ? T('ad.approve') : st === 'REJECTED' ? T('ad.reject') : T('ad.vfReupload')}</button>
+        </div>`);
+      ADM.openModal('vfDecModal');
+      document.getElementById('vfDecGo').addEventListener('click', () => {
+        TPB_ADMIN.decideVerification(v.id, st, document.getElementById('vfDecNote').value.trim());
+        document.querySelector('#vfDecModal').classList.remove('open');
+        toast(st === 'APPROVED' ? T('ad.vfToastOk') : T('ad.vfToastNo'), st === 'APPROVED' ? 'ok' : 'warn');
+        render();
+      });
+    }
+  });
+
+  render();
+  ADM.refreshBadges();
+}
+</script>
+</body>
+</html>

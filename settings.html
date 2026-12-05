@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TutorPoint :: Settings — Account, Security &amp; Preferences</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css?v=2.5">
+<link rel="stylesheet" href="assets/glass.css?v=1.9">
+<link rel="stylesheet" href="assets/theme.css?v=2.0">
+<link rel="icon" type="image/png" href="assets/logo.png?v=1.0">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('tpb_theme')||'sci-fi';document.documentElement.dataset.lang=localStorage.getItem('tpb_lang')||'en';var __r=null;try{__r=sessionStorage.getItem('tpb_role');}catch(e){}document.documentElement.dataset.userrole=__r||'guardian';}catch(e){}</script>
+</head>
+<body>
+<div class="scanlines"></div>
+
+<!-- ================= HEADER (topnav filled by nav.js · avatar cluster by common.js) ================= -->
+<header class="topbar">
+  <a class="brand" href="index.html">
+    <span class="brand-mark logo-mark"><img class="brand-logo" src="assets/logo.png?v=1.0" alt="TutorPoint logo"></span>
+    <span class="brand-name">TUTOR<b>POINT</b><small data-i18n="brand.sub">SMART TUTOR NETWORK</small></span>
+  </a>
+  <nav class="topnav"></nav>
+</header>
+
+<!-- ================= MAIN ================= -->
+<main class="grid cols3" style="grid-template-columns:1fr;max-width:940px;margin:0 auto">
+
+  <section class="col">
+    <div class="panel">
+      <div class="panel-head">
+        <h2>⚙ <span data-i18n="st.title">SETTINGS</span></h2>
+        <span class="p-note" data-i18n="st.sub">account · security · preferences</span>
+      </div>
+      <p class="doc-sub" data-i18n="st.intro">Every change to your account details is confirmed twice: a 6-digit code is sent to your active email, and your account password is required. This is a frontend demonstration — the code arrives in the in-app DEMO MAIL inbox instead of a real email, and no password ever leaves this device.</p>
+    </div>
+
+    <!-- ACCOUNT DETAILS -->
+    <div class="panel">
+      <div class="panel-head">
+        <h2>👤 <span data-i18n="st.acctH2">◈ ACCOUNT DETAILS</span></h2>
+        <span class="p-note" id="stAcctState"></span>
+      </div>
+      <div class="acct-grid">
+        <div class="fld"><label data-i18n="st.fName">DISPLAY NAME (ACCOUNT NAME)</label>
+          <input type="text" id="inName" maxlength="40"></div>
+        <div class="fld"><label data-i18n="st.fEmail">EMAIL (ACTIVE MAIL)</label>
+          <input type="email" id="inEmail" placeholder="you@gmail.com"></div>
+        <div class="fld"><label data-i18n="st.fPhone">PHONE (+880)</label>
+          <input type="tel" id="inPhone" placeholder="+8801XXXXXXXXX"></div>
+        <div class="fld"><label data-i18n="st.fDistrict">DISTRICT</label>
+          <select id="inDistrict"><option value="">—</option></select></div>
+        <div class="fld"><label data-i18n="st.fUpazila">UPAZILA / AREA</label>
+          <input type="text" id="inUpazila" maxlength="60" placeholder="e.g. Mirpur, Cumilla Sadar"></div>
+      </div>
+      <div class="btnrow" style="justify-content:flex-end">
+        <button class="btn ghost" id="stReset" data-i18n="ui.reset">RESET</button>
+        <button class="btn primary" id="stSave"><i data-icon="lock"></i><span data-i18n="st.saveDetails">SAVE — CONFIRM BY MAIL + PASSWORD</span></button>
+      </div>
+      <p class="doc-sub" data-i18n="st.acctNote">Renaming the account moves every tuition, chat, payment and ticket to the new name. Changing the email moves future verification mails — the confirmation code always goes to the email currently on file.</p>
+    </div>
+
+    <!-- SECURITY · PASSWORD -->
+    <div class="panel">
+      <div class="panel-head">
+        <h2>🔒 <span data-i18n="st.pwH2">◈ SECURITY · ACCOUNT PASSWORD</span></h2>
+        <span class="lvl lvl-demo" id="pwState">—</span>
+      </div>
+      <div id="pwCurWrap" class="fld" style="display:none"><label data-i18n="st.fCurPw">CURRENT PASSWORD</label>
+        <div class="pw-wrap"><input type="password" id="pwCur" autocomplete="current-password" placeholder="••••••••">
+        <button type="button" class="pw-eye" id="pwCurEye" aria-label="Show or hide password"><i data-icon="eye"></i></button></div></div>
+      <div class="acct-grid">
+        <div class="fld"><label data-i18n="st.fNewPw">NEW PASSWORD (MIN 8)</label>
+          <div class="pw-wrap"><input type="password" id="pwNew" autocomplete="new-password" placeholder="••••••••">
+          <button type="button" class="pw-eye" id="pwNewEye" aria-label="Show or hide password"><i data-icon="eye"></i></button></div>
+          <div class="pw-meter"><span class="pw-track"><i id="pwBar"></i></span><em id="pwHint"></em></div></div>
+        <div class="fld"><label data-i18n="st.fNewPw2">REPEAT NEW PASSWORD</label>
+          <input type="password" id="pwNew2" autocomplete="new-password" placeholder="••••••••"></div>
+      </div>
+      <div class="btnrow" style="justify-content:flex-end">
+        <button class="btn primary" id="pwSave"><i data-icon="key"></i><span id="pwSaveTxt" data-i18n="st.pwSet">SET PASSWORD — CONFIRM BY MAIL</span></button>
+      </div>
+      <p class="doc-sub" data-i18n="st.pwNote">The password protects every account change. It is stored only on this device as a salted hash (demo) — with the real backend it becomes a proper server-side credential.</p>
+    </div>
+
+    <!-- APPEARANCE & LANGUAGE -->
+    <div class="panel">
+      <div class="panel-head">
+        <h2>🎨 <span data-i18n="st.appearH2">◈ APPEARANCE &amp; LANGUAGE</span></h2>
+        <span class="p-note" data-i18n="st.appearSub">same engines as the topbar switchers</span>
+      </div>
+      <div class="acct-grid">
+        <div class="fld"><label data-i18n="st.fTheme">THEME</label><div id="prefThemes"></div></div>
+        <div class="fld"><label data-i18n="st.fLang">LANGUAGE</label><div id="prefLangs"></div></div>
+      </div>
+    </div>
+
+    <!-- SESSION -->
+    <div class="panel">
+      <div class="panel-head">
+        <h2>⏻ <span data-i18n="st.sessionH2">◈ SESSION</span></h2>
+        <span class="p-note"><span data-user class="g">—</span> · <span data-role class="a">—</span></span>
+      </div>
+      <div class="btnrow" style="justify-content:flex-end">
+        <a class="btn ghost" href="profile.html"><i data-icon="user"></i><span data-i18n="pf.myProfileChip">MY PROFILE</span></a>
+        <a class="btn ghost" href="support.html"><i data-icon="info"></i><span data-i18n="nav.support">SUPPORT</span></a>
+        <button class="btn btn-red" id="stSignout"><i data-icon="power"></i><span data-i18n="nav.signOut">SIGN OUT</span></button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span data-i18n="idx.footer">tutorpoint.com.bd · made for the students &amp; guardians of Bangladesh</span>
+</footer>
+
+<!-- ================= CONFIRM CHANGES MODAL (mail code + password) ================= -->
+<div class="modal-overlay" id="cfOverlay">
+  <div class="modal cf-modal" role="alertdialog" aria-modal="true">
+    <div class="cf-head"><i data-icon="lock"></i><h3 data-i18n="st.cfTitle">CONFIRM IT'S YOU</h3></div>
+    <p id="cfWhat" class="doc-sub"></p>
+
+    <div class="dm-card" id="dmCard">
+      <div class="dm-head">✉ <span data-i18n="st.dmHead">DEMO MAIL — IN-APP INBOX (no real email is sent)</span></div>
+      <div class="dm-row"><b data-i18n="st.dmFrom">From</b><span>no-reply@tutorpoint.com.bd</span></div>
+      <div class="dm-row"><b data-i18n="st.dmTo">To</b><span id="dmTo">—</span></div>
+      <div class="dm-row"><b data-i18n="st.dmSubj">Subject</b><span data-i18n="st.dmSubjTxt">TutorPoint verification code</span></div>
+      <div class="dm-code" id="dmCode">——————</div>
+      <div class="dm-sub" data-i18n="st.dmExp">Code expires in 5 minutes. With the real backend this mail is delivered to your inbox.</div>
+    </div>
+
+    <div class="fld" id="cfCodeWrap"><label data-i18n="st.cfCode">6-DIGIT CODE FROM YOUR ACTIVE MAIL</label>
+      <input type="text" id="cfCode" inputmode="numeric" maxlength="6" placeholder="••••••" style="font-family:var(--mono);letter-spacing:6px">
+    </div>
+    <div class="fld" id="cfPassWrap"><label data-i18n="st.cfPass">ACCOUNT PASSWORD</label>
+      <div class="pw-wrap"><input type="password" id="cfPass" autocomplete="current-password" placeholder="••••••••">
+      <button type="button" class="pw-eye" id="cfPassEye" aria-label="Show or hide password"><i data-icon="eye"></i></button></div>
+    </div>
+    <div class="acct-grid" id="cfCreateWrap" style="display:none">
+      <div class="fld"><label data-i18n="st.cfCreate">CREATE ACCOUNT PASSWORD (MIN 8)</label>
+        <input type="password" id="cfNewPw" autocomplete="new-password" placeholder="••••••••"></div>
+      <div class="fld"><label data-i18n="st.cfCreate2">REPEAT IT</label>
+        <input type="password" id="cfNewPw2" autocomplete="new-password" placeholder="••••••••"></div>
+    </div>
+
+    <div class="adm-err" id="cfErr" style="display:none"></div>
+    <div class="btnrow">
+      <button class="btn ghost" id="cfCancel" data-i18n="ui.cancel">CANCEL</button>
+      <button class="btn primary" id="cfGo"><i data-icon="check"></i><span data-i18n="st.cfGo">CONFIRM &amp; APPLY</span></button>
+    </div>
+  </div>
+</div>
+
+<script src="assets/common.js?v=3.2"></script>
+<script src="assets/auth.js?v=1.6"></script>
+<script src="assets/store.js?v=2.3"></script>
+<script src="assets/locations.js?v=1.0"></script>
+<script src="assets/i18n.js?v=2.4"></script>
+<script src="assets/nav.js?v=2.2"></script>
+<script>
+/* ============================================================
+   SETTINGS — account details + password, both confirmed with a
+   code sent to the ACTIVE email + the account password (demo:
+   in-app mock inbox, salted hash stored locally). Reuses the
+   shared store / auth / i18n / theme engines.
+   ============================================================ */
+if (TPB_AUTH.requireAuth()) {          /* signed-out visitors go to login */
+  TPB_AUTH.decorate();
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => (
+    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const me = () => TPB_AUTH.name();
+
+  /* ---- salted demo hash (crypto.subtle on secure contexts, tiny fallback elsewhere) ---- */
+  async function sha256Hex(s) {
+    try {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+      return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+    } catch (e) {
+      let h1 = 0xdeadbeef ^ s.length, h2 = 0x41c6ce6e ^ s.length;
+      for (let i = 0; i < s.length; i++) {
+        const ch = s.charCodeAt(i);
+        h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677);
+      }
+      h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+      h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+      return 'f' + (h2 >>> 0).toString(16) + (h1 >>> 0).toString(16);
+    }
+  }
+  const passHashOf = (pw) => sha256Hex('tpb::' + me() + '::' + pw);
+
+  /* ---- district select from the shared location dataset ---- */
+  (function fillDistricts() {
+    const sel = $('inDistrict');
+    Object.keys(TPB_LOC.DISTRICTS).sort().forEach(d => {
+      const o = document.createElement('option'); o.value = d; o.textContent = d; sel.appendChild(o);
+    });
+  })();
+
+  /* ---- current values ---- */
+  function profileNow() { return TPB_STORE.profile(me()); }
+  function current() {
+    const p = profileNow();
+    return {
+      name: me(),
+      email: p.email || '',
+      phone: p.phone || '',
+      district: p.district || '',
+      upazila: p.upazila || p.area || '',
+      passHash: p.passHash || '',
+    };
+  }
+  let cur = current();
+
+  function render() {
+    cur = current();
+    $('inName').value = cur.name;
+    $('inEmail').value = cur.email;
+    $('inPhone').value = cur.phone;
+    $('inDistrict').value = cur.district;
+    $('inUpazila').value = cur.upazila;
+    $('stAcctState').textContent = cur.email
+      ? T('st.activeMail', { a: cur.email }) : T('st.noMail');
+    /* password panel state */
+    const has = !!cur.passHash;
+    $('pwState').textContent = has ? T('st.pwSetShort') : T('st.pwMissingShort');
+    $('pwState').className = 'lvl ' + (has ? 'lvl-confirmed' : 'lvl-pending');
+    $('pwCurWrap').style.display = has ? '' : 'none';
+    $('pwSaveTxt').textContent = has ? T('st.pwChange') : T('st.pwSet');
+    TPB_UI.refreshIcons(document.body);
+  }
+
+  /* ---- password strength meter ---- */
+  $('pwNew').addEventListener('input', () => {
+    const v = $('pwNew').value;
+    let score = 0;
+    if (v.length >= 8) score++;
+    if (v.length >= 12) score++;
+    if (/[A-Za-z]/.test(v) && /\d/.test(v)) score++;
+    if (/[^A-Za-z0-9]/.test(v)) score++;
+    const bar = $('pwBar'), hint = $('pwHint');
+    const lv = v ? ['—', T('st.weak'), T('st.okay'), T('st.strong'), T('st.excellent')][Math.max(1, score)] : '';
+    bar.style.width = (v ? Math.min(100, v.length * 8 + score * 10) : 0) + '%';
+    bar.style.background = score <= 1 ? 'var(--red)' : score === 2 ? 'var(--amber)' : 'var(--green)';
+    hint.textContent = v ? lv : '';
+  });
+
+  /* ---- show/hide password eyes ---- */
+  [['pwCurEye', 'pwCur'], ['pwNewEye', 'pwNew'], ['cfPassEye', 'cfPass']].forEach(([eye, inp]) => {
+    $(eye).addEventListener('click', () => {
+      const el = $(inp), show = el.type === 'password';
+      el.type = show ? 'text' : 'password';
+      $(eye).innerHTML = '<i data-icon="' + (show ? 'eye-off' : 'eye') + '"></i>';
+      TPB_UI.refreshIcons($(eye));
+    });
+  });
+
+  /* ============================================================
+     CONFIRM MODAL — 6-digit code to the ACTIVE mail + password.
+     modes: 'code+pass' (details) · 'code+create' (first password
+     together with details) · 'code' (password change itself)
+     ============================================================ */
+  let cf = null;
+  function openConfirm(opts) {
+    cf = { ...opts, attempts: 0 };
+    const mail = cur.email;
+    $('cfWhat').textContent = opts.what;
+    $('dmTo').textContent = mail || '—';
+    $('dmCard').style.display = mail ? '' : 'none';
+    $('cfCodeWrap').style.display = mail ? '' : 'none';
+    $('cfPassWrap').style.display = opts.mode === 'code+pass' ? '' : 'none';
+    $('cfCreateWrap').style.display = opts.mode === 'code+create' ? 'grid' : 'none';
+    $('cfErr').style.display = 'none';
+    $('cfCode').value = ''; $('cfPass').value = ''; $('cfNewPw').value = ''; $('cfNewPw2').value = '';
+    if (mail) newCode();
+    $('cfOverlay').classList.add('open');
+    setTimeout(() => $(mail ? 'cfCode' : (opts.mode === 'code+pass' ? 'cfPass' : 'cfNewPw')).focus(), 60);
+    TPB_UI.refreshIcons($('cfOverlay'));
+  }
+  function newCode() {
+    cf.code = String(Math.floor(100000 + Math.random() * 900000));
+    cf.exp = Date.now() + 5 * 60e3;
+    $('dmCode').textContent = cf.code.split('').join(' ');
+    $('dmCard').style.display = cur.email ? '' : 'none';
+  }
+  function cfFail(msg) {
+    const el = $('cfErr');
+    el.style.display = ''; el.textContent = msg;
+  }
+  function closeConfirm() { $('cfOverlay').classList.remove('open'); cf = null; }
+  $('cfCancel').addEventListener('click', closeConfirm);
+  $('cfOverlay').addEventListener('click', (e) => { if (e.target === $('cfOverlay')) closeConfirm(); });
+
+  $('cfGo').addEventListener('click', async () => {
+    if (!cf) return;
+    /* code check (only when a mail is on file) */
+    if (cur.email) {
+      if (!/^\d{6}$/.test($('cfCode').value.trim())) { cfFail(T('st.errCode')); return; }
+      if (Date.now() > cf.exp) { cfFail(T('st.errCodeExp')); return; }
+      if ($('cfCode').value.trim() !== cf.code) { cfFail(T('st.errCodeWrong')); return; }
+    }
+    /* password check / creation */
+    if (cf.mode === 'code+pass') {
+      const h = await passHashOf($('cfPass').value);
+      if (h !== cur.passHash) { cf.attempts++; cfFail(T('st.errPass')); return; }
+    }
+    if (cf.mode === 'code+create') {
+      const a = $('cfNewPw').value, b = $('cfNewPw2').value;
+      if (a.length < 8) { cfFail(T('st.errPwShort')); return; }
+      if (a !== b) { cfFail(T('st.errPwMatch')); return; }
+      cur.passHash = await passHashOf(a);
+      TPB_STORE.upsertProfile(me(), { passHash: cur.passHash, updated: Date.now() });
+    }
+    const apply = cf.apply;
+    closeConfirm();
+    try { apply && apply(); } catch (e) { toast(String(e && e.message || e), 'warn'); }
+  });
+  ['cfCode', 'cfPass'].forEach(id => $(id).addEventListener('keydown', (e) => { if (e.key === 'Enter') $('cfGo').click(); }));
+
+  /* ============================================================
+     ACCOUNT DETAILS — save through the confirm gate
+     ============================================================ */
+  const phoneOk = (v) => /^(\+8801\d{8,9}|01\d{8,9})$/.test(String(v || '').replace(/[\s-]/g, ''));
+  const emailOk = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(v || '').trim());
+
+  $('stReset').addEventListener('click', render);
+
+  $('stSave').addEventListener('click', () => {
+    const next = {
+      name: $('inName').value.trim(),
+      email: $('inEmail').value.trim(),
+      phone: $('inPhone').value.replace(/[\s-]/g, ''),
+      district: $('inDistrict').value,
+      upazila: $('inUpazila').value.trim(),
+    };
+    if (!next.name) { toast(T('st.errName'), 'warn'); $('inName').focus(); return; }
+    if (next.email && !emailOk(next.email)) { toast(T('st.errEmail'), 'warn'); $('inEmail').focus(); return; }
+    if (next.phone && !phoneOk(next.phone)) { toast(T('st.errPhone'), 'warn'); $('inPhone').focus(); return; }
+
+    const changed = ['name', 'email', 'phone', 'district', 'upazila'].filter(k => next[k] !== cur[k]);
+    if (!changed.length) { toast(T('st.noChanges'), 'info'); return; }
+
+    openConfirm({
+      what: T('st.confirmWhat', { a: changed.map(k => T('st.fld_' + k)).join(', ') }),
+      mode: cur.passHash ? 'code+pass' : 'code+create',
+      apply: () => {
+        const nameChanged = next.name !== cur.name;
+        if (nameChanged) {
+          TPB_STORE.renameUser(me(), next.name);   /* moves posts/chats/payments/tickets too */
+          TPB_AUTH.rename(next.name);              /* session pointer + badges re-render */
+        }
+        const target = nameChanged ? next.name : me();
+        TPB_STORE.upsertProfile(target, {
+          email: next.email, phone: next.phone, district: next.district, upazila: next.upazila, updated: Date.now(),
+        });
+        TPB_STORE.addNotif(target, 'ok', 'nt.detailsChanged', { a: changed.length }, 'settings.html');
+        toast(T('st.savedToast'), 'ok', 4200);
+        render();
+      },
+    });
+  });
+
+  /* ============================================================
+     PASSWORD — change (or set for the first time)
+     ============================================================ */
+  $('pwSave').addEventListener('click', async () => {
+    const a = $('pwNew').value, b = $('pwNew2').value;
+    if (cur.passHash) {
+      const curPw = $('pwCur').value;
+      const h = await passHashOf(curPw);
+      if (h !== cur.passHash) { toast(T('st.errCurPw'), 'warn'); $('pwCur').focus(); return; }
+    }
+    if (a.length < 8) { toast(T('st.errPwShort'), 'warn'); $('pwNew').focus(); return; }
+    if (a !== b) { toast(T('st.errPwMatch'), 'warn'); $('pwNew2').focus(); return; }
+
+    openConfirm({
+      what: T('st.pwConfirmWhat'),
+      mode: 'code',
+      apply: async () => {
+        TPB_STORE.upsertProfile(me(), { passHash: await passHashOf(a), updated: Date.now() });
+        TPB_STORE.addNotif(me(), 'ok', 'nt.pwChanged', {}, 'settings.html');
+        toast(T('st.pwSavedToast'), 'ok', 4200);
+        $('pwCur').value = ''; $('pwNew').value = ''; $('pwNew2').value = '';
+        $('pwBar').style.width = '0'; $('pwHint').textContent = '';
+        render();
+      },
+    });
+  });
+
+  /* ---- session ---- */
+  $('stSignout').addEventListener('click', () => TPB_AUTH.signOut());
+
+  render();
+}
+</script>
+</body>
+</html>

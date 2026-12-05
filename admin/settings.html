@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TutorPoint :: Admin · Settings</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css?v=2.5">
+<link rel="stylesheet" href="../assets/glass.css?v=1.9">
+<link rel="stylesheet" href="../assets/theme.css?v=2.0">
+<link rel="stylesheet" href="assets/admin-style.css?v=2.1">
+<link rel="icon" type="image/png" href="../assets/logo.png?v=1.0">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('tpb_theme')||'sci-fi';document.documentElement.dataset.lang=localStorage.getItem('tpb_lang')||'en';document.documentElement.dataset.app='admin';}catch(e){}</script>
+</head>
+<body>
+<div class="scanlines"></div>
+<div class="orbs"><span class="o1"></span><span class="o2"></span><span class="o3"></span></div>
+
+<div id="admShell"></div>
+
+<script src="../assets/common.js?v=3.2"></script>
+<script src="../assets/store.js?v=2.3"></script>
+<script src="../assets/i18n.js?v=2.4"></script>
+<script src="assets/admin-i18n.js?v=1.3"></script>
+<script src="assets/admin-data.js?v=1.3"></script>
+<script src="assets/admin-core.js?v=2.1"></script>
+<script>
+/* ============================================================
+   ADMIN · SETTINGS — profile, notification/language/theme
+   preferences, security UI (honest: password change disabled —
+   backend pending) and demo system configuration. No secret
+   keys or sensitive configuration are exposed.
+   ============================================================ */
+if (ADM.boot({
+  title: T('ad.stTitle'), sub: T('ad.stSub'),
+  bodyHtml: `
+    <div class="adm-grid">
+      ${ADM.panel('<i data-icon="user"></i> ' + T('ad.stProfile'), T('ad.demoData'), `
+        <dl class="adm-dl">
+          <dt>${T('ad.stName')}</dt><dd><input type="text" id="stName" value="${ADM.esc(sessionStorage.getItem('tpb_admin_name') || 'Root Admin')}" style="width:100%;background:var(--glass-2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:9px 12px;font:500 13px var(--font-b)"></dd>
+          <dt>${T('ad.stEmail')}</dt><dd>admin@tutorpointbd.com</dd>
+          <dt>${T('ad.stRole')}</dt><dd><span class="lvl lvl-confirmed">SUPER ADMIN (demo)</span></dd>
+        </dl>
+        <div class="btnrow" style="display:flex;gap:8px;justify-content:flex-end">
+          <button class="btn primary" id="stSave"><i data-icon="check"></i><span>${T('ad.save')}</span></button>
+        </div>`)}
+      ${ADM.panel('<i data-icon="bell"></i> ' + T('ad.stPrefs'), T('ad.demoData'), `
+        <div class="adm-hist">
+          <div class="adm-hist-row"><b>1</b><label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="pPosts"> ${T('ad.stPrefApps')}</label></div>
+          <div class="adm-hist-row"><b>2</b><label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="pVerify"> ${T('ad.stPrefVerify')}</label></div>
+          <div class="adm-hist-row"><b>3</b><label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="pTickets"> ${T('ad.stPrefTickets')}</label></div>
+        </div>`)}
+      ${ADM.panel('<i data-icon="globe"></i> ' + T('ad.stLang'), 'shared engine', `
+        <p class="adm-kpi-n" style="margin-bottom:10px">${T('ad.stLang')} — the admin panel reuses the public EN/বাংলা engine (the change applies instantly across the panel).</p>
+        <div class="seg lang" role="group">
+          <button data-lang="en"><span>EN</span></button><button data-lang="bn"><span>বাংলা</span></button>
+        </div>`)}
+      ${ADM.panel('<i data-icon="sparkle"></i> ' + T('ad.stTheme'), 'shared engine', `
+        <p class="adm-kpi-n" style="margin-bottom:10px">${T('ad.stTheme')} — Sci-Fi (aurora glass) · Dark · Light, same variables as the public site.</p>
+        <div class="seg" role="group">
+          <button data-mode="sci-fi"><i data-icon="sparkle"></i><span>SCI-FI</span></button>
+          <button data-mode="dark"><i data-icon="moon"></i><span>DARK</span></button>
+          <button data-mode="light"><i data-icon="sun"></i><span>LIGHT</span></button>
+        </div>`)}
+      ${ADM.panel('<i data-icon="lock"></i> ' + T('ad.stSecurity'), 'demo UI', `
+        <dl class="adm-dl">
+          <dt>${T('ad.st2fa')}</dt><dd><label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="p2fa"> ON (UI only — backend required)</label></dd>
+          <dt>${T('ad.stPassChange')}</dt><dd>
+            <input type="text" placeholder="disabled — ${T('ad.stPassNote')}" disabled style="width:100%;background:var(--glass-2);border:1px solid var(--line);color:var(--dim);border-radius:10px;padding:9px 12px;font:500 12px var(--font-b)">
+            <p class="adm-kpi-n" style="margin-top:6px">${T('ad.stPassNote')}</p>
+          </dd>
+        </dl>`)}
+      ${ADM.panel('<i data-icon="clock"></i> ' + T('ad.stSession'), 'honest disclosure', `
+        <dl class="adm-dl">
+          <dt>${T('ad.stSessStart')}</dt><dd>${sessionStorage.getItem('tpb_admin_at') ? ADM.fmtDate(+sessionStorage.getItem('tpb_admin_at')) + ' · ' + ADM.timeAgo(+sessionStorage.getItem('tpb_admin_at')) : '—'}</dd>
+          <dt>${T('ad.stSessMode')}</dt><dd><span class="lvl lvl-pending">sessionStorage FLAG — DEMO</span></dd>
+        </dl>
+        <p class="adm-kpi-n">⚠ ${T('ad.stSessNote')}</p>
+        <div class="btnrow" style="display:flex;gap:8px;justify-content:flex-end"><button class="btn btn-red" data-adm-logout><i data-icon="power"></i><span>${T('ad.mLogout')}</span></button></div>`)}
+      ${ADM.panel('<i data-icon="file"></i> ' + T('ad.stSystem'), T('ad.stSysNote'), `
+        <dl class="adm-dl">
+          <dt>${T('ad.stAutoAppr')}</dt><dd><label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="pAuto"> (demo — pending backend wiring)</label></dd>
+          <dt>${T('ad.stSiteName')}</dt><dd>TutorPoint Bangladesh — Smart Tutor Network</dd>
+          <dt>Build</dt><dd>frontend-only · v1.0 · no secrets shipped</dd>
+        </dl>`)}
+    </div>
+  `,
+})) {
+  const prefs = TPB_ADMIN.state().prefs;
+  const bind = (id, key) => {
+    const el = document.getElementById(id);
+    el.checked = !!prefs[key];
+    el.addEventListener('change', () => {
+      TPB_ADMIN.setPref(key, el.checked);
+      toast(T('ad.stSaved'), 'ok');
+      ADM.act('PREF ' + key, el.checked ? 'ON' : 'OFF', 'admin settings');
+    });
+  };
+  bind('pPosts', 'alertPosts'); bind('pVerify', 'alertVerify'); bind('pTickets', 'alertTickets');
+  bind('p2fa', 'twofa'); bind('pAuto', 'autoApprove');
+
+  document.getElementById('stSave').addEventListener('click', () => {
+    try { sessionStorage.setItem('tpb_admin_name', document.getElementById('stName').value.trim() || 'ADMIN'); } catch (e) {}
+    TPB_ADMIN.log('UPDATE PROFILE', 'admin account', 'display name');
+    TPB_ADMIN.save();
+    toast(T('ad.stSaved'), 'ok');
+    setTimeout(() => location.reload(), 400);
+  });
+
+  /* theme + language segs are bound centrally by admin-core.bindShell()
+     (delegated across every .seg on the page — topbar dropdown and these
+     preference panels share one code path, no duplicate handlers) */
+
+  ADM.refreshBadges();
+}
+</script>
+</body>
+</html>

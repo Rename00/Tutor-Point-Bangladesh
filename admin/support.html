@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TutorPoint :: Admin · Support</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css?v=2.5">
+<link rel="stylesheet" href="../assets/glass.css?v=1.9">
+<link rel="stylesheet" href="../assets/theme.css?v=2.0">
+<link rel="stylesheet" href="assets/admin-style.css?v=2.1">
+<link rel="icon" type="image/png" href="../assets/logo.png?v=1.0">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('tpb_theme')||'sci-fi';document.documentElement.dataset.lang=localStorage.getItem('tpb_lang')||'en';document.documentElement.dataset.app='admin';}catch(e){}</script>
+</head>
+<body>
+<div class="scanlines"></div>
+<div class="orbs"><span class="o1"></span><span class="o2"></span><span class="o3"></span></div>
+
+<div id="admShell"></div>
+
+<script src="../assets/common.js?v=3.2"></script>
+<script src="../assets/store.js?v=2.3"></script>
+<script src="../assets/i18n.js?v=2.4"></script>
+<script src="assets/admin-i18n.js?v=1.3"></script>
+<script src="assets/admin-data.js?v=1.3"></script>
+<script src="assets/admin-core.js?v=2.1"></script>
+<script>
+/* ============================================================
+   ADMIN · SUPPORT CENTER — demonstration ticket queue that
+   coordinates the existing tuition-media teacher↔guardian
+   workflow. Status tabs, priority/category filters, ticket
+   thread, reply UI, internal notes, agent assignment.
+   ============================================================ */
+const TABS = [
+  ['ALL', T('ad.mAllApps').replace(T('ad.mAllApps'), T('ad.fAll'))],
+  ['NEW', T('ad.kNew')],
+  ['OPEN', T('ad.kOpen')],
+  ['IN_PROGRESS', T('ad.kProgress')],
+  ['RESOLVED', T('ad.kResolved')],
+  ['CLOSED', T('ad.kClosed')],
+];
+const AGENTS = ['Unassigned', 'Support Lead · Mimi', 'Moderator · Rahat', 'Agent · Rifat'];
+
+if (ADM.boot({
+  title: T('ad.spTitle'), sub: T('ad.spSub') + ' · ' + T('ad.demoData'),
+  bodyHtml: `
+    ${ADM.tabs('spTabs', TABS, 'ALL')}
+    ${ADM.filters(`
+      <input type="search" id="spSearch" placeholder="${T('ad.fSearch')}" style="min-width:230px">
+      <select id="spPriority">
+        <option value="all">${T('ad.fPriority')}: ${T('ad.fAll')}</option>
+        ${['URGENT', 'HIGH', 'MEDIUM', 'LOW'].map(p => `<option>${p}</option>`).join('')}
+      </select>
+      <select id="spCategory">
+        <option value="all">${T('ad.fCategory')}: ${T('ad.fAll')}</option>
+        ${['PAYMENT', 'VERIFICATION', 'APPLICATION', 'TECHNICAL', 'MEDIA', 'GENERAL', 'BUG', 'FEATURE', 'ACCOUNT', 'CLASSROOM'].map(c => `<option>${c}</option>`).join('')}
+      </select>
+      <span class="adm-count" id="spCount"></span>
+    `)}
+    ${ADM.tblWrap('spTbl', `<tr><th>${T('ad.thTicket')}</th><th>${T('ad.thSubject')}</th><th>${T('ad.thUser')}</th><th>${T('ad.fCategory')}</th><th>${T('ad.thPriority')}</th><th>${T('ad.thAgent')}</th><th>${T('ad.thStatus')}</th><th>${T('ad.thActions')}</th></tr>`, 'spBody')}
+  `,
+})) {
+  let activeTab = 'ALL';
+  const S = TPB_ADMIN.state();
+
+  function allTickets() {
+    /* demo queue + LIVE tickets users file from the site's Support page */
+    return S.tickets.concat(TPB_ADMIN.liveTickets());
+  }
+
+  function rows() {
+    const q = document.getElementById('spSearch').value.trim().toLowerCase();
+    const pf = document.getElementById('spPriority').value;
+    const cf = document.getElementById('spCategory').value;
+    return allTickets().filter(t => {
+      if (activeTab !== 'ALL' && t.status !== activeTab) return false;
+      if (pf !== 'all' && t.priority !== pf) return false;
+      if (cf !== 'all' && t.category !== cf) return false;
+      if (q && !((t.subject || '') + ' ' + (t.user || '') + ' ' + (t.id || '')).toLowerCase().includes(q)) return false;
+      return true;
+    });
+  }
+
+  function render() {
+    const list = rows();
+    document.getElementById('spCount').textContent = list.length + ' / ' + allTickets().length;
+    document.getElementById('spBody').innerHTML = list.map(t => `
+      <tr>
+        <td><span style="font:700 11px var(--font-m);color:var(--dim)">#${ADM.esc(t.id)}</span></td>
+        <td><b>${ADM.esc(t.subject)}</b><span class="sub">${ADM.fmtDate(t.created)} · ${t.thread.length} msgs${t.live ? ' · <b style="color:var(--p2,#22d3ee)">LIVE USER TICKET</b>' : ''}</span></td>
+        <td>${ADM.esc(t.user)}<span class="sub">${ADM.esc(String(t.urole).toUpperCase())}</span></td>
+        <td><span class="lvl lvl-demo">${ADM.esc(t.category)}</span></td>
+        <td><span class="lvl ${t.priority === 'URGENT' || t.priority === 'HIGH' ? 'lvl-rejected' : 'lvl-pending'}">${ADM.esc(t.priority)}</span></td>
+        <td>${ADM.esc(t.agent)}</td>
+        <td>${ADM.badge(t.status)}</td>
+        <td><div class="adm-acts"><button class="mini-btn" data-view="${t.id}">${T('ad.details')}</button></div></td>
+      </tr>`).join('') || ADM.empty('info', T('ad.emptySearch'));
+    ADM.refreshIcons();
+  }
+
+  document.getElementById('spTabs').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    activeTab = b.dataset.t;
+    document.querySelectorAll('#spTabs button').forEach(x => x.classList.toggle('on', x === b));
+    render();
+  });
+  ['spSearch', 'spPriority', 'spCategory'].forEach(id => document.getElementById(id).addEventListener('input', render));
+
+  document.getElementById('spTbl').addEventListener('click', (e) => {
+    const vw = e.target.closest('[data-view]'); if (!vw) return;
+    const t = allTickets().find(x => x.id === vw.dataset.view);
+    ADM.modal('spModal', '#' + ADM.esc(t.id) + ' · ' + ADM.esc(t.subject), `
+      <dl class="adm-dl">
+        <dt>${T('ad.thUser')}</dt><dd>${ADM.esc(t.user)} · ${ADM.esc(String(t.urole).toUpperCase())}</dd>
+        <dt>${T('ad.fCategory')}</dt><dd>${ADM.esc(t.category)}</dd>
+        <dt>${T('ad.thPriority')}</dt><dd>${ADM.esc(t.priority)}</dd>
+        <dt>${T('ad.thAgent')}</dt><dd>
+          <select id="spAgent">${AGENTS.map(a => `<option ${a === t.agent ? 'selected' : ''}>${a}</option>`).join('')}</select>
+        </dd>
+        <dt>${T('ad.thStatus')}</dt><dd>${ADM.badge(t.status)}</dd>
+      </dl>
+      <div class="adm-hist"><h4 style="font:700 10px var(--font-m);letter-spacing:.12em;color:var(--dim);margin-bottom:6px">${T('ad.thDetail')}</h4></div>
+      <div class="adm-thread">${t.thread.map(m => `
+        <div class="adm-msg ${m.side}">${ADM.esc(m.text)}<small>${m.side === 'user' ? ADM.esc(t.user) : m.side === 'agent' ? 'SUPPORT' : 'INTERNAL'} · ${ADM.fmtDate(m.at)}</small></div>`).join('')}</div>
+      <label style="font:700 10px var(--font-m);letter-spacing:.12em;color:var(--dim)">${T('ad.spReply')}</label>
+      <textarea id="spReply" placeholder="${T('ad.spReplyPh')}"></textarea>
+      <label style="font:700 10px var(--font-m);letter-spacing:.12em;color:var(--dim)">${T('ad.spInternal')}</label>
+      <textarea id="spNote" placeholder="${T('ad.spInternalPh')}"></textarea>
+      <div class="adm-hist"><h4 style="font:700 10px var(--font-m);letter-spacing:.12em;color:var(--dim);margin-bottom:6px">${T('ad.vfNotes')}</h4>
+        ${t.notes.map(n => `<div class="adm-hist-row"><b>NOTE</b><span>${ADM.esc(n)}</span></div>`).join('') || `<div class="adm-hist-row"><span>—</span></div>`}</div>
+      <div class="adm-hist"><h4 style="font:700 10px var(--font-m);letter-spacing:.12em;color:var(--dim);margin-bottom:6px">${T('ad.spStatus')}</h4>
+        <div class="adm-acts">
+          ${[['NEW', 'ad.spSetNew'], ['OPEN', 'ad.spSetOpen'], ['IN_PROGRESS', 'ad.spSetProgress'], ['RESOLVED', 'ad.spSetResolved'], ['CLOSED', 'ad.spSetClosed']]
+            .map(([s, k]) => `<button class="mini-btn ${s === 'RESOLVED' ? 'ok' : s === 'CLOSED' ? 'danger' : ''}" data-tst="${s}">${T(k)}</button>`).join('')}
+        </div></div>
+      <p class="adm-kpi-n">${T('ad.spSub')}</p>
+      <div class="btnrow" style="display:flex;gap:8px;justify-content:flex-end">
+        <button class="btn" data-close>${T('ad.close')}</button>
+        <button class="btn primary" id="spSend"><i data-icon="send"></i><span>${T('ad.send')}</span></button>
+      </div>`);
+    ADM.openModal('spModal');
+
+    /* LIVE user tickets write back to TPB_STORE (the user sees the reply on
+       their Support page); demo tickets stay in the isolated admin store. */
+    document.querySelectorAll('#spModal [data-tst]').forEach(b => b.addEventListener('click', () => {
+      if (t.live) TPB_ADMIN.liveStatus(t.srcId, b.dataset.tst);
+      else TPB_ADMIN.setTicketStatus(t.id, b.dataset.tst);
+      toast(T('ad.spToast'), 'ok');
+      render();
+      document.querySelector('#spModal').classList.remove('open');
+    }));
+    document.getElementById('spAgent').addEventListener('change', (ev) => {
+      if (t.live) TPB_ADMIN.liveAgent(t.srcId, ev.target.value);
+      else TPB_ADMIN.assignTicket(t.id, ev.target.value);
+      toast(T('ad.spToast'), 'ok');
+      render();
+    });
+    document.getElementById('spSend').addEventListener('click', () => {
+      const reply = document.getElementById('spReply').value.trim();
+      const note = document.getElementById('spNote').value.trim();
+      if (note) {
+        if (t.live) TPB_ADMIN.liveNote(t.srcId, note);
+        else { TPB_ADMIN.ticketMsg(t.id, note, true); t.notes.push(note); TPB_ADMIN.save(); }
+      }
+      if (reply) {
+        if (t.live) TPB_ADMIN.liveReply(t.srcId, reply);
+        else TPB_ADMIN.ticketMsg(t.id, reply, false);
+        toast(T('ad.spToast'), 'ok');
+      }
+      if (reply || note) { document.querySelector('#spModal').classList.remove('open'); render(); }
+      else toast(T('ad.ntNeed'), 'warn');
+    });
+  });
+
+  render();
+  ADM.refreshBadges();
+}
+</script>
+</body>
+</html>

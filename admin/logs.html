@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TutorPoint :: Admin · Activity Logs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css?v=2.5">
+<link rel="stylesheet" href="../assets/glass.css?v=1.9">
+<link rel="stylesheet" href="../assets/theme.css?v=2.0">
+<link rel="stylesheet" href="assets/admin-style.css?v=2.1">
+<link rel="icon" type="image/png" href="../assets/logo.png?v=1.0">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('tpb_theme')||'sci-fi';document.documentElement.dataset.lang=localStorage.getItem('tpb_lang')||'en';document.documentElement.dataset.app='admin';}catch(e){}</script>
+</head>
+<body>
+<div class="scanlines"></div>
+<div class="orbs"><span class="o1"></span><span class="o2"></span><span class="o3"></span></div>
+
+<div id="admShell"></div>
+
+<script src="../assets/common.js?v=3.2"></script>
+<script src="../assets/store.js?v=2.3"></script>
+<script src="../assets/i18n.js?v=2.4"></script>
+<script src="assets/admin-i18n.js?v=1.3"></script>
+<script src="assets/admin-data.js?v=1.3"></script>
+<script src="assets/admin-core.js?v=2.1"></script>
+<script>
+/* ============================================================
+   ADMIN · ACTIVITY LOGS — every admin action from this demo
+   session is appended to the isolated log (TPB_ADMIN.log).
+   ============================================================ */
+if (ADM.boot({
+  title: T('ad.lgTitlePage'), sub: T('ad.lgSub'),
+  bodyHtml: `
+    ${ADM.filters(`
+      <input type="search" id="lgSearch" placeholder="${T('ad.fSearch')}" style="min-width:230px">
+      <button class="mini-btn" id="lgCsv"><i data-icon="download"></i>${T('ad.export')}</button>
+      <button class="mini-btn danger" id="lgClear">${T('ad.lgClear')}</button>
+      <span class="adm-count" id="lgCount"></span>
+    `)}
+    ${ADM.tblWrap('lgTbl', `<tr><th>${T('ad.thTime')}</th><th>${T('ad.lgActor')}</th><th>${T('ad.thAction')}</th><th>${T('ad.thTarget')}</th><th>Meta</th></tr>`, 'lgBody')}
+  `,
+})) {
+  function render() {
+    const q = document.getElementById('lgSearch').value.trim().toLowerCase();
+    const list = TPB_ADMIN.state().logs.filter(l =>
+      !q || (l.actor + ' ' + l.action + ' ' + l.target + ' ' + (l.meta || '')).toLowerCase().includes(q));
+    document.getElementById('lgCount').textContent = list.length + ' / ' + TPB_ADMIN.state().logs.length;
+    document.getElementById('lgBody').innerHTML = list.map(l => `
+      <tr>
+        <td><span style="font:600 11px var(--font-m);color:var(--dim)">${ADM.fmtDate(l.at)}<span class="sub">${ADM.timeAgo(l.at)}</span></span></td>
+        <td><b>${ADM.esc(l.actor)}</b></td>
+        <td><span class="lvl lvl-demo">${ADM.esc(l.action)}</span></td>
+        <td>${ADM.esc(l.target)}</td>
+        <td>${ADM.esc(l.meta || '—')}</td>
+      </tr>`).join('') || ADM.empty('file', T('ad.emptySearch'));
+    ADM.refreshIcons();
+  }
+  document.getElementById('lgSearch').addEventListener('input', render);
+  /* CSV export of the current filtered log list (demo data) */
+  document.getElementById('lgCsv').addEventListener('click', () => {
+    ADM.exportCSV('tutorpoint-activity-logs-demo', [['Time', 'Actor', 'Action', 'Target', 'Meta'],
+      ...TPB_ADMIN.state().logs.map(l => [l.at, l.actor, l.action, l.target, l.meta || ''])]);
+  });
+  document.getElementById('lgClear').addEventListener('click', () => {
+    const s = TPB_ADMIN.state();
+    s.logs = [];
+    TPB_ADMIN.log('CLEAR LOG', 'activity logs', 'demo');
+    render();
+    toast(T('ad.lgCleared'), 'warn');
+  });
+  render();
+  ADM.refreshBadges();
+}
+</script>
+</body>
+</html>

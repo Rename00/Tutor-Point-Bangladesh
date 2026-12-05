@@ -13,12 +13,14 @@
   tick();
 })();
 
-/* toast notifications */
+/* toast notifications (aria-live so screen readers announce them — #37) */
 function toast(msg, type = 'ok', ms = 3800) {
   let box = document.querySelector('.toasts');
   if (!box) {
     box = document.createElement('div');
     box.className = 'toasts';
+    box.setAttribute('role', 'status');
+    box.setAttribute('aria-live', 'polite');
     document.body.appendChild(box);
   }
   const t = document.createElement('div');
@@ -119,6 +121,11 @@ const TPB_THEME = {
 TPB_THEME.set(TPB_THEME.get());
 
 (function injectTopbarExtras() {
+  /* Admin panel pages (admin/*.html set html[data-app="admin"]) build their
+     own top-right cluster (admin-core.js) with admin menu options — the
+     guardian/teacher bell + bookmarks + profile dropdowns stay public-only,
+     so the two sections never overlap options. */
+  if (document.documentElement.dataset.app === 'admin') return;
   const MODES = [
     ['sci-fi', 'sparkle', 'Aurora glass mode'],
     ['dark', 'moon', 'Classic dark mode'],
@@ -218,6 +225,18 @@ TPB_THEME.set(TPB_THEME.get());
         p.photo ? `<img src="${p.photo}" alt="">` : esc(nm.charAt(0));
     })();
 
+    /* live rename: saving DISPLAY NAME on the profile page fires tpb:rename —
+       refresh the avatar initial + any open profile menu instantly */
+    window.addEventListener('tpb:rename', () => {
+      try {
+        const p = (typeof TPB_STORE !== 'undefined') ? TPB_STORE.profile(TPB_AUTH.name()) : {};
+        const nm = TPB_AUTH.name() || '?';
+        pfBtn.querySelector('.me-av').innerHTML =
+          p.photo ? `<img src="${p.photo}" alt="">` : esc(nm.charAt(0));
+        if (typeof renderPf === 'function' && pfPanel.classList.contains('open')) renderPf();
+      } catch (e) {}
+    });
+
     /* ---- panels ---- */
     const nfPanel = document.createElement('div');
     nfPanel.className = 'me-menu nf-menu'; nfPanel.id = 'nfMenu'; nfPanel.setAttribute('role', 'menu');
@@ -238,6 +257,8 @@ TPB_THEME.set(TPB_THEME.get());
       '<a href="profile.html"><i data-icon="user"></i><span data-i18n="pf.myProfileChip">MY PROFILE</span></a>' +
       '<a href="my-tuitions.html"><i data-icon="briefcase"></i><span data-i18n="nav.myTuitions">MY TUITIONS</span></a>' +
       '<a href="payments.html"><i data-icon="wallet"></i><span data-i18n="nav.pay">PAYMENTS</span></a>' +
+      '<a href="settings.html"><i data-icon="lock"></i><span data-i18n="nav.settings">SETTINGS</span></a>' +
+      '<a href="support.html"><i data-icon="info"></i><span data-i18n="nav.support">SUPPORT</span></a>' +
       '<a href="#" data-signout><i data-icon="power"></i><span data-i18n="nav.signOut">SIGN OUT</span></a>';
     host.append(nfPanel, bmPanel, pfPanel);
     if (typeof TPB_UI !== 'undefined') TPB_UI.refreshIcons(host);
@@ -514,3 +535,141 @@ document.addEventListener('keydown', (e) => {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', add);
   else add();
 })();
+
+/* a11y (#37): skip-to-content link for keyboard users */
+(function skipLink() {
+  const add = () => {
+    if (document.querySelector('.skip-link')) return;
+    const a = document.createElement('a');
+    a.className = 'skip-link';
+    a.href = '#';
+    a.textContent = 'SKIP TO CONTENT';
+    a.addEventListener('click', (e) => {
+      e.preventDefault();
+      const main = document.querySelector('main') || document.body;
+      main.setAttribute('tabindex', '-1');
+      main.focus();
+    });
+    document.body.prepend(a);
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', add);
+  else add();
+})();
+
+/* ============================================================
+   v5 · SHARED UI KIT (TPB_UI_KIT) — Phase-4 building blocks:
+   · confirmBox(title, msg, okLabel, danger) → Promise<boolean>
+     styled glass dialog, closes on outside click / Escape
+   · busy(btn, on, label)  → loading state on any button
+   · check(fields)         → form validation (toast + focus first bad)
+   · emptyBox(icon, text)  → consistent empty-state HTML
+   · fileOk(file, opts)    → file type + size validation
+   ============================================================ */
+const TPB_UI_KIT = (() => {
+  const T9 = (k, d, v) => {
+    const has = (typeof TPB_I18N !== 'undefined' && TPB_I18N.DICT && TPB_I18N.DICT[k]);
+    return has ? TPB_I18N.t(k, v) : (d || k);
+  };
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => (
+    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  /* ---- confirm dialog (returns a Promise<boolean>) ---- */
+  let cfHost = null;
+  function ensureHost() {
+    if (cfHost) return cfHost;
+    cfHost = document.createElement('div');
+    cfHost.className = 'modal-overlay';
+    cfHost.id = 'cfModal';
+    cfHost.innerHTML = `<div class="modal cf-modal" role="alertdialog" aria-modal="true">
+      <div class="cf-head"><i data-icon="alert"></i><h3 id="cfTitle"></h3></div>
+      <p id="cfMsg"></p>
+      <div class="btnrow">
+        <button class="btn ghost" id="cfNo"></button>
+        <button class="btn btn-red" id="cfYes"></button>
+      </div></div>`;
+    document.body.appendChild(cfHost);
+    if (typeof TPB_UI !== 'undefined') TPB_UI.refreshIcons(cfHost);
+    return cfHost;
+  }
+  function confirmBox(title, msg, okLabel, danger = true) {
+    return new Promise((resolve) => {
+      const h = ensureHost();
+      h.querySelector('#cfTitle').textContent = title;
+      h.querySelector('#cfMsg').textContent = msg;
+      const yes = h.querySelector('#cfYes'), no = h.querySelector('#cfNo');
+      yes.textContent = okLabel || T9('ui.confirm', 'CONFIRM');
+      no.textContent = T9('ui.cancel', 'CANCEL');
+      yes.className = 'btn ' + (danger ? 'btn-red' : 'primary');
+      h.classList.add('open');
+      yes.focus();
+      const done = (v) => {
+        h.classList.remove('open');
+        yes.removeEventListener('click', onY); no.removeEventListener('click', onN);
+        h.removeEventListener('click', onOv); document.removeEventListener('keydown', onKey);
+        resolve(v);
+      };
+      const onY = () => done(true), onN = () => done(false);
+      const onOv = (e) => { if (e.target === h) done(false); };
+      const onKey = (e) => { if (e.key === 'Escape') done(false); };
+      yes.addEventListener('click', onY); no.addEventListener('click', onN);
+      h.addEventListener('click', onOv); document.addEventListener('keydown', onKey);
+    });
+  }
+
+  /* ---- loading state on any button (keeps width, shows spinner dots) ---- */
+  function busy(btn, on, label) {
+    if (!btn) return;
+    if (on) {
+      if (!btn.dataset.origLabel) btn.dataset.origLabel = btn.innerHTML;
+      btn.disabled = true;
+      btn.classList.add('is-busy');
+      btn.innerHTML = `<span class="spinner"></span>${esc(label || T9('ui.working', 'WORKING…'))}`;
+    } else {
+      btn.disabled = false;
+      btn.classList.remove('is-busy');
+      if (btn.dataset.origLabel) btn.innerHTML = btn.dataset.origLabel;
+    }
+  }
+
+  /* ---- validation: check([{el, test, msg}]) → boolean (toasts + focuses) ---- */
+  function check(fields) {
+    for (const f of fields) {
+      const el = f.el;
+      const v = el ? String(el.value || '').trim() : '';
+      const bad = f.test ? !f.test(v, el) : !v;
+      el && el.classList.toggle('invalid', !!bad);
+      if (bad) {
+        const lbl = el && el.closest('.fld') && el.closest('.fld').querySelector('label')
+          ? el.closest('.fld').querySelector('label').textContent.trim() : '';
+        toast(f.msg || T9('ui.needField', lbl ? lbl + ' is required' : 'Please fill in the required field.', { a: lbl }), 'warn');
+        if (el) { el.focus(); el.addEventListener('input', () => el.classList.remove('invalid'), { once: true }); }
+        return false;
+      }
+    }
+    return true;
+  }
+
+  /* ---- consistent empty state ---- */
+  function emptyBox(icon, text) {
+    return `<div class="empty-kit"><i data-icon="${icon || 'info'}"></i><span>${esc(text)}</span></div>`;
+  }
+
+  /* ---- file validation: { maxMB, accept:['image/','application/pdf'] } ---- */
+  function fileOk(file, opts = {}) {
+    const maxMB = opts.maxMB || 2.2;
+    if (file.size > maxMB * 1024 * 1024) {
+      toast(T9('ui.fileBig', 'File is too large — maximum ' + maxMB + ' MB.', { a: String(maxMB) }), 'warn');
+      return false;
+    }
+    const ok = (opts.accept || ['image/', 'application/pdf']).some(t => (file.type || '').startsWith(t)
+      || (t === '.pdf' && /\.pdf$/i.test(file.name)));
+    if (!ok) { toast(T9('ui.fileType', 'File type not supported — use JPG, PNG or PDF.'), 'warn'); return false; }
+    return true;
+  }
+
+  return { confirmBox, busy, check, emptyBox, fileOk };
+})();
+/* global alias so page scripts can call confirmBox(...) directly */
+function confirmBox(title, msg, okLabel, danger) {
+  return TPB_UI_KIT.confirmBox(title, msg, okLabel, danger);
+}

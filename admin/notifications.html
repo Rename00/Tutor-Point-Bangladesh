@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TutorPoint :: Admin · Notifications</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css?v=2.5">
+<link rel="stylesheet" href="../assets/glass.css?v=1.9">
+<link rel="stylesheet" href="../assets/theme.css?v=2.0">
+<link rel="stylesheet" href="assets/admin-style.css?v=2.1">
+<link rel="icon" type="image/png" href="../assets/logo.png?v=1.0">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('tpb_theme')||'sci-fi';document.documentElement.dataset.lang=localStorage.getItem('tpb_lang')||'en';document.documentElement.dataset.app='admin';}catch(e){}</script>
+</head>
+<body>
+<div class="scanlines"></div>
+<div class="orbs"><span class="o1"></span><span class="o2"></span><span class="o3"></span></div>
+
+<div id="admShell"></div>
+
+<script src="../assets/common.js?v=3.2"></script>
+<script src="../assets/store.js?v=2.3"></script>
+<script src="../assets/i18n.js?v=2.4"></script>
+<script src="assets/admin-i18n.js?v=1.3"></script>
+<script src="assets/admin-data.js?v=1.3"></script>
+<script src="assets/admin-core.js?v=2.1"></script>
+<script>
+/* ============================================================
+   ADMIN · NOTIFICATION BROADCAST — composes platform
+   announcements and delivers them to the on-device demo store:
+   audience mapping → teachers = directory users, guardians =
+   remaining profiles, admins = ADMIN. Recorded in the demo
+   broadcast history. Real push/queueing arrives with backend.
+   ============================================================ */
+if (ADM.boot({
+  title: T('ad.ntTitle'), sub: T('ad.ntSub'),
+  bodyHtml: `
+    <div class="adm-grid">
+      ${ADM.panel('<i data-icon="send"></i> ' + T('ad.ntTitle'), T('ad.demoData'), `
+        <div class="adm-modal" style="max-width:none;box-shadow:none;border:0;padding:0;background:none">
+          <label style="font:700 10px var(--font-m);letter-spacing:.12em;color:var(--dim);margin-bottom:6px;display:block">${T('ad.ntAudience')}</label>
+          <select id="ntAud" style="width:100%;background:var(--glass-2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px 12px;font:500 13px var(--font-b)">
+            <option value="ALL">${T('ad.ntAll')}</option>
+            <option value="GUARDIANS">${T('ad.mGuardians')}</option>
+            <option value="TEACHERS">${T('ad.mTeachers')}</option>
+            <option value="STUDENTS">${T('ad.mStudents')}</option>
+            <option value="ADMINS">${T('ad.mAdmins')}</option>
+          </select>
+          <label style="font:700 10px var(--font-m);letter-spacing:.12em;color:var(--dim);margin:12px 0 6px;display:block">${T('ad.thSubject')}</label>
+          <input type="text" id="ntTitle" placeholder="${T('ad.ntTitlePh')}" style="width:100%;background:var(--glass-2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px 12px;font:500 13px var(--font-b)">
+          <label style="font:700 10px var(--font-m);letter-spacing:.12em;color:var(--dim);margin:12px 0 6px;display:block">${T('ad.ntBodyPh')}</label>
+          <textarea id="ntBody" placeholder="${T('ad.ntBodyPh')}" style="width:100%;min-height:90px;background:var(--glass-2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px 12px;font:500 13px var(--font-b)"></textarea>
+          <div class="btnrow" style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">
+            <button class="btn primary" id="ntGo"><i data-icon="bell"></i><span>${T('ad.ntSend')}</span></button>
+          </div>
+        </div>`)}
+      ${ADM.panel('<i data-icon="info"></i> DELIVERY MAP', T('ad.liveData'), `
+        <div class="adm-hist">
+          <div class="adm-hist-row"><b>TEACHERS</b><span>${TPB_STORE.dirs().length} directory users (live)</span></div>
+          <div class="adm-hist-row"><b>GUARDIANS</b><span>${Object.keys(TPB_STORE.profiles()).length} profiles on this device (live)</span></div>
+          <div class="adm-hist-row"><b>STUDENTS</b><span>0 — student accounts live with the backend</span></div>
+          <div class="adm-hist-row"><b>ADMINS</b><span>1 console account (demo)</span></div>
+        </div>
+        <p class="adm-kpi-n">${T('ad.ntSub')}</p>`)}
+      ${ADM.panel('<i data-icon="bell"></i> ' + T('ad.ntHistory'), T('ad.demoData'), `
+        <div class="adm-tbl-wrap"><table class="adm-tbl"><thead><tr><th>${T('ad.thDate')}</th><th>${T('ad.ntAudience')}</th><th>${T('ad.thSubject')}</th><th>${T('ad.ntRecipients')}</th></tr></thead>
+        <tbody id="ntHist"></tbody></table></div>`, true)}
+    </div>
+  `,
+})) {
+  function renderHistory() {
+    const list = TPB_ADMIN.state().broadcasts;
+    document.getElementById('ntHist').innerHTML = list.map(b => `
+      <tr><td>${ADM.fmtDate(b.at)}</td><td><span class="lvl lvl-demo">${ADM.esc(b.audience)}</span></td>
+      <td><b>${ADM.esc(b.title)}</b><span class="sub">${ADM.esc(b.body.slice(0, 60))}…</span></td><td>${b.delivered}</td></tr>`).join('')
+      || ADM.empty('bell', T('ad.empty'));
+    ADM.refreshIcons();
+  }
+
+  document.getElementById('ntGo').addEventListener('click', () => {
+    const title = document.getElementById('ntTitle').value.trim();
+    const body = document.getElementById('ntBody').value.trim();
+    const aud = document.getElementById('ntAud').value;
+    if (!title || !body) { toast(T('ad.ntNeed'), 'warn'); return; }
+
+    /* recipients from the live demo store */
+    const dirs = TPB_STORE.dirs().map(d => d.user).filter(Boolean);
+    const profiles = Object.keys(TPB_STORE.profiles());
+    const teachers = dirs;
+    const guardians = profiles.filter(p => !dirs.includes(p));
+    const admins = ['ADMIN'];
+    const map = { ALL: [...new Set([...teachers, ...guardians, ...admins])], TEACHERS: teachers, GUARDIANS: guardians, STUDENTS: [], ADMINS: admins };
+    const rc = map[aud] || [];
+
+    rc.forEach(u => TPB_STORE.addNotif(u, 'info', 'nt.broadcast', { a: title, b: body }, 'notifications.html'));
+    TPB_ADMIN.broadcast(aud, title, body, rc.length);
+    document.getElementById('ntTitle').value = '';
+    document.getElementById('ntBody').value = '';
+    renderHistory();
+    toast(T('ad.ntSentToast') + ' (' + rc.length + ' ' + T('ad.ntRecipients') + ')', 'ok', 4500);
+    ADM.refreshBadges();
+  });
+
+  renderHistory();
+  ADM.refreshBadges();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TutorPoint :: Admin · Reports</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css?v=2.5">
+<link rel="stylesheet" href="../assets/glass.css?v=1.9">
+<link rel="stylesheet" href="../assets/theme.css?v=2.0">
+<link rel="stylesheet" href="assets/admin-style.css?v=2.1">
+<link rel="icon" type="image/png" href="../assets/logo.png?v=1.0">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('tpb_theme')||'sci-fi';document.documentElement.dataset.lang=localStorage.getItem('tpb_lang')||'en';document.documentElement.dataset.app='admin';}catch(e){}</script>
+</head>
+<body>
+<div class="scanlines"></div>
+<div class="orbs"><span class="o1"></span><span class="o2"></span><span class="o3"></span></div>
+
+<div id="admShell"></div>
+
+<script src="../vendor/chart.umd.min.js"></script>
+<script src="../assets/common.js?v=3.2"></script>
+<script src="../assets/store.js?v=2.3"></script>
+<script src="../assets/i18n.js?v=2.4"></script>
+<script src="assets/admin-i18n.js?v=1.3"></script>
+<script src="assets/admin-data.js?v=1.3"></script>
+<script src="assets/admin-core.js?v=2.1"></script>
+<script>
+/* ============================================================
+   ADMIN · REPORTS & ANALYTICS — six report sections over the
+   demo series + live moderation counts, monthly chart, date
+   range filter and CSV/PDF export UI (real export endpoints
+   arrive with the backend).
+   ============================================================ */
+if (ADM.boot({
+  title: T('ad.rpTitle'), sub: T('ad.rpSub'),
+  bodyHtml: `
+    ${ADM.filters(`
+      <label style="font:700 10px var(--font-m);letter-spacing:.1em;color:var(--dim)">${T('ad.fDateFrom')}</label>
+      <input type="date" id="rpFrom" value="2026-01-01">
+      <label style="font:700 10px var(--font-m);letter-spacing:.1em;color:var(--dim)">${T('ad.fDateTo')}</label>
+      <input type="date" id="rpTo" value="2026-12-31">
+      <button class="btn primary" id="rpCsv" style="padding:9px 16px"><i data-icon="download"></i><span>${T('ad.export')}</span></button>
+      <button class="btn" id="rpPdf" style="padding:9px 16px"><i data-icon="file"></i><span>${T('ad.exportPdf')}</span></button>
+    `)}
+    <div class="adm-grid">
+      ${ADM.panel('<i data-icon="chart"></i> ' + T('ad.rpMonthly'), T('ad.demoData'), '<div class="chart-box"><canvas id="chRpMonthly"></canvas></div>')}
+      ${ADM.panel('<i data-icon="file"></i> ' + T('ad.rpMod'), T('ad.liveData'), '<div id="rpMod" class="adm-hist"></div>')}
+    </div>
+    <div class="adm-grid3" id="rpTables"></div>
+  `,
+})) {
+  const S = TPB_ADMIN.state();
+
+  window.admBuildCharts = function () {
+    const g = S.growth, C = ADM.chartColors();
+    ADM.chart('chRpMonthly', {
+      type: 'bar',
+      data: { labels: g.months, datasets: [
+        { label: T('ad.rpReg'), data: g.guardians.map((v, i) => v + g.teachers[i] + g.students[i]), backgroundColor: 'rgba(139,92,246,.55)', borderRadius: 5 },
+        { label: T('ad.chActivity'), data: S.activity, type: 'line', borderColor: C.ok, backgroundColor: 'transparent', tension: .35, pointRadius: 2 },
+      ]},
+      options: { maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } } }, scales: { y: { beginAtZero: true, grid: { color: C.grid } }, x: { grid: { display: false } } } },
+    });
+  };
+  window.admBuildCharts();
+
+  /* live moderation summary */
+  const posts = TPB_STORE.posts();
+  const modCount = (st) => posts.filter(p => (p.moderation || 'APPROVED') === st).length;
+  document.getElementById('rpMod').innerHTML = `
+    <div class="adm-hist-row"><b>${T('ad.modApproved')}</b><span>${modCount('APPROVED')} posts</span></div>
+    <div class="adm-hist-row"><b>${T('ad.modPending')}</b><span>${modCount('PENDING')} posts</span></div>
+    <div class="adm-hist-row"><b>${T('ad.modRejected')}</b><span>${modCount('REJECTED')} posts</span></div>
+    <div class="adm-hist-row"><b>${T('ad.stOpen')}</b><span>${posts.filter(p => p.status === 'open').length} · ${T('ad.liveData')}</span></div>
+    <div class="adm-hist-row"><b>${T('ad.stClosed')}</b><span>${posts.filter(p => p.status === 'closed').length}</span></div>`;
+
+  /* six report tables */
+  const monthKey = (iso) => (iso || '').slice(0, 7);
+  const monthSeries = (list, from, to) => {
+    const out = {};
+    list.forEach(x => { const k = monthKey(x.joined || x.date || x.created || x.submitted || x.at); if (k >= from && k <= to) out[k] = (out[k] || 0) + 1; });
+    return out;
+  };
+  const tbl = (title, head, body) => ADM.panel('<i data-icon="file"></i> ' + title, T('ad.demoData'),
+    `<div class="adm-tbl-wrap"><table class="adm-tbl"><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>`);
+
+  function build() {
+    const from = document.getElementById('rpFrom').value.slice(0, 7);
+    const to = document.getElementById('rpTo').value.slice(0, 7);
+    const sec = (o) => Object.keys(o).sort().map(k => `<tr><td><b>${k}</b></td><td>${o[k]}</td></tr>`).join('') || `<tr><td colspan="2">—</td></tr>`;
+
+    const reg = monthSeries(TPB_ADMIN.state().users, from, to);
+    const pays = monthSeries(TPB_ADMIN.state().payments, from, to);
+    const vfs = monthSeries(TPB_ADMIN.state().verifications, from, to);
+    const brs = monthSeries(TPB_ADMIN.state().broadcasts, from, to);
+
+    /* tuition postings per month (demo series) */
+    const postM = {};
+    S.growth.months.forEach((m, i) => { const k = '2026-' + String(i + 1).padStart(2, '0'); postM[k] = S.posting[i]; });
+
+    document.getElementById('rpTables').innerHTML = [
+      tbl(T('ad.rpReg'), ['Month', 'New users'], sec(reg)),
+      tbl(T('ad.rpPosts'), ['Month', 'Posts (demo)'], sec(postM)),
+      tbl(T('ad.rpApps'), ['Month', 'Applications (live)'], (() => {
+        const m = {};
+        TPB_STORE.apps().forEach(a => { const k = monthKey(new Date(a.created || Date.now()).toISOString()); if (k >= from && k <= to) m[k] = (m[k] || 0) + 1; });
+        return sec(m);
+      })()),
+      tbl(T('ad.rpPay'), ['Month', 'Transactions (demo)'], sec(pays)),
+      tbl(T('ad.rpVerify'), ['Month', 'Submissions (demo)'], sec(vfs)),
+      tbl(T('ad.ntHistory'), ['Month', 'Broadcasts (demo)'], sec(brs)),
+    ].join('');
+    ADM.refreshIcons();
+  }
+  ['rpFrom', 'rpTo'].forEach(id => document.getElementById(id).addEventListener('input', build));
+  build();
+
+  document.getElementById('rpCsv').addEventListener('click', () => {
+    ADM.exportCSV('tutorpoint-admin-reports-demo', [
+      ['Report', 'Month', 'Count'],
+      ...Object.entries(monthSeries(TPB_ADMIN.state().users, document.getElementById('rpFrom').value.slice(0, 7), document.getElementById('rpTo').value.slice(0, 7))).map(([k, v]) => ['Registrations', k, v]),
+      ...Object.entries(monthSeries(TPB_ADMIN.state().payments, '2026-01', '2026-12')).map(([k, v]) => ['Payments', k, v]),
+      ['Moderation APPROVED', 'live', modCount('APPROVED')],
+      ['Moderation PENDING', 'live', modCount('PENDING')],
+      ['Moderation REJECTED', 'live', modCount('REJECTED')],
+    ]);
+  });
+  document.getElementById('rpPdf').addEventListener('click', () => ADM.exportPDF());
+
+  ADM.refreshBadges();
+}
+</script>
+</body>
+</html>

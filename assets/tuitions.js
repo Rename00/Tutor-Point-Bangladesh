@@ -49,7 +49,7 @@ function applyFilters() {
     if (t.pay < state.minPay) return false;
     if (state.saved && !TPB_STORE.isSaved(t.id)) return false;
     if (state.q) {
-      const hay = (t.title + ' ' + t.guardian + ' ' + t.area + ' ' + t.subjects.join(' ')).toLowerCase();
+      const hay = (t.title + ' ' + t.guardian + ' ' + (t.guardianName || '') + ' ' + t.area + ' ' + t.subjects.join(' ')).toLowerCase();
       if (!hay.includes(state.q.toLowerCase())) return false;
     }
     return true;
@@ -108,10 +108,10 @@ function cardHtml(t) {
   return `
   <article class="tcard" data-id="${t.id}">
     <div class="tc-top">
-      ${avatarHtml(t.guardian, t.tone)}
+      ${avatarHtml(t.guardianName || t.guardian, t.tone)}
       <div style="min-width:0">
         <div class="tc-name"><span>${esc(t.title)}</span>${gv ? `<span class="vbadge"><i data-icon="badge"></i>${T('tj.vGuardian')}</span>` : ''}${t.status === 'closed' ? ` <span class="lvl lvl-rejected">${T('tj.postClosed')}</span>` : ''}</div>
-        <div class="tc-uni">${T('tj.guardian')} ${esc(t.guardian)}</div>
+        <div class="tc-uni">${T('tj.guardian')} ${esc(t.guardianName || t.guardian)}</div>
       </div>
       <div class="tc-rate"><b class="msc ${mscClass(t.match)}">${t.match}%</b><i>${T('tj.match')}</i></div>
     </div>
@@ -228,7 +228,7 @@ function openApply(id) {
   }
   document.getElementById('apTitle').textContent = applyingPost.title;
   document.getElementById('apGuardian').textContent =
-    applyingPost.guardian + (guardianVerified(applyingPost) ? ' · ✓ ' + T('ui.verified') : ' · ' + T('ui.unverified'));
+    (applyingPost.guardianName || applyingPost.guardian) + (guardianVerified(applyingPost) ? ' · ✓ ' + T('ui.verified') : ' · ' + T('ui.unverified'));
   document.getElementById('apLoc').textContent = applyingPost.area + ' · ' + applyingPost.days + ' days/wk';
   document.getElementById('apPay').textContent = tk(applyingPost.pay) + (applyingPost.payType === 'perclass' ? ' / class' : ' / month');
 
@@ -293,7 +293,7 @@ function sendApplication() {
   });
   TPB_STORE.pushMsg(tid, { side: 'tutor', text: `Admired guardian, I applied for "${applyingPost.title}". ${note ? note + '. ' : ''}Please review my application.`, time: new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) });
 
-  toast(T('tj.sentToast', { a: applyingPost.guardian }), 'ok', 5200);
+  toast(T('tj.sentToast', { a: applyingPost.guardianName || applyingPost.guardian }), 'ok', 5200);
   render();
 }
 

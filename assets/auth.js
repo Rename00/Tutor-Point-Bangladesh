@@ -37,6 +37,13 @@ const TPB_AUTH = {
     } catch (e) {}
     location.href = 'login.html';
   },
+  /* display-name change from the profile page: update the session pointer,
+     refresh badges/[data-user] everywhere and let the topbar re-render */
+  rename(displayName) {
+    try { sessionStorage.setItem(this.USER, displayName); } catch (e) {}
+    this.decorate();
+    try { window.dispatchEvent(new CustomEvent('tpb:rename', { detail: { name: displayName } })); } catch (e) {}
+  },
 
   /* entry flow: logo splash for a few seconds, then reveal (authed) or
      redirect to the login page (new user). Call on the landing page. */
@@ -67,10 +74,11 @@ const TPB_AUTH = {
   decorate() {
     document.querySelectorAll('[data-user]').forEach(el => { el.textContent = this.name(); });
     document.querySelectorAll('[data-role]').forEach(el => { el.textContent = this.roleLabel(); });
-    const g = this.isGuardian(), t = this.isTutor(), s = this.isStudent();
+    const g = this.isGuardian(), t = this.isTutor(), s = this.isStudent(), ad = this.role() === 'admin';
     document.querySelectorAll('[data-guardian-only]').forEach(el => { el.style.display = g ? '' : 'none'; });
     document.querySelectorAll('[data-tutor-only]').forEach(el => { el.style.display = t ? '' : 'none'; });
     document.querySelectorAll('[data-student-only]').forEach(el => { el.style.display = s ? '' : 'none'; });
+    document.querySelectorAll('[data-admin-only]').forEach(el => { el.style.display = ad ? '' : 'none'; });
     document.querySelectorAll('[data-gs-only]').forEach(el => { el.style.display = (g || s) ? '' : 'none'; });
     document.querySelectorAll('[data-ts-only]').forEach(el => { el.style.display = (t || s) ? '' : 'none'; });
     document.querySelectorAll('[data-gt-only]').forEach(el => { el.style.display = (g || t) ? '' : 'none'; });
@@ -84,10 +92,13 @@ const TPB_AUTH = {
     });
     document.querySelectorAll('[data-notifcount]').forEach(el => { el.textContent = nbc; });
     /* approvals inbox: guardians approve teacher applications · teachers approve
-       student class requests · students see their own pending requests */
+       student class requests · students see their own pending requests ·
+       admins watch open support tickets + moderated posts */
     let pend = 0;
     if (typeof TPB_STORE !== 'undefined') {
-      pend = g ? TPB_STORE.apps().filter(a => a.status === 'PENDING').length
+      if (ad) pend = (TPB_STORE.tickets ? TPB_STORE.tickets().filter(x => x.status !== 'CLOSED').length : 0)
+        + (TPB_STORE.posts ? TPB_STORE.posts().filter(p => p.adminStatus === 'REJECTED').length : 0);
+      else pend = g ? TPB_STORE.apps().filter(a => a.status === 'PENDING').length
         : t ? TPB_STORE.sApps().filter(a => a.status === 'PENDING').length
         : s ? TPB_STORE.sApps().filter(a => a.status === 'PENDING' && this.isMe(a.student)).length : 0;
     }

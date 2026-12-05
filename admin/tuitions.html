@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TutorPoint :: Admin · Tuitions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css?v=2.5">
+<link rel="stylesheet" href="../assets/glass.css?v=1.9">
+<link rel="stylesheet" href="../assets/theme.css?v=2.0">
+<link rel="stylesheet" href="assets/admin-style.css?v=2.1">
+<link rel="icon" type="image/png" href="../assets/logo.png?v=1.0">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('tpb_theme')||'sci-fi';document.documentElement.dataset.lang=localStorage.getItem('tpb_lang')||'en';document.documentElement.dataset.app='admin';}catch(e){}</script>
+</head>
+<body>
+<div class="scanlines"></div>
+<div class="orbs"><span class="o1"></span><span class="o2"></span><span class="o3"></span></div>
+
+<div id="admShell"></div>
+
+<script src="../assets/common.js?v=3.2"></script>
+<script src="../assets/store.js?v=2.3"></script>
+<script src="../assets/i18n.js?v=2.4"></script>
+<script src="assets/admin-i18n.js?v=1.3"></script>
+<script src="assets/admin-data.js?v=1.3"></script>
+<script src="assets/admin-core.js?v=2.1"></script>
+<script>
+/* ============================================================
+   ADMIN · TUITION MANAGEMENT — reads the LIVE demo store.
+   Admin approve / reject / request-info writes moderation state
+   on the post; TPB_STORE.visiblePosts() then shows the post on
+   the teacher board ONLY when moderation is APPROVED (or legacy).
+   ============================================================ */
+const TQ = new URLSearchParams(location.search);
+const modParam = TQ.get('moderation') || 'all';
+const completedParam = TQ.get('completed') === '1';
+const TABS = [
+  ['all', T('ad.mAllPosts')],
+  ['PENDING', T('ad.mPending')],
+  ['APPROVED', T('ad.mApproved')],
+  ['REJECTED', T('ad.mRejected')],
+  ['COMPLETED', T('ad.mCompleted')],
+];
+/* post fields may be string or array (legacy seeds) — normalize before .join */
+const arr = (v) => Array.isArray(v) ? v : (v ? [v] : []); /* normalize string-or-array post fields before .join */
+const modLabel = (p) => p.moderation === 'APPROVED' ? ADM.badge('APPROVED')
+  : p.moderation === 'REJECTED' ? ADM.badge('REJECTED')
+  : p.moderation === 'PENDING' ? ADM.badge('PENDING_REVIEW')
+  : p.moderation === 'INFO' ? ADM.badge('INFO_REQUESTED')
+  : `<span class="lvl lvl-demo">${T('ad.modLegacy')}</span>`;
+
+if (ADM.boot({
+  title: T('ad.tuTitle'), sub: T('ad.tuSub') + ' · ' + T('ad.liveData'),
+  bodyHtml: `
+    ${ADM.tabs('tuTabs', TABS, completedParam ? 'COMPLETED' : modParam)}
+    ${ADM.filters(`
+      <input type="search" id="tuSearch" placeholder="${T('ad.fSearch')}" style="min-width:230px">
+      <select id="tuCity">
+        <option value="all">${T('ad.fCity')}: ${T('ad.fAll')}</option>
+        ${['Dhaka', 'Chattogram', 'Khulna', 'Rajshahi', 'Sylhet', 'Barishal'].map(c => `<option>${c}</option>`).join('')}
+      </select>
+      <span class="adm-count" id="tuCount"></span>
+    `)}
+    ${ADM.tblWrap('tuTbl', `<tr><th>ID</th><th>${T('ad.thPost')}</th><th>${T('ad.thGuardian')}</th><th>${T('ad.thArea')}</th><th>${T('ad.thPay')}</th><th>${T('ad.thStatus')}</th><th>${T('ad.thModeration')}</th><th>${T('ad.thActions')}</th></tr>`, 'tuBody')}
+  `,
+})) {
+  function rows() {
+    const q = document.getElementById('tuSearch').value.trim().toLowerCase();
+    const city = document.getElementById('tuCity').value;
+    return TPB_STORE.posts().filter(p => {
+      if (completedParam) { if (p.status !== 'closed') return false; }
+      else if (modParam !== 'all' && (p.moderation || 'APPROVED') !== modParam) return false;
+      if (city !== 'all' && p.city !== city) return false;
+      if (q && !((p.title || '') + ' ' + (p.guardianName || p.guardian || '') + ' ' + (p.area || '')).toLowerCase().includes(q)) return false;
+      return true;
+    });
+  }
+
+  function render() {
+    const list = rows();
+    document.getElementById('tuCount').textContent = list.length + ' / ' + TPB_STORE.posts().length;
+    document.getElementById('tuBody').innerHTML = list.map(p => `
+      <tr>
+        <td><span style="font:700 11px var(--font-m);color:var(--dim)">#${ADM.esc(p.id)}</span></td>
+        <td><b>${ADM.esc(p.title || 'Tuition')}</b><span class="sub">${ADM.esc(arr(p.classes).join(', '))} · ${ADM.esc(arr(p.subjects).join(', '))}</span></td>
+        <td>${ADM.esc(p.guardianName || p.guardian)}<span class="sub">${p.verified ? '✓ verified' : 'unverified'}</span></td>
+        <td>${ADM.esc([p.up, p.city].filter(Boolean).join(', '))}<span class="sub">${ADM.esc(p.area || '')}</span></td>
+        <td>${ADM.money(p.pay)}<span class="sub">${p.days || 3} days/wk</span></td>
+        <td>${ADM.badge(p.status === 'closed' ? 'CLOSED' : p.status === 'draft' ? 'DRAFT' : 'OPEN')}</td>
+        <td>${modLabel(p)}</td>
+        <td><div class="adm-acts">
+          <button class="mini-btn" data-view="${p.id}">${T('ad.details')}</button>
+          ${p.status !== 'closed' ? `
+            ${p.moderation !== 'APPROVED' ? `<button class="mini-btn ok" data-ok="${p.id}">${T('ad.approve')}</button>` : ''}
+            ${p.moderation !== 'REJECTED' ? `<button class="mini-btn danger" data-no="${p.id}">${T('ad.reject')}</button>` : ''}
+            ${p.moderation !== 'INFO' && p.moderation !== 'APPROVED' ? `<button class="mini-btn warn" data-info="${p.id}">${T('ad.requestInfo')}</button>` : ''}` : ''}
+        </div></td>
+      </tr>`).join('') || ADM.empty('file', T('ad.emptySearch'));
+    ADM.refreshIcons();
+  }
+
+  document.getElementById('tuTabs').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    const t = b.dataset.t;
+    location.href = t === 'all' ? 'tuitions.html' : t === 'COMPLETED' ? 'tuitions.html?completed=1' : 'tuitions.html?moderation=' + t;
+  });
+  ['tuSearch', 'tuCity'].forEach(id => document.getElementById(id).addEventListener('input', render));
+
+  function decide(id, status, note) {
+    TPB_STORE.moderatePost(id, status, note || '', 'ADMIN (demo)');
+    TPB_ADMIN.save();
+    toast(status === 'APPROVED' ? T('ad.tuApprovedToast') : status === 'REJECTED' ? T('ad.tuRejectedToast') : T('ad.tuInfoToast'), status === 'APPROVED' ? 'ok' : 'warn', 4200);
+    render();
+  }
+
+  document.getElementById('tuTbl').addEventListener('click', (e) => {
+    const vw = e.target.closest('[data-view]'), ok = e.target.closest('[data-ok]'),
+          no = e.target.closest('[data-no]'), inf = e.target.closest('[data-info]');
+    const find = (el) => TPB_STORE.posts().find(x => String(x.id) === String(el.dataset.view || el.dataset.ok || el.dataset.no || el.dataset.info));
+
+    if (vw) {
+      const p2 = find(vw);
+      const log = (p2.moderationLog || []).map(h => `<div class="adm-hist-row"><b>${ADM.esc(h.status)}</b><span>${ADM.esc(h.note || '—')} · ${ADM.esc(h.by)} · ${ADM.timeAgo(h.at)}</span></div>`).join('') || `<div class="adm-hist-row"><span>${T('ad.modLegacy')}</span></div>`;
+      ADM.modal('tuModal', T('ad.tuDetail') + ' · #' + ADM.esc(p2.id), `
+        <dl class="adm-dl">
+          <dt>${T('ad.thPost')}</dt><dd>${ADM.esc(p2.title || '')}</dd>
+          <dt>${T('ad.tuSubjects')}</dt><dd>${ADM.esc(arr(p2.subjects).join(', '))} · ${ADM.esc(arr(p2.classes).join(', '))} · ${ADM.esc(p2.medium || '—')}</dd>
+          <dt>${T('ad.thGuardian')}</dt><dd>${ADM.esc(p2.guardianName || p2.guardian)} (${ADM.esc(p2.guardian)}) ${p2.verified ? '· ✓' : ''}</dd>
+          <dt>${T('ad.tuLocation')}</dt><dd>${ADM.esc([p2.up, p2.city].filter(Boolean).join(', '))} · ${ADM.esc(p2.area || '')} · ${ADM.esc(p2.type || '')}</dd>
+          <dt>${T('ad.tuSchedule')}</dt><dd>${ADM.money(p2.pay)} · ${p2.days || 3} days/wk · ${ADM.esc(p2.pref || 'Any')}</dd>
+          <dt>Student</dt><dd>${ADM.esc((p2.student || {}).name || '—')} · ${ADM.esc((p2.student || {}).inst || '—')}</dd>
+          <dt>${T('ad.thStatus')}</dt><dd>${ADM.badge(p2.status === 'closed' ? 'CLOSED' : p2.status === 'draft' ? 'DRAFT' : 'OPEN')} ${modLabel(p2)}</dd>
+        </dl>
+        <div class="adm-hist"><h4 style="font:700 10px var(--font-m);letter-spacing:.12em;color:var(--dim);margin-bottom:6px">${T('ad.tuHistory')}</h4>${log}</div>
+        <p class="adm-kpi-n">${T('ad.tuSub')} — ${T('ad.liveData')}</p>
+        <div class="btnrow" style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" data-close>${T('ad.close')}</button></div>`);
+      ADM.openModal('tuModal');
+    }
+    if (ok || no || inf) {
+      const p3 = find(ok || no || inf);
+      const st = ok ? 'APPROVED' : no ? 'REJECTED' : 'INFO';
+      ADM.modal('tuNoteModal', (st === 'APPROVED' ? T('ad.approve') : st === 'REJECTED' ? T('ad.reject') : T('ad.requestInfo')) + ' · #' + ADM.esc(p3.id), `
+        <p class="adm-kpi-n"><b>${ADM.esc(p3.title || '')}</b> — ${ADM.esc(p3.guardianName || p3.guardian)}</p>
+        <label style="font:700 10px var(--font-m);letter-spacing:.12em;color:var(--dim)">${T('ad.tuNote')}</label>
+        <textarea id="tuNote" placeholder="${T('ad.notePh')}"></textarea>
+        ${st === 'REJECTED' ? `<label style="font:700 10px var(--font-m);letter-spacing:.12em;color:var(--dim)">${T('ad.reasonPh')}</label>
+        <textarea id="tuReason" placeholder="${T('ad.reasonPh')}"></textarea>` : ''}
+        <div class="btnrow" style="display:flex;gap:8px;justify-content:flex-end">
+          <button class="btn" data-close>${T('ad.cancel')}</button>
+          <button class="btn primary" id="tuDecideGo">${st === 'APPROVED' ? T('ad.approve') : st === 'REJECTED' ? T('ad.reject') : T('ad.requestInfo')}</button>
+        </div>`);
+      ADM.openModal('tuNoteModal');
+      document.getElementById('tuDecideGo').addEventListener('click', () => {
+        const note = document.getElementById('tuNote').value.trim() + (st === 'REJECTED' && document.getElementById('tuReason') ? ' — ' + document.getElementById('tuReason').value.trim() : '');
+        ADM.act(st + ' POST', 'post #' + p3.id, note);
+        decide(p3.id, st, note);
+        document.querySelector('#tuNoteModal').classList.remove('open');
+      });
+    }
+  });
+
+  render();
+  ADM.refreshBadges();
+}
+</script>
+</body>
+</html>

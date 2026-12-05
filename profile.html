@@ -6,8 +6,8 @@
 <title>TutorPoint :: My Profile — Photo, Bio & Verification</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=2.4">
-<link rel="stylesheet" href="assets/glass.css?v=1.8">
+<link rel="stylesheet" href="assets/style.css?v=2.5">
+<link rel="stylesheet" href="assets/glass.css?v=1.9">
 <link rel="stylesheet" href="assets/theme.css?v=2.0">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='13' font-size='13' fill='%2322d3ee'>✦</text></svg>">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('tpb_theme')||'sci-fi';document.documentElement.dataset.lang=localStorage.getItem('tpb_lang')||'en';var __r=null;try{__r=sessionStorage.getItem('tpb_role');}catch(e){}document.documentElement.dataset.userrole=__r||'guardian';}catch(e){}</script>
@@ -53,7 +53,8 @@
       <!-- LEFT : identity card -->
       <div class="panel" id="idCard">
         <div class="panel-head"><h2>◤ IDENTITY</h2>
-          <span id="pfBadge" class="vbadge gray" style="margin-left:auto">UNVERIFIED</span>
+          <span id="pfVerdict" class="lvl" style="margin-left:auto;margin-right:8px"></span>
+          <span id="pfBadge" class="vbadge gray">UNVERIFIED</span>
         </div>
         <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
           <div class="avatar-xl" id="avBtn" title="Upload / change photo">
@@ -81,6 +82,7 @@
 
         <div class="row2">
           <div class="fld"><label data-i18n="pf.displayName">DISPLAY NAME</label>
+            <small style="display:block;font-size:9px;color:var(--dim);margin:2px 0 4px;letter-spacing:.4px" data-i18n="pf.dispHint">your account name everywhere — posts, chats, payments, notifications</small>
             <input type="text" id="inDisp" maxlength="40"></div>
           <div class="fld"><label data-i18n="pf.phone">PHONE (+880)</label>
             <input type="tel" id="inPhone" placeholder="+8801XXXXXXXXX"></div>
@@ -132,6 +134,24 @@
         <input type="file" id="fileStudentB" accept="image/*,application/pdf" hidden>
       </div>
 
+      <div class="panel" data-student-only id="studentAcadPanel">
+        <div class="panel-head"><h2>◤ <span data-i18n="pf.stAcadTitle">STUDENT ACADEMIC INFORMATION</span></h2>
+          <span class="p-note" data-i18n="pf.stAcadNote">shared with your tutors</span></div>
+        <div class="row2">
+          <div class="fld"><label data-i18n="pf.stClass">CLASS LEVEL</label>
+            <select id="stLevel">
+              <option value="">—</option>
+              <option>Class 1-5</option><option>Class 6-8</option><option>SSC</option><option>HSC</option><option>Admission</option><option>University</option>
+            </select></div>
+          <div class="fld"><label data-i18n="pf.stInstitution">SCHOOL / COLLEGE</label>
+            <input type="text" id="stSchool" maxlength="60" placeholder="e.g. DRMC, Dhaka"></div>
+        </div>
+        <div class="fld"><label data-i18n="pf.stSubjects">SUBJECTS I NEED HELP WITH (COMMA SEPARATED)</label>
+          <input type="text" id="stSubjects" maxlength="160" placeholder="e.g. Physics, Higher Math, ICT"></div>
+        <div class="fld"><label data-i18n="pf.stGoal">MY TARGET</label>
+          <input type="text" id="stGoal" maxlength="120" placeholder="e.g. SSC 2027 · GPA 5 · BUET admission"></div>
+      </div>
+
       <div class="panel" data-guardian-only>
         <div class="panel-head"><h2>◤ <span data-i18n="pf.gTitle">GUARDIAN TIPS</span></h2></div>
         <p class="pf-bio" data-i18n="pf.gHelp">• Verified guardians get faster tutor responses.<br>• Teachers cannot post or contact you directly — you approve first.<br>• Your phone number is shared only after you approve an application.</p>
@@ -180,6 +200,20 @@
         </div>
         <div class="fld"><label data-i18n="pf.cardSlots">DEMO SLOTS (COMMA SEPARATED)</label>
           <input type="text" id="tcSlots" placeholder="Sat 4:00 PM, Sun 5:00 PM, Mon 6:00 PM"></div>
+
+        <div class="fld"><label data-i18n="pf.tAvail">WEEKLY AVAILABILITY</label>
+          <div class="row2" style="row-gap:6px" id="tcAvail"></div>
+          <small class="doc-sub" style="display:block;margin-top:4px" data-i18n="pf.tAvailHint">leave a day empty if you do not teach — shown on your card</small></div>
+
+        <div class="row2">
+          <div class="fld"><label data-i18n="pf.tDegree">HIGHEST DEGREE</label>
+            <input type="text" id="tcDegree" maxlength="80" placeholder="e.g. BSc in EEE · BUET"></div>
+          <div class="fld"><label data-i18n="pf.tExpYears">EXPERIENCE (YEARS)</label>
+            <input type="number" id="tcExpYears" min="0" max="40" step="1" placeholder="e.g. 5"></div>
+        </div>
+        <div class="fld"><label data-i18n="pf.tExpText">TEACHING EXPERIENCE SUMMARY</label>
+          <textarea id="tcExpText" rows="3" maxlength="400" style="width:100%;resize:vertical;font-family:var(--ui);font-size:13px;line-height:1.6;background:rgba(3,9,20,.78);color:#eafff3;border:1px solid rgba(103,232,249,.22);border-radius:8px;padding:9px 11px;outline:none" placeholder="e.g. 5 years of SSC/HSC Physics & Higher Math — 40+ A+ students"></textarea></div>
+
         <div class="btnrow">
           <button class="btn primary" id="tcPublish"><i data-icon="upload"></i><span data-i18n="pf.cardPublish">PUBLISH TO DIRECTORY</span></button>
           <a class="btn" href="tutors.html"><i data-icon="users"></i><span data-i18n="pf.cardView">VIEW DIRECTORY</span></a>
@@ -205,13 +239,15 @@
 
       <div class="panel" id="helpPanel">
         <div class="panel-head"><h2>◤ <span data-i18n="pf.hsTitle">HELP &amp; SUPPORT</span></h2>
-          <span class="p-note" data-i18n="pf.hsSub">faq · contact · feedback</span></div>
+          <span class="p-note" id="hsTicketCount"></span></div>
         <ul class="ranked">
           <li><span class="rk">?</span><span class="nm"><span data-i18n="pf.hsQ1">How do I get the ✓ VERIFIED badge?</span><br><span class="doc-sub" data-i18n="pf.hsA1">Upload your NID (front + back) or birth certificate under IDENTITY VERIFICATION — the badge appears instantly.</span></span></li>
           <li><span class="rk">?</span><span class="nm"><span data-i18n="pf.hsQ2">When can I contact the other side?</span><br><span class="doc-sub" data-i18n="pf.hsA2">Chat unlocks the moment a guardian approves an application — before that, teachers cannot contact guardians directly.</span></span></li>
           <li><span class="rk">?</span><span class="nm"><span data-i18n="pf.hsQ3">Is my payment safe?</span><br><span class="doc-sub" data-i18n="pf.hsA3">Payments run through bKash / Nagad / SSL Commerz or cash, and both sides receive an identical transaction slip with a PDF invoice.</span></span></li>
           <li><span class="rk">?</span><span class="nm"><span data-i18n="pf.hsQ4">How do reviews work?</span><br><span class="doc-sub" data-i18n="pf.hsA4">After hiring, guardians rate the teacher from the REVIEWS panel — the average stars show on the teacher's profile.</span></span></li>
         </ul>
+        <div class="dw-logs-h" style="margin-top:10px">MY SUPPORT TICKETS</div>
+        <ul class="ranked" id="ticketList"></ul>
         <p class="doc-sub" style="margin-top:10px" data-i18n="pf.hsContact">Support: support@tutorpoint.com.bd · Hotline +880 1700-000000 (Sat–Thu, 9:00–18:00 BST)</p>
         <div class="btnrow"><button class="btn" id="hsBtn"><i data-icon="chat"></i><span data-i18n="pf.hsBtn">REPORT AN ISSUE</span></button></div>
       </div>
@@ -246,13 +282,13 @@
   <span class="conn" data-i18n="ui.live">● LIVE</span>
 </footer>
 
-<script src="assets/common.js?v=2.8"></script>
-<script src="assets/auth.js?v=1.5"></script>
-<script src="assets/store.js?v=1.7"></script>
-<script src="assets/upload.js?v=1.0"></script>
+<script src="assets/common.js?v=3.2"></script>
+<script src="assets/auth.js?v=1.6"></script>
+<script src="assets/store.js?v=2.3"></script>
+<script src="assets/upload.js?v=1.1"></script>
 <script src="assets/locations.js?v=1.0"></script>
-<script src="assets/i18n.js?v=2.0"></script>
-<script src="assets/nav.js?v=1.9"></script>
+<script src="assets/i18n.js?v=2.4"></script>
+<script src="assets/nav.js?v=2.2"></script>
 <script>
   if (TPB_AUTH.requireAuth()) {
     TPB_AUTH.decorate();
@@ -334,12 +370,27 @@
       badge.className = 'vbadge' + (verified ? '' : ' gray');
       badge.textContent = verified ? '✓ ' + T('pf.verified') : T('pf.unverified');
 
+      /* admin verification verdict (23 — document verification status) */
+      const vd = document.getElementById('pfVerdict');
+      const verdict = TPB_STORE.verdictFor ? TPB_STORE.verdictFor(me()) : null;
+      if (verdict === 'APPROVED') { vd.className = 'lvl lvl-confirmed'; vd.textContent = '✓ ADMIN APPROVED'; }
+      else if (verdict === 'REJECTED') { vd.className = 'lvl lvl-rejected'; vd.textContent = '✗ ADMIN REJECTED'; }
+      else { vd.className = 'lvl lvl-pending'; vd.textContent = '⏳ PENDING REVIEW'; }
+
       /* fields */
-      document.getElementById('inDisp').value = p.displayName || '';
+      document.getElementById('inDisp').value = p.displayName || me();
       document.getElementById('inUser').value = p.username || '';
       document.getElementById('inPhone').value = p.phone || '';
       document.getElementById('inBio').value = p.bio || '';
       document.getElementById('inDesc').value = p.desc || '';
+      /* student academic info (19-20) */
+      const setV = (id, v) => { const el = document.getElementById(id); if (el) el.value = v == null ? '' : v; };
+      setV('stLevel', p.classLevel); setV('stSchool', p.school);
+      setV('stSubjects', (p.academicSubjects || []).join(', ')); setV('stGoal', p.academicGoal);
+      /* teacher availability + experience (21-22) */
+      const availSrc = p.avail || {};
+      ['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'].forEach(d => setV('av_' + d, availSrc[d] || ''));
+      setV('tcDegree', p.degree); setV('tcExpYears', p.expYears); setV('tcExpText', p.expText);
 
       /* doc slots — legacy single-image slots (nid, studentId) shown as their front side */
       const eff = { ...(p.docs || {}) };
@@ -366,17 +417,52 @@
 
     /* ---------- save profile fields ---------- */
     document.getElementById('pfSave').addEventListener('click', () => {
+      const me0 = me();
+      const disp = document.getElementById('inDisp').value.trim();
+      /* DISPLAY NAME is the real account name: changing it renames the user
+         across every stored record (posts, applications, threads, payments,
+         notifications, saved lists…) and the live session — no hardcode */
+      let renamed = false;
+      if (disp && disp.toUpperCase() !== me0.toUpperCase()) {
+        TPB_STORE.renameUser(me0, disp);
+        TPB_AUTH.rename(disp);
+        renamed = true;
+      }
+      /* student academic info (19-20) */
+      const isSt = TPB_AUTH.isStudent();
+      const acadPatch = isSt ? {
+        classLevel: document.getElementById('stLevel').value,
+        school: document.getElementById('stSchool').value.trim(),
+        academicSubjects: document.getElementById('stSubjects').value.split(',').map(x => x.trim()).filter(Boolean),
+        academicGoal: document.getElementById('stGoal').value.trim(),
+      } : {};
+      /* teacher availability + experience (21-22) — persisted on the profile,
+         the public card copies it on publish */
+      const isT = TPB_AUTH.isTutor();
+      const avail = {};
+      ['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'].forEach(d => {
+        const el = document.getElementById('av_' + d);
+        if (el && el.value.trim()) avail[d] = el.value.trim();
+      });
+      const tPatch = isT ? {
+        avail,
+        degree: document.getElementById('tcDegree').value.trim(),
+        expYears: +document.getElementById('tcExpYears').value || 0,
+        expText: document.getElementById('tcExpText').value.trim(),
+      } : {};
       const existed = !!p0().created;
-      TPB_STORE.upsertProfile(me(), {
-        displayName: document.getElementById('inDisp').value.trim(),
+      TPB_STORE.upsertProfile(TPB_AUTH.name(), {
+        displayName: disp,
         username: document.getElementById('inUser').value.trim().replace(/\s+/g, '_'),
         phone: document.getElementById('inPhone').value.trim(),
         bio: document.getElementById('inBio').value.trim(),
         desc: document.getElementById('inDesc').value.trim(),
+        ...acadPatch,
+        ...tPatch,
         created: existed ? p0().created : Date.now(),
         role: TPB_AUTH.role(),
       });
-      toast(T('pf.saved'), 'ok');
+      toast(T(renamed ? 'pf.renamed' : 'pf.saved', renamed ? { a: disp } : undefined), 'ok');
       render();
     });
 
@@ -422,7 +508,8 @@
     };
     async function uploadDoc(slot, file) {
       if (!file) return;
-      if (file.size > 2.2 * 1024 * 1024) { toast(T('pf.tooBig'), 'warn'); return; }
+      /* #33/#34 — type + size validation before anything is read */
+      if (!TPB_UPLOAD.validate(file, { maxMB: 2.2, accept: ['image/', 'application/pdf', '.doc'] })) return;
       try {
         let data, kind = file.type || 'application/octet-stream';
         if (kind.startsWith('image/')) data = await shrinkImage(file, SLOTS[slot][2], .82);
@@ -539,6 +626,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
   /* --- student info section removed --- */
 
+  /* --- teacher availability editor (21) — 7 day/time inputs --- */
+  const avWrap = document.getElementById('tcAvail');
+  const DAYS = ['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+  if (avWrap) {
+    avWrap.innerHTML = DAYS.map(d => `
+      <div class="fld"><label style="font-size:9px">${d.toUpperCase()}</label>
+        <input type="text" id="av_${d}" maxlength="40" placeholder="4:00–6:00 PM"></div>`).join('');
+  }
+
   /* --- teacher card --- */
   const cardPanel = document.getElementById('cardPanel');
   if (!cardPanel) return;
@@ -572,6 +668,9 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('tcPublish').addEventListener('click', () => {
     const subjects = [...SUBJ.querySelectorAll('input:checked')].map(x => x.value);
     if (!subjects.length) { toast(T('pf.needSubjectCard'), 'warn'); return; }
+    const prof0 = prof();
+    const avail = {};
+    DAYS.forEach(d => { const el = document.getElementById('av_' + d); if (el && el.value.trim()) avail[d] = el.value.trim(); });
     TPB_STORE.upsertDir(me(), {
       subjects,
       classes: [...CLS.querySelectorAll('input:checked')].map(x => x.value),
@@ -584,7 +683,12 @@ document.addEventListener('DOMContentLoaded', () => {
       online: document.getElementById('tcOnline').checked,
       offline: document.getElementById('tcOffline').checked,
       demoSlots: document.getElementById('tcSlots').value.split(',').map(s => s.trim()).filter(Boolean),
-      about: prof().desc || prof().bio || '',
+      about: prof0.desc || prof0.bio || '',
+      /* availability + qualifications (21-22) ride on the public card */
+      avail: Object.keys(avail).length ? avail : (prof0.avail || {}),
+      degree: document.getElementById('tcDegree').value.trim() || prof0.degree || '',
+      expYears: +document.getElementById('tcExpYears').value || prof0.expYears || 0,
+      expText: document.getElementById('tcExpText').value.trim() || prof0.expText || '',
       tone: '',
     });
     const stat = document.getElementById('tcStatus');
@@ -593,6 +697,19 @@ document.addEventListener('DOMContentLoaded', () => {
     TPB_UI.refreshIcons(cardPanel);
     toast(T('pf.cardPublishedToast'), 'ok', 5200);
   });
+
+  /* load availability/experience onto the publisher form (from dir card first,
+     then the profile) */
+  (function loadTeachExtras() {
+    const c = TPB_STORE.dirFor(me()) || {};
+    const prof0 = prof();
+    const src = c.avail || prof0.avail || {};
+    DAYS.forEach(d => { const el = document.getElementById('av_' + d); if (el) el.value = src[d] || ''; });
+    const setV = (id, v) => { const el = document.getElementById(id); if (el) el.value = v == null ? '' : v; };
+    setV('tcDegree', c.degree || prof0.degree || '');
+    setV('tcExpYears', c.expYears || prof0.expYears || '');
+    setV('tcExpText', c.expText || prof0.expText || '');
+  })();
 
   const stat0 = TPB_STORE.dirFor(me());
   const st0 = document.getElementById('tcStatus');
@@ -633,14 +750,19 @@ document.addEventListener('DOMContentLoaded', () => {
     if (typeof TPB_UI !== 'undefined') TPB_UI.refreshIcons(el);
   }
 
-  /* ---------- tuition history ---------- */
+  /* ---------- tuition history (guardian + teacher) — teacher also sees
+     class requests received from students (24 — application history) ---------- */
   function renderHistory() {
     const el = document.getElementById('historyList');
     if (!el) return;
-    const g = TPB_AUTH.isGuardian();
+    const g = TPB_AUTH.isGuardian(), t = TPB_AUTH.isTutor();
     const apps = (g ? TPB_STORE.apps().filter(a => TPB_STORE.isMe(a.guardian)) : TPB_STORE.myApps());
     const rows = [];
     apps.forEach(a => rows.push({ t: a.postTitle, d: a.created, s: a.status, extra: a.exp ? tk(a.exp) + '/mo' : '' }));
+    if (t) TPB_STORE.sAppsForTutor(me()).forEach(a => rows.push({
+      t: (a.mode === 'online' ? 'Class request · ' : 'Home request · ') + (a.subject || ''),
+      d: a.created, s: a.status, extra: a.student ? 'from ' + a.student : '',
+    }));
     TPB_STORE.myPayments().forEach(p => rows.push({ t: p.postTitle, d: p.at, s: 'PAID', extra: tk(p.amount) + ' · ' + p.trxId }));
     rows.sort((a, b) => (b.d || 0) - (a.d || 0));
     el.innerHTML = rows.length ? rows.map(r => {
@@ -709,9 +831,75 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  /* ---------- help & support ---------- */
+  /* ---------- help & support → real support tickets (17) ---------- */
+  function renderTickets() {
+    const el = document.getElementById('ticketList');
+    const cnt = document.getElementById('hsTicketCount');
+    if (cnt) {
+      const mine = TPB_STORE.myTickets();
+      const open = mine.filter(x => x.status !== 'CLOSED').length;
+      cnt.textContent = mine.length ? open + ' open · ' + mine.length + ' total' : '';
+    }
+    if (!el) return;
+    const mine = TPB_STORE.myTickets();
+    el.innerHTML = mine.length ? mine.map(t => `
+      <li><span class="rk">#</span>
+        <span class="nm">${esc(t.subject)}<br><span class="doc-sub">${new Date(t.at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}${t.reply ? '<br><b>ADMIN:</b> ' + esc(t.reply) : ''}</span></span>
+        <span class="sc"><span class="lvl ${t.status === 'CLOSED' ? 'lvl-rejected' : t.status === 'ANSWERED' ? 'lvl-confirmed' : 'lvl-pending'}">${t.status}</span>
+        ${t.status === 'OPEN' ? `<button class="mini-btn ghost-mb" data-tclose="${t.id}" style="margin-left:6px">CLOSE</button>` : ''}</span></li>`).join('')
+      : `<li><span class="rk">·</span><span class="nm" style="color:var(--dim)">${T('pf.noTickets', 'No support tickets yet — report an issue below and the admin will answer here.')}</span></li>`;
+  }
+  document.addEventListener('click', (e) => {
+    const tc = e.target.closest('[data-tclose]');
+    if (tc) {
+      TPB_STORE.setTicketStatus(tc.dataset.tclose, 'CLOSED');
+      toast(T('pf.ticketClosed', 'Ticket closed.'), 'info');
+      renderTickets();
+    }
+  });
+
   const hsBtn = document.getElementById('hsBtn');
-  if (hsBtn) hsBtn.addEventListener('click', () => toast(T('pf.hsToast'), 'info', 4500));
+  if (hsBtn) hsBtn.addEventListener('click', () => {
+    /* dedicated ticket dialog (own overlay — independent of the kit) */
+    let h = document.getElementById('ticketModal');
+    if (!h) {
+      h = document.createElement('div');
+      h.className = 'modal-overlay'; h.id = 'ticketModal';
+      h.innerHTML = `<div class="modal" role="dialog" aria-modal="true">
+        <div class="cf-head"><i data-icon="chat"></i><h3>${esc(T('pf.ticketTitle', 'Report an issue'))}</h3></div>
+        <div class="fld"><label>${esc(T('pf.ticketSubj', 'SUBJECT'))}</label>
+          <input type="text" id="tkSubj" maxlength="80" placeholder="e.g. Payment slip not received"></div>
+        <div class="fld"><label>${esc(T('pf.ticketMsg', 'DESCRIBE THE ISSUE'))}</label>
+          <textarea id="tkMsg" rows="3" style="width:100%;resize:vertical;font-family:var(--ui);font-size:13px;background:rgba(3,9,20,.78);color:#eafff3;border:1px solid rgba(103,232,249,.22);border-radius:8px;padding:9px 11px;outline:none" placeholder="Tell the admin what happened…"></textarea></div>
+        <div class="btnrow">
+          <button class="btn ghost" id="tkCancel"></button>
+          <button class="btn primary" id="tkSend"></button>
+        </div></div>`;
+      document.body.appendChild(h);
+      if (typeof TPB_UI !== 'undefined') TPB_UI.refreshIcons(h);
+    }
+    h.querySelector('#tkCancel').textContent = T('ui.cancel', 'CANCEL');
+    h.querySelector('#tkSend').textContent = T('pf.ticketSend', 'SEND TICKET');
+    h.classList.add('open');
+    const subj = h.querySelector('#tkSubj'), msg = h.querySelector('#tkMsg');
+    subj.value = ''; msg.value = '';
+    h.querySelector('#tkCancel').onclick = () => h.classList.remove('open');
+    h.onclick = (e) => { if (e.target === h) h.classList.remove('open'); };
+    h.querySelector('#tkSend').onclick = () => {
+      const s = subj.value.trim(), m = msg.value.trim();
+      if (!s || !m) { toast(T('pf.ticketNeed', 'Subject and message are both required.'), 'warn'); return; }
+      TPB_UI_KIT.busy(h.querySelector('#tkSend'), true, 'SENDING…');
+      setTimeout(() => {
+        TPB_STORE.addTicket({ user: me(), role: TPB_AUTH.roleLabel(), subject: s, msg: m });
+        TPB_UI_KIT.busy(h.querySelector('#tkSend'), false);
+        h.classList.remove('open');
+        toast(T('pf.ticketSent', 'Ticket sent — the admin will reply here.'), 'ok', 4500);
+        renderTickets();
+        TPB_AUTH.decorate();
+      }, 450);
+    };
+    setTimeout(() => subj.focus(), 80);
+  });
 
   /* ---------- account settings ---------- */
   function renderAccount() {
@@ -732,7 +920,8 @@ document.addEventListener('DOMContentLoaded', () => {
   renderHistory();
   renderReviews();
   renderAccount();
-  TPB_STORE.onChange(() => { renderSaved(); renderHistory(); renderReviews(); });
+  renderTickets();
+  TPB_STORE.onChange(() => { renderSaved(); renderHistory(); renderReviews(); renderTickets(); });
 });
 </script>
 </body>

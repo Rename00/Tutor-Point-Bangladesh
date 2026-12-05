@@ -187,7 +187,7 @@ function openSlip(payId) {
   document.getElementById('slipBody').innerHTML = `
     <div class="slip">
       <div class="slip-head">
-        <div class="brand-mark" style="width:34px;height:34px;font-size:13px">TP</div>
+        <div class="brand-mark logo-mark" style="width:34px;height:34px;overflow:hidden"><img class="brand-logo" src="assets/logo.png?v=1.0" alt="TutorPoint logo" style="width:100%;height:100%;object-fit:cover;border-radius:11px;display:block"></div>
         <div><b style="font-family:var(--disp);letter-spacing:1px">TUTORPOINT BANGLADESH</b>
           <div class="doc-sub">${T('pay.slipSub')}</div></div>
         <span class="lvl lvl-confirmed" style="margin-left:auto"><i data-icon="check"></i>${T('pay.paid')}</span>

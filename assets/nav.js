@@ -44,12 +44,20 @@
     ['onlineclass.html',  'video',     'nav.online',      'MEETING',       '',                ''],
     ['payments.html',     'wallet',    'nav.pay',         'PAYMENTS',      '',                P_BADGE],
   ];
+  const AD_BADGE = '<span class="navbadge" data-apprbadge></span>';
+  const NAV_ADMIN = [
+    ['dashboard.html',    'home',      'nav.dashboard',   'DASHBOARD',     '',                ''],
+    ['admin/dashboard.html', 'grid',   'nav.admin',    'ADMIN CONSOLE', '',                AD_BADGE],
+    ['chat.html',         'chat',      'nav.messages',    'MESSAGES',      '',                M_BADGE],
+    ['notifications.html','bell',      'nav.notifs',      'NOTIFICATIONS', '',                ''],
+  ];
   const TABS = [
     ['dashboard.html',   'home',  'tab.home',   'HOME',   ''],
     ['tutors.html',      'users', 'tab.tutors', 'TUTORS', 'data-gs-only'],
     ['post-tuition.html','plus',  'tab.post',   'POST',   'data-gs-only'],
     ['tuitions.html',    'briefcase', 'tab.board', 'BOARD', 'data-tutor-only'],
     ['schedule.html',    'calendar', 'tab.schedule', 'SCHEDULE', 'data-tutor-only'],
+    ['admin/dashboard.html', 'grid', 'nav.admin',  'ADMIN',  'data-admin-only'],
     ['chat.html',        'chat',  'tab.chat',   'CHAT',   ''],
     ['MENU',             'apps',  'nav.menu',   'MENU',   ''],
   ];
@@ -67,6 +75,7 @@
       'data-guardian-only': r === 'guardian',
       'data-tutor-only': r === 'tutor',
       'data-student-only': r === 'student',
+      'data-admin-only': r === 'admin',
       'data-gs-only': r === 'guardian' || r === 'student',
       'data-gt-only': r === 'guardian' || r === 'tutor',
       'data-ts-only': r === 'tutor' || r === 'student',
@@ -74,12 +83,19 @@
   }
 
   function buildNav() {
-    const list = role() === 'tutor' ? NAV_TEACHER : NAV_GUARDIAN_STUDENT;
-    return list.filter(([, , , , gate]) => gateOk(gate)).map(([href, ic, key, fb, gate, badge]) => {
+    const list = role() === 'tutor' ? NAV_TEACHER : role() === 'admin' ? NAV_ADMIN : NAV_GUARDIAN_STUDENT;
+    const links = list.filter(([, , , , gate]) => gateOk(gate)).map(([href, ic, key, fb, gate, badge]) => {
       const on = href === page ? ' class="on"' : '';
       return `<a${on} href="${href}" ${gate}><i data-icon="${ic}"></i><span data-i18n="${key}">${fb}</span>${badge}</a>`
         .replace(' >', '>').replace('  >', ' >');
     }).join('\n    ');
+    /* ACCOUNT group (Settings + Support) — hidden inside the desktop chip bar,
+       revealed as the last section of the bottom-bar MENU dropdown (≤980px).
+       Every role gets it: guardians, teachers, students and admins. */
+    return links + `
+    <span class="mn-x mn-divider" data-i18n="nav.account">ACCOUNT</span>
+    <a class="mn-x" href="settings.html"><i data-icon="lock"></i><span data-i18n="nav.settings">SETTINGS</span></a>
+    <a class="mn-x" href="support.html"><i data-icon="info"></i><span data-i18n="nav.support">SUPPORT</span></a>`;
   }
 
   function buildTabs() {
